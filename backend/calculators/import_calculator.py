@@ -114,9 +114,12 @@ class ImportCalculationRequest:
     vehicle_size: VehicleSize | str = VehicleSize.SEDAN
     is_operable: bool = True
     is_clean_title: bool = False
+    buyer_profile: str | None = None
+    bid_mode: str = "live"
     is_right_hand_drive: bool = False
     is_converted_steering: bool = False
     usd_to_gel_rate: float | None = None
+    rate_source: str | None = None
     broker_fee_usd: float | None = None
     storage_fee_usd: float = 0.0
     local_delivery_usd: float | None = None
@@ -147,6 +150,7 @@ class ImportCalculationResult:
     repair: RepairEstimate
     all_in_total: CostRange
     warnings: tuple[str, ...] = ()
+    data_sources: tuple[dict[str, str], ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize the result into a JSON-compatible dictionary."""
@@ -242,9 +246,11 @@ def calculate_import_cost(
         auction=request.auction,
         hammer_price_usd=request.hammer_price_usd,
         is_clean_title=request.is_clean_title,
+        buyer_profile=request.buyer_profile,
+        bid_mode=request.bid_mode,
         broker_fee_usd=broker_fee,
         storage_fee_usd=request.storage_fee_usd,
-        schedules=cfg.auction_schedules,
+        schedules=cfg.auction_schedules if cfg is not DEFAULT_CALCULATOR_CONFIG else None,
     )
 
     shipping = calculate_shipping_cost(
@@ -321,6 +327,42 @@ def calculate_import_cost(
             f"State '{shipping.origin_state}' uses fallback inland transport rates."
         )
 
+    fx_src = (request.rate_source or "").strip().lower()
+    if fx_src == "nbg":
+        fx_label, fx_conf = "NBG ოფიციალური API (ცოცხალი)", "live"
+    elif fx_src == "custom":
+        fx_label, fx_conf = "მომხმარებლის მითითებული კურსი", "official"
+    else:
+        fx_label, fx_conf = "სარეზერვო კურსი (fallback)", "estimated"
+
+    data_sources = (
+        {"key": "fx", "label": "USD/GEL კურსი", "source": fx_label, "confidence": fx_conf},
+        {
+            "key": "customs",
+            "label": "განბაჟება და რეგისტრაცია",
+            "source": "RS.ge · 2026 კანონი №1477",
+            "confidence": "official",
+        },
+        {
+            "key": "auction",
+            "label": "აუქციონის საკომისიო",
+            "source": f"{auction_fees.source} ({auction_fees.last_updated})",
+            "confidence": "official",
+        },
+        {
+            "key": "shipping",
+            "label": "ტრანსპორტირება და პორტი",
+            "source": "აშშ–საქართველო საორიენტაციო ტარიფები",
+            "confidence": "estimated",
+        },
+        {
+            "key": "repair",
+            "label": "რემონტის შეფასება",
+            "source": "თბილისის სერვისების საორიენტაციო ფასები",
+            "confidence": "estimated",
+        },
+    )
+
     return ImportCalculationResult(
         usd_to_gel_rate=fx_rate,
         hammer_price=hammer_money,
@@ -334,4 +376,5 @@ def calculate_import_cost(
         repair=repair,
         all_in_total=all_in_total,
         warnings=tuple(warnings),
+        data_sources=data_sources,
     )

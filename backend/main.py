@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import threading
+import time
+from collections import deque
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
@@ -17,7 +20,11 @@ from backend.ai.advisor import (
     check_gemini_status,
 )
 from backend.auctions.decoder import smart_analyze_input
-from backend.auctions.fees import AuctionHouse
+from backend.auctions.fees import (
+    AuctionHouse,
+    BidMode,
+    get_buyer_profiles_catalog,
+)
 from backend.calculators.import_calculator import (
     DEFAULT_CALCULATOR_CONFIG,
     ImportCalculationRequest,
@@ -64,6 +71,49 @@ app.add_middleware(
 )
 
 
+class SlidingWindowRateLimiter:
+    """Lightweight in-memory per-IP sliding-window rate limiter."""
+
+    def __init__(self, max_requests: int = 20, window_seconds: float = 60.0) -> None:
+        self.max_requests = max_requests
+        self.window_seconds = window_seconds
+        self._lock = threading.Lock()
+        self._hits: dict[str, deque[float]] = {}
+
+    def allow(self, key: str, *, now: float | None = None) -> bool:
+        current = time.monotonic() if now is None else now
+        cutoff = current - self.window_seconds
+        with self._lock:
+            bucket = self._hits.setdefault(key, deque())
+            while bucket and bucket[0] <= cutoff:
+                bucket.popleft()
+            if len(bucket) >= self.max_requests:
+                return False
+            bucket.append(current)
+            return True
+
+    def reset(self) -> None:
+        with self._lock:
+            self._hits.clear()
+
+
+ai_rate_limiter = SlidingWindowRateLimiter(max_requests=20, window_seconds=60.0)
+
+
+def _enforce_rate_limit(request: Request) -> None:
+    forwarded = request.headers.get("x-forwarded-for", "").strip()
+    client_ip = (
+        forwarded.split(",")[0].strip()
+        if forwarded
+        else (request.client.host if request.client else "unknown")
+    )
+    if not ai_rate_limiter.allow(client_ip):
+        raise HTTPException(
+            status_code=429,
+            detail="მოთხოვნების ლიმიტი ამოიწურა (მაქს. 20 მოთხოვნა წუთში). გთხოვთ სცადოთ ცოტა მოგვიანებით.",
+        )
+
+
 class CalculatePayload(BaseModel):
     """Validated HTTP request body for ``POST /api/calculate``."""
 
@@ -80,6 +130,8 @@ class CalculatePayload(BaseModel):
     vehicle_size: VehicleSize = VehicleSize.SEDAN
     is_operable: bool = True
     is_clean_title: bool = False
+    buyer_profile: str | None = Field(default=None, max_length=40)
+    bid_mode: BidMode = BidMode.LIVE
     is_right_hand_drive: bool = False
     is_converted_steering: bool = False
     usd_to_gel_rate: float | None = Field(default=None, gt=0)
@@ -133,6 +185,41 @@ class LiveListingsPayload(BaseModel):
     make: str = Field(min_length=1, max_length=60)
     model: str = Field(min_length=1, max_length=80)
     year: int | None = Field(default=None, ge=1990, le=2030)
+
+
+class MaxBidPayload(BaseModel):
+    """Request body for ``POST /api/max-bid`` (reverse calculator from total budget)."""
+
+    target_total_budget_usd: float = Field(gt=0, le=500000)
+    vehicle_label: str | None = Field(default=None, max_length=120)
+    make: str | None = Field(default=None, max_length=60)
+    model: str | None = Field(default=None, max_length=80)
+    auction: AuctionHouse = AuctionHouse.COPART
+    origin_state: str = Field(min_length=1, max_length=16)
+    model_year: int = Field(ge=1900, le=2100)
+    engine_cc: int = Field(ge=0, le=15000)
+    fuel_type: FuelType
+    destination_port: DestinationPort = DestinationPort.POTI
+    vehicle_size: VehicleSize = VehicleSize.SEDAN
+    is_operable: bool = True
+    is_clean_title: bool = False
+    buyer_profile: str | None = Field(default=None, max_length=40)
+    bid_mode: BidMode = BidMode.LIVE
+    is_right_hand_drive: bool = False
+    is_converted_steering: bool = False
+    usd_to_gel_rate: float | None = Field(default=None, gt=0)
+    broker_fee_usd: float | None = Field(default=None, ge=0)
+    storage_fee_usd: float = Field(default=0.0, ge=0)
+    local_delivery_usd: float | None = Field(default=None, ge=0)
+    repair_low_usd: float | None = Field(default=None, ge=0)
+    repair_mid_usd: float = Field(default=0.0, ge=0)
+    repair_high_usd: float | None = Field(default=None, ge=0)
+    repair_notes: str = Field(default="", max_length=500)
+    damage_type: DamageType | None = None
+    airbags_deployed: bool = False
+    use_damage_estimate: bool = False
+    declaration_year: int | None = Field(default=None, ge=2000, le=2100)
+    custom_market_price_usd: float | None = Field(default=None, gt=0)
 
 
 def _extract_make_model(
@@ -211,6 +298,11 @@ def get_options() -> dict[str, Any]:
             {"value": d.value, "label": DAMAGE_TYPE_LABELS_KA[d]}
             for d in DamageType
         ],
+        "buyer_profiles": get_buyer_profiles_catalog(),
+        "bid_modes": [
+            {"value": BidMode.LIVE.value, "label": "Live Bid"},
+            {"value": BidMode.PRE_BID.value, "label": "Pre-bid"},
+        ],
         "default_usd_to_gel_rate": fx.rate,
         "rate_source": fx.source,
         "rate_date": fx.currency_date,
@@ -271,9 +363,12 @@ def _run_calculation_and_comparison(
         vehicle_size=payload.vehicle_size,
         is_operable=payload.is_operable,
         is_clean_title=payload.is_clean_title,
+        buyer_profile=payload.buyer_profile,
+        bid_mode=payload.bid_mode.value,
         is_right_hand_drive=payload.is_right_hand_drive,
         is_converted_steering=payload.is_converted_steering,
         usd_to_gel_rate=fx_rate,
+        rate_source=rate_source,
         broker_fee_usd=payload.broker_fee_usd,
         storage_fee_usd=payload.storage_fee_usd,
         local_delivery_usd=payload.local_delivery_usd,
@@ -315,9 +410,68 @@ def calculate(payload: CalculatePayload) -> dict[str, Any]:
     return response
 
 
+@app.post("/api/max-bid")
+def calculate_max_bid(payload: MaxBidPayload) -> dict[str, Any]:
+    """Calculate the maximum auction bid that fits inside ``target_total_budget_usd``."""
+    target = round(float(payload.target_total_budget_usd), 2)
+
+    def eval_bid(bid: float) -> tuple[dict[str, Any], dict[str, Any]]:
+        calc_payload = CalculatePayload(
+            hammer_price_usd=bid,
+            **payload.model_dump(exclude={"target_total_budget_usd"}),
+        )
+        return _run_calculation_and_comparison(calc_payload)
+
+    try:
+        min_calc, _ = eval_bid(50.0)
+        if min_calc["all_in_total"]["mid"]["usd"] > target:
+            return {
+                "target_total_budget_usd": target,
+                "fits_budget": False,
+                "max_auction_bid_usd": 0.0,
+                "remaining_reserve_usd": 0.0,
+                "message": (
+                    f"ბიუჯეტი (${target:,.0f}) არ არის საკმარისი ფიქსირებული ხარჯების "
+                    f"(ტრანსპორტი, განბაჟება, რემონტი) დასაფარად."
+                ),
+                "calculation": None,
+            }
+
+        low = 50.0
+        high = max(target, 50.0)
+        best_bid = low
+        for _ in range(28):
+            mid = (low + high) / 2.0
+            calc_mid, _ = eval_bid(mid)
+            if calc_mid["all_in_total"]["mid"]["usd"] <= target:
+                best_bid = mid
+                low = mid
+            else:
+                high = mid
+
+        snapped = max(50.0, float(int(best_bid // 50) * 50))
+        final_calc, _ = eval_bid(snapped)
+        while snapped > 50.0 and final_calc["all_in_total"]["mid"]["usd"] > target:
+            snapped -= 50.0
+            final_calc, _ = eval_bid(snapped)
+
+        reserve = round(max(0.0, target - final_calc["all_in_total"]["mid"]["usd"]), 2)
+        return {
+            "target_total_budget_usd": target,
+            "fits_budget": True,
+            "max_auction_bid_usd": snapped,
+            "remaining_reserve_usd": reserve,
+            "message": None,
+            "calculation": final_calc,
+        }
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
 @app.post("/api/ai-review")
-def ai_review(payload: AiReviewPayload) -> dict[str, Any]:
+def ai_review(payload: AiReviewPayload, request: Request) -> dict[str, Any]:
     """Generate a Georgian AI deal review with optional notes and up to 3 damage photos."""
+    _enforce_rate_limit(request)
     try:
         calc_dict, mc_dict = _run_calculation_and_comparison(payload)
         car_data = {
@@ -325,6 +479,8 @@ def ai_review(payload: AiReviewPayload) -> dict[str, Any]:
             "make": payload.make,
             "model": payload.model,
             "auction": payload.auction.value,
+            "buyer_profile": payload.buyer_profile,
+            "bid_mode": payload.bid_mode.value,
             "origin_state": payload.origin_state,
             "model_year": payload.model_year,
             "engine_cc": payload.engine_cc,
@@ -349,8 +505,9 @@ def ai_review(payload: AiReviewPayload) -> dict[str, Any]:
 
 
 @app.post("/api/recommend")
-def recommend(payload: RecommendPayload) -> dict[str, Any]:
+def recommend(payload: RecommendPayload, request: Request) -> dict[str, Any]:
     """Recommend realistic US-import vehicles fitting the user's total budget."""
+    _enforce_rate_limit(request)
     try:
         return recommend_cars(
             query=payload.query,
@@ -364,8 +521,9 @@ def recommend(payload: RecommendPayload) -> dict[str, Any]:
 
 
 @app.post("/api/market/live-listings")
-def live_listings(payload: LiveListingsPayload) -> dict[str, Any]:
+def live_listings(payload: LiveListingsPayload, request: Request) -> dict[str, Any]:
     """Search real Georgian car listings via Gemini Google Search Grounding."""
+    _enforce_rate_limit(request)
     return search_live_georgian_listings(
         make=payload.make,
         model=payload.model,

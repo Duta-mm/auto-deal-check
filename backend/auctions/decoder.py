@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ipaddress
 import re
 from dataclasses import asdict, dataclass
 from typing import Any
@@ -13,6 +14,9 @@ from backend.market.comparison import find_catalog_entry, find_market_price_rang
 
 NHTSA_DECODE_URL = "https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/{vin}?format=json"
 COPART_LOT_DETAILS_URL = "https://www.copart.com/public/data/lotdetails/solr/{lot_id}"
+ALLOWED_AUCTION_HOSTS: frozenset[str] = frozenset(
+    {"copart.com", "www.copart.com", "iaai.com", "www.iaai.com"}
+)
 DEFAULT_VIN_TIMEOUT_SECONDS = 6.0
 DEFAULT_COPART_TIMEOUT_SECONDS = 4.0
 
@@ -289,24 +293,57 @@ def _parse_slug_details(slug: str) -> dict[str, Any]:
     return result
 
 
+def validate_allowed_auction_url(url: str) -> tuple[str, str]:
+    """Validate an auction URL strictly against the SSRF allowlist.
+
+    Only ``https`` (or bare domain upgraded to ``https``) pointing to exact
+    allowlisted hosts (``copart.com``, ``www.copart.com``, ``iaai.com``,
+    ``www.iaai.com``) is accepted. Localhost, private IPs, and other domains
+    are strictly rejected.
+    """
+    if not isinstance(url, str) or not url.strip():
+        raise ValueError("აუქციონის ბმული ცარიელია.")
+
+    raw_url = url.strip()
+    if "://" in raw_url:
+        parsed_raw = urlparse(raw_url)
+        if parsed_raw.scheme.lower() not in ("https", "http"):
+            raise ValueError("დაშვებულია მხოლოდ HTTPS ბმულები Copart/IAAI-დან.")
+        candidate = raw_url if parsed_raw.scheme.lower() == "https" else f"https://{parsed_raw.netloc}{parsed_raw.path}"
+    else:
+        candidate = f"https://{raw_url}"
+
+    parsed = urlparse(candidate)
+    host = (parsed.hostname or "").lower().rstrip(".")
+    if not host:
+        raise ValueError("ბმულის დომენი არასწორია.")
+
+    if host in ("localhost", "localhost.localdomain"):
+        raise ValueError("შიდა/localhost მისამართები დაბლოკილია.")
+    try:
+        ipaddress.ip_address(host)
+        raise ValueError("IP მისამართები დაბლოკილია უსაფრთხოების მიზნით.")
+    except ValueError as exc:
+        if "დაბლოკილია" in str(exc):
+            raise
+
+    if host not in ALLOWED_AUCTION_HOSTS:
+        raise ValueError(
+            "მხარდაჭერილია მხოლოდ ოფიციალური Copart (copart.com) და IAAI (iaai.com) HTTPS ბმულები."
+        )
+
+    auction = "copart" if host.endswith("copart.com") else "iaai"
+    return auction, candidate
+
+
 def parse_auction_url(url: str) -> ParsedAuctionUrl:
     """Parse a Copart or IAAI lot URL into structured auction fields."""
     if not isinstance(url, str) or not url.strip():
         raise ValueError("აუქციონის ბმული ცარიელია.")
 
     raw_url = url.strip()
-    candidate = raw_url if "://" in raw_url else f"https://{raw_url}"
-    parsed = urlparse(candidate)
-    host = (parsed.netloc or "").lower()
-
-    if host.endswith("copart.com"):
-        auction = "copart"
-    elif host.endswith("iaai.com"):
-        auction = "iaai"
-    else:
-        raise ValueError(
-            "მხარდაჭერილია მხოლოდ Copart (copart.com) და IAAI (iaai.com) ბმულები."
-        )
+    auction, safe_url = validate_allowed_auction_url(raw_url)
+    parsed = urlparse(safe_url)
 
     path = parsed.path or ""
     lot_id: str | None = None
@@ -391,6 +428,7 @@ def fetch_copart_lot_details(
         return None
 
     url = COPART_LOT_DETAILS_URL.format(lot_id=lot_id)
+    validate_allowed_auction_url(url)
     try:
         if client is not None:
             response = client.get(url, timeout=timeout, headers=_STANDARD_HEADERS)

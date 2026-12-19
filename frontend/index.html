@@ -1103,6 +1103,198 @@
       margin-bottom: 4px;
     }
 
+    /* Sprint 1: Mode Toggle, Max-Bid Banner, Share, History, Data Sources */
+    .mode-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      background: #F1F5F9;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 10px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 8px 8px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .mode-btn.active {
+      background: #fff;
+      color: var(--brand);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+    }
+
+    .max-bid-banner {
+      margin-bottom: 14px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #EFF6FF 0%, #ECFDF5 100%);
+      border: 1.5px solid #93C5FD;
+      color: #0F172A;
+    }
+
+    .max-bid-banner.fail {
+      background: var(--red-soft);
+      border-color: var(--red-border);
+      color: var(--red-dark);
+    }
+
+    .max-bid-banner .mb-lbl {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #1D4ED8;
+    }
+
+    .max-bid-banner .mb-val {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #0F172A;
+      line-height: 1.2;
+      margin-top: 2px;
+    }
+
+    .max-bid-banner .mb-sub {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #047857;
+      margin-top: 2px;
+    }
+
+    .btn-share {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .btn-share:hover {
+      border-color: var(--brand-border);
+      color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .history-card {
+      padding: 14px 16px;
+    }
+
+    .history-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .history-clear {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .history-clear:hover { color: var(--red); }
+
+    .history-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .history-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .history-chip:hover {
+      border-color: var(--brand-border);
+      color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .history-chip button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.85rem;
+      line-height: 1;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .history-chip button:hover { color: var(--red); }
+
+    .sources-bar {
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      align-items: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .sources-title {
+      font-weight: 800;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      font-size: 0.72rem;
+    }
+
+    .source-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .src-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .src-dot.official,
+    .src-dot.live { background: var(--green); }
+    .src-dot.estimated { background: var(--amber); }
+
     .repair-pill {
       border: 1px solid var(--border);
       background: var(--surface-soft);
@@ -1888,12 +2080,25 @@
         </select>
       </section>
 
+      <!-- Recent Calculations History -->
+      <section id="historyCard" class="card history-card hidden" aria-label="ბოლო შემოწმებული მანქანები">
+        <div class="history-head">
+          <p class="section-label" style="margin: 0;">🕒 ბოლო შემოწმებული მანქანები</p>
+          <button id="historyClearBtn" type="button" class="history-clear">გასუფთავება</button>
+        </div>
+        <div id="historyChips" class="history-chips"></div>
+      </section>
+
       <!-- Core Inputs -->
       <section class="card">
         <div class="field-group">
           <div class="field">
+            <div class="mode-toggle" role="group" aria-label="დათვლის რეჟიმი">
+              <button type="button" class="mode-btn active" id="modeBidBtn" data-mode="bid">💵 ფსონით დათვლა</button>
+              <button type="button" class="mode-btn" id="modeMaxBidBtn" data-mode="max_bid">🎯 მაქს. ბიდი ბიუჯეტით</button>
+            </div>
             <label for="hammer_price_usd">
-              <span>აუქციონის ფასი ($)</span>
+              <span id="priceFieldLabel">აუქციონის ფასი ($)</span>
               <span id="activeModelLabel" class="label-hint">2021 Toyota Camry</span>
             </label>
             <div class="price-control">
@@ -2008,6 +2213,20 @@
 
             <div class="two-col">
               <div class="field">
+                <label for="buyer_profile">მყიდველის პროფილი</label>
+                <select id="buyer_profile"></select>
+              </div>
+              <div class="field">
+                <label for="bid_mode">ბიდის რეჟიმი</label>
+                <select id="bid_mode">
+                  <option value="live">Live Bid</option>
+                  <option value="pre_bid">Pre-bid</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="two-col">
+              <div class="field">
                 <label for="steering">საჭე</label>
                 <select id="steering">
                   <option value="lhd">მარცხენა (LHD)</option>
@@ -2056,11 +2275,17 @@
           <span id="verdictBadge" class="verdict-badge no_market_data">ითვლის...</span>
           <div class="hero-top-right">
             <span id="heroVehicle" class="hero-vehicle"></span>
+            <button id="shareBtn" type="button" class="btn-share" title="შედეგის ლინკის კოპირება">🔗 შედეგის გაზიარება</button>
             <div class="currency-toggle" role="group" aria-label="ვალუტის გადამრთველი">
               <button type="button" class="cur-btn active" data-currency="usd" aria-pressed="true">$ USD</button>
               <button type="button" class="cur-btn" data-currency="gel" aria-pressed="false">₾ GEL</button>
             </div>
           </div>
+        </div>
+        <div id="maxBidBanner" class="max-bid-banner hidden">
+          <div class="mb-lbl">🎯 შენი მაქსიმალური ბიდი აუქციონზე</div>
+          <div id="maxBidValue" class="mb-val">—</div>
+          <div id="maxBidSub" class="mb-sub">—</div>
         </div>
         <p id="verdictText" class="hero-verdict-text">მიმდინარეობს ხარჯების დათვლა...</p>
 
@@ -2230,6 +2455,9 @@
           </div>
         </div>
       </div>
+
+      <!-- Data Sources Confidence Strip -->
+      <section id="dataSourcesBar" class="card sources-bar hidden" aria-label="მონაცემების სანდოობა"></section>
     </div>
   </main>
 
@@ -2318,14 +2546,19 @@
       electric: "ელექტრო",
     };
 
+    const HISTORY_KEY = "adc_recent_calculations_v1";
+
     const state = {
       make: "Toyota",
       model: "Camry",
       fuel_type: "hybrid",
+      calcMode: "bid", // "bid" | "max_bid"
       damage_type: "front_end",
       useDamageEstimate: true,
       displayCurrency: "usd",
+      buyerProfilesCatalog: { copart: [], iaai: [] },
       lastResult: null,
+      lastMaxBid: null,
       damageWarning: null,
       aiImages: [],
       presets: [],
@@ -2334,6 +2567,186 @@
       calcSeq: 0,
       activePresetId: "toyota-camry",
     };
+
+    function syncBuyerProfileOptions(preferredValue) {
+      const auction = $("auction").value || "copart";
+      const list = (state.buyerProfilesCatalog && state.buyerProfilesCatalog[auction]) || [];
+      const select = $("buyer_profile");
+      const current = preferredValue || select.value;
+      select.innerHTML = "";
+      for (const p of list) {
+        const opt = document.createElement("option");
+        opt.value = p.value;
+        opt.textContent = p.label;
+        select.appendChild(opt);
+      }
+      if (list.some((p) => p.value === current)) {
+        select.value = current;
+      } else if (list.length > 0) {
+        select.value = list[0].value;
+      }
+    }
+
+    function setCalcMode(mode) {
+      state.calcMode = mode === "max_bid" ? "max_bid" : "bid";
+      $("modeBidBtn").classList.toggle("active", state.calcMode === "bid");
+      $("modeMaxBidBtn").classList.toggle("active", state.calcMode === "max_bid");
+      $("priceFieldLabel").textContent = state.calcMode === "max_bid"
+        ? "ჩემი სრული ბიუჯეტი საქართველოში ($)"
+        : "აუქციონის ფასი ($)";
+      if (state.calcMode === "max_bid" && Number($("hammer_price_usd").value) < 10000) {
+        $("hammer_price_usd").value = 14000;
+      }
+      scheduleCalculation();
+    }
+
+    function renderDataSourcesBar(sources) {
+      const bar = $("dataSourcesBar");
+      bar.innerHTML = "";
+      if (!Array.isArray(sources) || sources.length === 0) {
+        bar.classList.add("hidden");
+        return;
+      }
+      const title = document.createElement("span");
+      title.className = "sources-title";
+      title.textContent = "მონაცემების სანდოობა:";
+      bar.appendChild(title);
+      for (const s of sources) {
+        const item = document.createElement("span");
+        item.className = "source-item";
+        item.title = s.source || "";
+        const dot = document.createElement("span");
+        dot.className = `src-dot ${s.confidence || "estimated"}`;
+        const txt = document.createElement("span");
+        txt.textContent = `${s.label}`;
+        item.append(dot, txt);
+        bar.appendChild(item);
+      }
+      bar.classList.remove("hidden");
+    }
+
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(HISTORY_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveToHistory(entry) {
+      try {
+        const list = loadHistory().filter((x) => x.key !== entry.key);
+        list.unshift(entry);
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 8)));
+        renderHistoryChips();
+      } catch (e) {}
+    }
+
+    function removeHistoryItem(key) {
+      try {
+        const list = loadHistory().filter((x) => x.key !== key);
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
+        renderHistoryChips();
+      } catch (e) {}
+    }
+
+    function renderHistoryChips() {
+      const card = $("historyCard");
+      const wrap = $("historyChips");
+      const list = loadHistory();
+      wrap.innerHTML = "";
+      if (list.length === 0) {
+        card.classList.add("hidden");
+        return;
+      }
+      for (const item of list) {
+        const chip = document.createElement("span");
+        chip.className = "history-chip";
+        const lbl = document.createElement("span");
+        lbl.textContent = `${item.year} ${item.make} ${item.model} · ${fmtUsd(item.bid)}`;
+        lbl.addEventListener("click", () => {
+          state.make = item.make;
+          state.model = item.model;
+          $("model_year").value = item.year;
+          setFuel(item.fuel);
+          if (item.fuel !== "electric") {
+            $("engine_liters").value = (Number(item.engine_cc) / 1000).toFixed(1);
+            updateEngineCcHint();
+          }
+          $("hammer_price_usd").value = item.bid;
+          $("origin_state").value = item.state;
+          $("auction").value = item.auction;
+          syncBuyerProfileOptions(item.profile);
+          $("bid_mode").value = item.bid_mode || "live";
+          setDamageType(item.damage || "front_end");
+          updateActiveModelLabel();
+          setCalcMode("bid");
+          runCalculation(true);
+        });
+        const del = document.createElement("button");
+        del.type = "button";
+        del.textContent = "×";
+        del.title = "წაშლა";
+        del.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          removeHistoryItem(item.key);
+        });
+        chip.append(lbl, del);
+        wrap.appendChild(chip);
+      }
+      card.classList.remove("hidden");
+    }
+
+    function buildShareUrl() {
+      const params = new URLSearchParams();
+      if (state.make) params.set("make", state.make);
+      if (state.model) params.set("model", state.model);
+      params.set("year", $("model_year").value);
+      params.set("engine", state.fuel_type === "electric" ? "0" : String($("engine_liters").value));
+      params.set("fuel", state.fuel_type);
+      params.set("bid", $("hammer_price_usd").value);
+      params.set("state", $("origin_state").value);
+      params.set("auction", $("auction").value);
+      params.set("damage", state.damage_type);
+      if ($("buyer_profile").value) params.set("profile", $("buyer_profile").value);
+      params.set("bid_mode", $("bid_mode").value);
+      params.set("port", $("destination_port").value);
+      params.set("title", $("title_type").value);
+      params.set("steering", $("steering").value);
+      if ($("airbags_deployed").checked) params.set("airbags", "1");
+      if ($("is_inoperable").checked) params.set("inop", "1");
+      return `${window.location.origin}${window.location.pathname}?${params.toString()}`;
+    }
+
+    function applyQueryParamsFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      if (!params.has("bid") && !params.has("make") && !params.has("model")) return false;
+      if (params.get("make")) state.make = params.get("make");
+      if (params.get("model")) state.model = params.get("model");
+      if (params.get("year")) $("model_year").value = params.get("year");
+      if (params.get("fuel")) setFuel(params.get("fuel"));
+      if (params.get("engine") && state.fuel_type !== "electric") {
+        $("engine_liters").value = params.get("engine");
+        updateEngineCcHint();
+      }
+      if (params.get("bid")) $("hammer_price_usd").value = params.get("bid");
+      if (params.get("state")) $("origin_state").value = params.get("state");
+      if (params.get("auction")) {
+        $("auction").value = params.get("auction");
+        syncBuyerProfileOptions(params.get("profile"));
+      }
+      if (params.get("bid_mode")) $("bid_mode").value = params.get("bid_mode");
+      if (params.get("port")) $("destination_port").value = params.get("port");
+      if (params.get("title")) $("title_type").value = params.get("title");
+      if (params.get("steering")) $("steering").value = params.get("steering");
+      if (params.get("damage")) setDamageType(params.get("damage"));
+      $("airbags_deployed").checked = params.get("airbags") === "1";
+      $("is_inoperable").checked = params.get("inop") === "1";
+      updateActiveModelLabel();
+      return true;
+    }
 
     const $ = (id) => document.getElementById(id);
     const fmtUsd = (v) => `$${Math.round(Number(v)).toLocaleString("en-US")}`;
@@ -2823,6 +3236,8 @@
           vehicle_size: $("vehicle_size").value,
           is_operable: !$("is_inoperable").checked,
           is_clean_title: $("title_type").value === "clean",
+          buyer_profile: $("buyer_profile").value || null,
+          bid_mode: $("bid_mode").value || "live",
           is_right_hand_drive: steering === "rhd",
           is_converted_steering: steering === "converted",
           repair_mid_usd: Math.max(0, repairMid),
@@ -2850,6 +3265,39 @@
       $("heroCard").classList.add("loading");
 
       try {
+        if (state.calcMode === "max_bid") {
+          const maxPayload = { ...payload, target_total_budget_usd: payload.hammer_price_usd };
+          delete maxPayload.hammer_price_usd;
+          const res = await fetch("/api/max-bid", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(maxPayload),
+          });
+          if (seq !== state.calcSeq) return;
+          const mb = await res.json();
+          if (!res.ok) {
+            $("heroCard").classList.remove("loading");
+            showFormError(mb.detail || "მონაცემების ვალიდაციის შეცდომა.");
+            return;
+          }
+          const banner = $("maxBidBanner");
+          banner.classList.remove("hidden", "fail");
+          if (!mb.fits_budget || !mb.calculation) {
+            banner.classList.add("fail");
+            $("maxBidValue").textContent = "ბიუჯეტი არასაკმარისია";
+            $("maxBidSub").textContent = mb.message || "გაზარდეთ სრული ბიუჯეტი.";
+            $("heroCard").classList.remove("loading");
+            return;
+          }
+          state.lastMaxBid = mb;
+          $("maxBidValue").textContent = `${fmtUsd(mb.max_auction_bid_usd)}`;
+          $("maxBidSub").textContent = `დარჩენილი რეზერვი: ${fmtUsd(mb.remaining_reserve_usd)} (სრული ბიუჯეტიდან ${fmtUsd(mb.target_total_budget_usd)})`;
+          renderResult(mb.calculation);
+          renderDataSourcesBar(mb.calculation.data_sources);
+          return;
+        }
+
+        $("maxBidBanner").classList.add("hidden");
         const res = await fetch("/api/calculate", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -2866,6 +3314,21 @@
           return;
         }
         renderResult(data);
+        renderDataSourcesBar(data.data_sources);
+        saveToHistory({
+          key: `${payload.model_year}-${payload.make || ""}-${payload.model || ""}-${payload.hammer_price_usd}-${payload.auction}`,
+          make: payload.make || "",
+          model: payload.model || "",
+          year: payload.model_year,
+          fuel: payload.fuel_type,
+          engine_cc: payload.engine_cc,
+          bid: payload.hammer_price_usd,
+          state: payload.origin_state,
+          auction: payload.auction,
+          profile: payload.buyer_profile,
+          bid_mode: payload.bid_mode,
+          damage: state.damage_type,
+        });
       } catch (err) {
         if (seq !== state.calcSeq) return;
         $("heroCard").classList.remove("loading");
@@ -3600,11 +4063,40 @@
         scheduleCalculation();
       });
 
+      $("modeBidBtn").addEventListener("click", () => setCalcMode("bid"));
+      $("modeMaxBidBtn").addEventListener("click", () => setCalcMode("max_bid"));
+      $("historyClearBtn").addEventListener("click", () => {
+        try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
+        renderHistoryChips();
+      });
+      $("shareBtn").addEventListener("click", async () => {
+        const url = buildShareUrl();
+        try {
+          await navigator.clipboard.writeText(url);
+        } catch (e) {
+          const ta = document.createElement("textarea");
+          ta.value = url;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
+        const btn = $("shareBtn");
+        const old = btn.textContent;
+        btn.textContent = "✓ ლინკი დაკოპირდა";
+        setTimeout(() => { btn.textContent = old; }, 1800);
+      });
+      $("auction").addEventListener("change", () => {
+        syncBuyerProfileOptions();
+        scheduleCalculation();
+      });
+
       [
         "hammer_price_usd",
         "origin_state",
         "custom_market_price_usd",
-        "auction",
+        "buyer_profile",
+        "bid_mode",
         "title_type",
         "steering",
         "vehicle_size",
@@ -3657,6 +4149,10 @@
         $("usd_to_gel_rate").value = state.defaultFx.toFixed(2);
         updateNbgBadge(state.defaultFx, opts.rate_source, opts.rate_date);
 
+        state.buyerProfilesCatalog = opts.buyer_profiles || { copart: [], iaai: [] };
+        syncBuyerProfileOptions();
+        renderHistoryChips();
+
         const stSelect = $("origin_state");
         stSelect.innerHTML = "";
         for (const s of opts.states) {
@@ -3698,12 +4194,16 @@
           moreEl.appendChild(opt);
         }
 
-        // Load initial sample: 2021 Toyota Camry Hybrid so the screen is immediately alive
-        const camry = byId.get("toyota-camry");
-        if (camry) {
-          applyPreset(camry, { overrideCamryHybrid: true });
-        } else {
+        // Restore shared URL params if present, else load default sample
+        if (applyQueryParamsFromUrl()) {
           runCalculation(true);
+        } else {
+          const camry = byId.get("toyota-camry");
+          if (camry) {
+            applyPreset(camry, { overrideCamryHybrid: true });
+          } else {
+            runCalculation(true);
+          }
         }
       } catch (err) {
         showFormError("სერვერთან დაკავშირება ვერ მოხერხდა.");
