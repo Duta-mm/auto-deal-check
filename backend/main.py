@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
+from backend.auctions.decoder import decode_vin, is_vin, parse_auction_url
 from backend.auctions.fees import AuctionHouse
 from backend.calculators.import_calculator import (
     DEFAULT_CALCULATOR_CONFIG,
@@ -17,6 +18,8 @@ from backend.calculators.import_calculator import (
     calculate_import_cost,
 )
 from backend.customs.georgia import FuelType
+from backend.market.comparison import compare_with_georgian_market, get_vehicle_presets
+from backend.market.fx import get_usd_to_gel_rate
 from backend.shipping.rates import (
     DEFAULT_SHIPPING_CONFIG,
     DestinationPort,
@@ -37,7 +40,7 @@ _US_PORT_LABELS: dict[USPort, str] = {
 app = FastAPI(
     title="AUTO DEAL CHECK API",
     description="US auction (Copart / IAAI) to Georgia vehicle import cost calculator.",
-    version="0.1.0",
+    version="0.2.0",
 )
 
 app.add_middleware(
@@ -56,6 +59,8 @@ class CalculatePayload(BaseModel):
     """Validated HTTP request body for ``POST /api/calculate``."""
 
     vehicle_label: str | None = Field(default=None, max_length=120)
+    make: str | None = Field(default=None, max_length=60)
+    model: str | None = Field(default=None, max_length=80)
     auction: AuctionHouse
     hammer_price_usd: float = Field(gt=0)
     origin_state: str = Field(min_length=1, max_length=16)
@@ -77,6 +82,28 @@ class CalculatePayload(BaseModel):
     repair_high_usd: float | None = Field(default=None, ge=0)
     repair_notes: str = Field(default="", max_length=500)
     declaration_year: int | None = Field(default=None, ge=2000, le=2100)
+    custom_market_price_usd: float | None = Field(default=None, gt=0)
+
+
+class SmartFillPayload(BaseModel):
+    """Request body for ``POST /api/smart-fill`` (VIN or Copart/IAAI URL)."""
+
+    input_text: str = Field(min_length=1, max_length=500)
+
+
+def _extract_make_model(
+    make: str | None,
+    model: str | None,
+    vehicle_label: str | None,
+) -> tuple[str | None, str | None]:
+    if make or model:
+        return (make.strip() if make else None, model.strip() if model else None)
+    if vehicle_label and vehicle_label.strip():
+        parts = vehicle_label.strip().split(maxsplit=1)
+        if len(parts) == 2:
+            return parts[0], parts[1]
+        return parts[0], None
+    return None, None
 
 
 @app.get("/", include_in_schema=False)
@@ -93,9 +120,16 @@ def health_check() -> dict[str, str]:
     return {"status": "ok"}
 
 
+@app.get("/api/presets")
+def get_presets() -> dict[str, Any]:
+    """Return popular US-import vehicle presets for 1-click calculator fill."""
+    return {"presets": get_vehicle_presets()}
+
+
 @app.get("/api/options")
 def get_options() -> dict[str, Any]:
-    """Return dropdown options and default configuration values for the calculator UI."""
+    """Return dropdown options and live NBG USD/GEL exchange rate."""
+    fx = get_usd_to_gel_rate()
     states = [
         {
             "code": rate.state,
@@ -129,14 +163,64 @@ def get_options() -> dict[str, Any]:
             {"value": DestinationPort.POTI.value, "label": "ფოთი"},
             {"value": DestinationPort.BATUMI.value, "label": "ბათუმი"},
         ],
-        "default_usd_to_gel_rate": DEFAULT_CALCULATOR_CONFIG.default_usd_to_gel_rate,
+        "default_usd_to_gel_rate": fx.rate,
+        "rate_source": fx.source,
+        "rate_date": fx.currency_date,
         "default_declaration_year": DEFAULT_CALCULATOR_CONFIG.customs_config.default_declaration_year,
     }
 
 
+@app.post("/api/smart-fill")
+def smart_fill(payload: SmartFillPayload) -> dict[str, Any]:
+    """Recognize either a 17-char VIN or a Copart/IAAI URL and extract form fields."""
+    text = payload.input_text.strip()
+    if not text:
+        raise HTTPException(
+            status_code=400,
+            detail="შეიყვანეთ 17-სიმბოლოიანი VIN კოდი ან Copart/IAAI ბმული.",
+        )
+
+    if is_vin(text):
+        decoded = decode_vin(text)
+        return {
+            "input_type": "vin",
+            "ok": decoded.ok,
+            "fields": decoded.to_dict(),
+            "error": decoded.error,
+        }
+
+    if "copart.com" in text.lower() or "iaai.com" in text.lower():
+        try:
+            parsed = parse_auction_url(text)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        return {
+            "input_type": "url",
+            "ok": True,
+            "fields": parsed.to_dict(),
+            "error": None,
+        }
+
+    raise HTTPException(
+        status_code=400,
+        detail=(
+            "ტექსტი ვერ ამოიცნო. შეიყვანეთ სწორი 17-სიმბოლოიანი VIN კოდი "
+            "(I, O, Q-ის გარეშე) ან Copart/IAAI-ის ბმული."
+        ),
+    )
+
+
 @app.post("/api/calculate")
 def calculate(payload: CalculatePayload) -> dict[str, Any]:
-    """Calculate itemized US-to-Georgia vehicle import costs."""
+    """Calculate itemized US-to-Georgia vehicle import costs and market comparison."""
+    if payload.usd_to_gel_rate is not None:
+        fx_rate = payload.usd_to_gel_rate
+        rate_source = "custom"
+    else:
+        fx = get_usd_to_gel_rate()
+        fx_rate = fx.rate
+        rate_source = fx.source
+
     calc_request = ImportCalculationRequest(
         auction=payload.auction,
         hammer_price_usd=payload.hammer_price_usd,
@@ -150,7 +234,7 @@ def calculate(payload: CalculatePayload) -> dict[str, Any]:
         is_clean_title=payload.is_clean_title,
         is_right_hand_drive=payload.is_right_hand_drive,
         is_converted_steering=payload.is_converted_steering,
-        usd_to_gel_rate=payload.usd_to_gel_rate,
+        usd_to_gel_rate=fx_rate,
         broker_fee_usd=payload.broker_fee_usd,
         storage_fee_usd=payload.storage_fee_usd,
         local_delivery_usd=payload.local_delivery_usd,
@@ -166,6 +250,19 @@ def calculate(payload: CalculatePayload) -> dict[str, Any]:
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
+    resolved_make, resolved_model = _extract_make_model(
+        payload.make, payload.model, payload.vehicle_label
+    )
+    market_comparison = compare_with_georgian_market(
+        import_cost_usd=result.all_in_total.mid.usd,
+        make=resolved_make,
+        model=resolved_model,
+        year=payload.model_year,
+        custom_market_price_usd=payload.custom_market_price_usd,
+    )
+
     response = result.to_dict()
+    response["rate_source"] = rate_source
     response["vehicle_label"] = payload.vehicle_label.strip() if payload.vehicle_label else None
+    response["market_comparison"] = market_comparison.to_dict()
     return response

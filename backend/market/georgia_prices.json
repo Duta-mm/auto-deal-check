@@ -1,0 +1,518 @@
+{
+  "_note": "Indicative Georgian market retail price ranges (USD) for popular US-import models. Always verify against current MyAuto.ge listings.",
+  "models": [
+    {
+      "id": "toyota-prius",
+      "make": "Toyota",
+      "model": "Prius",
+      "aliases": ["prius"],
+      "default_year": 2019,
+      "default_engine_cc": 1800,
+      "default_fuel_type": "hybrid",
+      "default_vehicle_size": "sedan",
+      "default_auction": "copart",
+      "default_state": "CA",
+      "default_hammer_price_usd": 6500,
+      "default_repair_mid_usd": 1200,
+      "price_ranges": [
+        { "min_year": 2010, "max_year": 2015, "low_usd": 5800, "median_usd": 7000, "high_usd": 8500 },
+        { "min_year": 2016, "max_year": 2018, "low_usd": 9200, "median_usd": 11000, "high_usd": 12800 },
+        { "min_year": 2019, "max_year": 2022, "low_usd": 12500, "median_usd": 14800, "high_usd": 17500 },
+        { "min_year": 2023, "max_year": 2026, "low_usd": 20500, "median_usd": 23500, "high_usd": 27000 }
+      ]
+    },
+    {
+      "id": "toyota-camry",
+      "make": "Toyota",
+      "model": "Camry",
+      "aliases": ["camry se", "camry le", "camry xse", "camry xle"],
+      "default_year": 2022,
+      "default_engine_cc": 2500,
+      "default_fuel_type": "petrol",
+      "default_vehicle_size": "sedan",
+      "default_auction": "copart",
+      "default_state": "GA",
+      "default_hammer_price_usd": 9500,
+      "default_repair_mid_usd": 1800,
+      "price_ranges": [
+        { "min_year": 2015, "max_year": 2017, "low_usd": 8200, "median_usd": 9800, "high_usd": 11500 },
+        { "min_year": 2018, "max_year": 2020, "low_usd": 12800, "median_usd": 15200, "high_usd": 17800 },
+        { "min_year": 2021, "max_year": 2024, "low_usd": 16800, "median_usd": 19500, "high_usd": 23000 },
+        { "min_year": 2025, "max_year": 2026, "low_usd": 24500, "median_usd": 27500, "high_usd": 31000 }
+      ]
+    },
+    {
+      "id": "toyota-rav4",
+      "make": "Toyota",
+      "model": "RAV4",
+      "aliases": ["rav 4", "rav4 le", "rav4 xle"],
+      "default_year": 2021,
+      "default_engine_cc": 2500,
+      "default_fuel_type": "petrol",
+      "default_vehicle_size": "suv",
+      "default_auction": "copart",
+      "default_state": "FL",
+      "default_hammer_price_usd": 11500,
+      "default_repair_mid_usd": 2000,
+      "price_ranges": [
+        { "min_year": 2015, "max_year": 2018, "low_usd": 11000, "median_usd": 13200, "high_usd": 15500 },
+        { "min_year": 2019, "max_year": 2021, "low_usd": 17500, "median_usd": 20500, "high_usd": 24000 },
+        { "min_year": 2022, "max_year": 2025, "low_usd": 22500, "median_usd": 26500, "high_usd": 31000 }
+      ]
+    },
+    {
+      "id": "toyota-corolla",
+      "make": "Toyota",
+      "model": "Corolla",
+      "aliases": ["corolla le", "corolla se"],
+      "default_year": 2021,
+      "default_engine_cc": 1800,
+      "default_fuel_type": "petrol",
+      "default_vehicle_size": "sedan",
+      "default_auction": "copart",
+      "default_state": "TX",
+      "default_hammer_price_usd": 7200,
+      "default_repair_mid_usd": 1400,
+      "price_ranges": [
+        { "min_year": 2014, "max_year": 2017, "low_usd": 7200, "median_usd": 8500, "high_usd": 9900 },
+        { "min_year": 2018, "max_year": 2020, "low_usd": 9800, "median_usd": 11500, "high_usd": 13500 },
+        { "min_year": 2021, "max_year": 2025, "low_usd": 13000, "median_usd": 15500, "high_usd": 18500 }
+      ]
+    },
+    {
+      "id": "toyota-highlander",
+      "make": "Toyota",
+      "model": "Highlander",
+      "aliases": ["highlander xle", "highlander limited"],
+      "default_year": 2020,
+      "default_engine_cc": 3500,
+      "default_fuel_type": "petrol",
+      "default_vehicle_size": "suv",
+      "default_auction": "iaai",
+      "default_state": "GA",
+      "default_hammer_price_usd": 14500,
+      "default_repair_mid_usd": 2400,
+      "price_ranges": [
+        { "min_year": 2015, "max_year": 2017, "low_usd": 15500, "median_usd": 18200, "high_usd": 21000 },
+        { "min_year": 2018, "max_year": 2019, "low_usd": 19500, "median_usd": 22800, "high_usd": 26500 },
+        { "min_year": 2020, "max_year": 2024, "low_usd": 26500, "median_usd": 31500, "high_usd": 37000 }
+      ]
+    },
+    {
+      "id": "honda-civic",
+      "make": "Honda",
+      "model": "Civic",
+      "aliases": ["civic ex", "civic lx", "civic sport"],
+      "default_year": 2021,
+      "default_engine_cc": 2000,
+      "default_fuel_type": "petrol",
+      "default_vehicle_size": "sedan",
+      "default_auction": "copart",
+      "default_state": "NJ",
+      "default_hammer_price_usd": 7800,
+      "default_repair_mid_usd": 1500,
+      "price_ranges": [
+        { "min_year": 2016, "max_year": 2018, "low_usd": 9200, "median_usd": 10800, "high_usd": 12500 },
+        { "min_year": 2019, "max_year": 2021, "low_usd": 12500, "median_usd": 14600, "high_usd": 17000 },
+        { "min_year": 2022, "max_year": 2025, "low_usd": 17000, "median_usd": 19800, "high_usd": 23000 }
+      ]
+    },
+    {
+      "id": "honda-accord",
+      "make": "Honda",
+      "model": "Accord",
+      "aliases": ["accord sport", "accord ex", "accord touring"],
+      "default_year": 2021,
+      "default_engine_cc": 1500,
+      "default_fuel_type": "petrol",
+      "default_vehicle_size": "sedan",
+      "default_auction": "iaai",
+      "default_state": "TX",
+      "default_hammer_price_usd": 8800,
+      "default_repair_mid_usd": 1700,
+      "price_ranges": [
+        { "min_year": 2015, "max_year": 2017, "low_usd": 8800, "median_usd": 10500, "high_usd": 12200 },
+        { "min_year": 2018, "max_year": 2020, "low_usd": 13500, "median_usd": 15800, "high_usd": 18200 },
+        { "min_year": 2021, "max_year": 2024, "low_usd": 16800, "median_usd": 19500, "high_usd": 23000 }
+      ]
+    },
+    {
+      "id": "honda-crv",
+      "make": "Honda",
+      "model": "CR-V",
+      "aliases": ["crv", "cr v"],
+      "default_year": 2021,
+      "default_engine_cc": 1500,
+      "default_fuel_type": "petrol",
+      "default_vehicle_size": "suv",
+      "default_auction": "copart",
+      "default_state": "PA",
+      "default_hammer_price_usd": 10500,
+      "default_repair_mid_usd": 1900,
+      "price_ranges": [
+        { "min_year": 2015, "max_year": 2016, "low_usd": 10200, "median_usd": 12000, "high_usd": 13800 },
+        { "min_year": 2017, "max_year": 2019, "low_usd": 14500, "median_usd": 17000, "high_usd": 19500 },
+        { "min_year": 2020, "max_year": 2022, "low_usd": 18500, "median_usd": 21500, "high_usd": 24800 },
+        { "min_year": 2023, "max_year": 2025, "low_usd": 25500, "median_usd": 29500, "high_usd": 34000 }
+      ]
+    },
+    {
+      "id": "hyundai-elantra",
+      "make": "Hyundai",
+      "model": "Elantra",
+      "aliases": ["elantra se", "elantra sel", "elantra limited"],
+      "default_year": 2022,
+      "default_engine_cc": 2000,
+      "default_fuel_type": "petrol",
+      "default_vehicle_size": "sedan",
+      "default_auction": "copart",
+      "default_state": "GA",
+      "default_hammer_price_usd": 6200,
+      "default_repair_mid_usd": 1400,
+      "price_ranges": [
+        { "min_year": 2014, "max_year": 2016, "low_usd": 5200, "median_usd": 6300, "high_usd": 7400 },
+        { "min_year": 2017, "max_year": 2020, "low_usd": 7800, "median_usd": 9200, "high_usd": 10800 },
+        { "min_year": 2021, "max_year": 2025, "low_usd": 11500, "median_usd": 13600, "high_usd": 16000 }
+      ]
+    },
+    {
+      "id": "hyundai-sonata",
+      "make": "Hyundai",
+      "model": "Sonata",
+      "aliases": ["sonata se", "sonata sel", "sonata limited"],
+      "default_year": 2021,
+      "default_engine_cc": 2500,
+      "default_fuel_type": "petrol",
+      "default_vehicle_size": "sedan",
+      "default_auction": "iaai",
+      "default_state": "FL",
+      "default_hammer_price_usd": 6800,
+      "default_repair_mid_usd": 1600,
+      "price_ranges": [
+        { "min_year": 2015, "max_year": 2017, "low_usd": 6400, "median_usd": 7600, "high_usd": 9000 },
+        { "min_year": 2018, "max_year": 2019, "low_usd": 8800, "median_usd": 10400, "high_usd": 12200 },
+        { "min_year": 2020, "max_year": 2024, "low_usd": 13200, "median_usd": 15600, "high_usd": 18200 }
+      ]
+    },
+    {
+      "id": "hyundai-tucson",
+      "make": "Hyundai",
+      "model": "Tucson",
+      "aliases": ["tucson se", "tucson sel"],
+      "default_year": 2022,
+      "default_engine_cc": 2500,
+      "default_fuel_type": "petrol",
+      "default_vehicle_size": "suv",
+      "default_auction": "copart",
+      "default_state": "NC",
+      "default_hammer_price_usd": 9200,
+      "default_repair_mid_usd": 1800,
+      "price_ranges": [
+        { "min_year": 2016, "max_year": 2018, "low_usd": 9500, "median_usd": 11200, "high_usd": 13000 },
+        { "min_year": 2019, "max_year": 2021, "low_usd": 13200, "median_usd": 15500, "high_usd": 18000 },
+        { "min_year": 2022, "max_year": 2025, "low_usd": 17500, "median_usd": 20500, "high_usd": 24000 }
+      ]
+    },
+    {
+      "id": "kia-forte",
+      "make": "Kia",
+      "model": "Forte",
+      "aliases": ["forte lxs", "forte gt"],
+      "default_year": 2022,
+      "default_engine_cc": 2000,
+      "default_fuel_type": "petrol",
+      "default_vehicle_size": "sedan",
+      "default_auction": "copart",
+      "default_state": "TX",
+      "default_hammer_price_usd": 5800,
+      "default_repair_mid_usd": 1300,
+      "price_ranges": [
+        { "min_year": 2016, "max_year": 2018, "low_usd": 6200, "median_usd": 7400, "high_usd": 8700 },
+        { "min_year": 2019, "max_year": 2021, "low_usd": 8800, "median_usd": 10300, "high_usd": 12000 },
+        { "min_year": 2022, "max_year": 2024, "low_usd": 11200, "median_usd": 13200, "high_usd": 15500 }
+      ]
+    },
+    {
+      "id": "kia-k5",
+      "make": "Kia",
+      "model": "K5",
+      "aliases": ["k5 lxs", "k5 gt-line"],
+      "default_year": 2022,
+      "default_engine_cc": 1600,
+      "default_fuel_type": "petrol",
+      "default_vehicle_size": "sedan",
+      "default_auction": "iaai",
+      "default_state": "GA",
+      "default_hammer_price_usd": 8500,
+      "default_repair_mid_usd": 1700,
+      "price_ranges": [
+        { "min_year": 2021, "max_year": 2022, "low_usd": 14200, "median_usd": 16500, "high_usd": 19200 },
+        { "min_year": 2023, "max_year": 2025, "low_usd": 17200, "median_usd": 20000, "high_usd": 23500 }
+      ]
+    },
+    {
+      "id": "kia-sportage",
+      "make": "Kia",
+      "model": "Sportage",
+      "aliases": ["sportage lx", "sportage ex"],
+      "default_year": 2022,
+      "default_engine_cc": 2500,
+      "default_fuel_type": "petrol",
+      "default_vehicle_size": "suv",
+      "default_auction": "copart",
+      "default_state": "FL",
+      "default_hammer_price_usd": 9500,
+      "default_repair_mid_usd": 1800,
+      "price_ranges": [
+        { "min_year": 2016, "max_year": 2019, "low_usd": 9800, "median_usd": 11600, "high_usd": 13500 },
+        { "min_year": 2020, "max_year": 2022, "low_usd": 14200, "median_usd": 16800, "high_usd": 19500 },
+        { "min_year": 2023, "max_year": 2025, "low_usd": 19500, "median_usd": 22800, "high_usd": 26500 }
+      ]
+    },
+    {
+      "id": "subaru-crosstrek",
+      "make": "Subaru",
+      "model": "Crosstrek",
+      "aliases": ["xv crosstrek", "crosstrek premium"],
+      "default_year": 2021,
+      "default_engine_cc": 2000,
+      "default_fuel_type": "petrol",
+      "default_vehicle_size": "suv",
+      "default_auction": "iaai",
+      "default_state": "NY",
+      "default_hammer_price_usd": 8200,
+      "default_repair_mid_usd": 1600,
+      "price_ranges": [
+        { "min_year": 2015, "max_year": 2017, "low_usd": 8800, "median_usd": 10300, "high_usd": 12000 },
+        { "min_year": 2018, "max_year": 2020, "low_usd": 12500, "median_usd": 14500, "high_usd": 16800 },
+        { "min_year": 2021, "max_year": 2025, "low_usd": 15500, "median_usd": 18200, "high_usd": 21200 }
+      ]
+    },
+    {
+      "id": "subaru-forester",
+      "make": "Subaru",
+      "model": "Forester",
+      "aliases": ["forester premium", "forester limited"],
+      "default_year": 2021,
+      "default_engine_cc": 2500,
+      "default_fuel_type": "petrol",
+      "default_vehicle_size": "suv",
+      "default_auction": "copart",
+      "default_state": "NJ",
+      "default_hammer_price_usd": 9200,
+      "default_repair_mid_usd": 1700,
+      "price_ranges": [
+        { "min_year": 2015, "max_year": 2018, "low_usd": 9800, "median_usd": 11500, "high_usd": 13500 },
+        { "min_year": 2019, "max_year": 2021, "low_usd": 14500, "median_usd": 17000, "high_usd": 19800 },
+        { "min_year": 2022, "max_year": 2025, "low_usd": 18500, "median_usd": 21500, "high_usd": 25000 }
+      ]
+    },
+    {
+      "id": "subaru-outback",
+      "make": "Subaru",
+      "model": "Outback",
+      "aliases": ["outback limited", "outback premium"],
+      "default_year": 2021,
+      "default_engine_cc": 2500,
+      "default_fuel_type": "petrol",
+      "default_vehicle_size": "suv",
+      "default_auction": "iaai",
+      "default_state": "PA",
+      "default_hammer_price_usd": 9600,
+      "default_repair_mid_usd": 1800,
+      "price_ranges": [
+        { "min_year": 2015, "max_year": 2017, "low_usd": 10000, "median_usd": 11800, "high_usd": 13800 },
+        { "min_year": 2018, "max_year": 2019, "low_usd": 12500, "median_usd": 14800, "high_usd": 17200 },
+        { "min_year": 2020, "max_year": 2024, "low_usd": 16800, "median_usd": 19800, "high_usd": 23500 }
+      ]
+    },
+    {
+      "id": "mazda-cx5",
+      "make": "Mazda",
+      "model": "CX-5",
+      "aliases": ["cx5", "cx 5"],
+      "default_year": 2021,
+      "default_engine_cc": 2500,
+      "default_fuel_type": "petrol",
+      "default_vehicle_size": "suv",
+      "default_auction": "copart",
+      "default_state": "FL",
+      "default_hammer_price_usd": 9400,
+      "default_repair_mid_usd": 1700,
+      "price_ranges": [
+        { "min_year": 2016, "max_year": 2017, "low_usd": 10500, "median_usd": 12200, "high_usd": 14200 },
+        { "min_year": 2018, "max_year": 2020, "low_usd": 14200, "median_usd": 16800, "high_usd": 19500 },
+        { "min_year": 2021, "max_year": 2025, "low_usd": 18200, "median_usd": 21200, "high_usd": 24800 }
+      ]
+    },
+    {
+      "id": "ford-fusion",
+      "make": "Ford",
+      "model": "Fusion",
+      "aliases": ["fusion se", "fusion titanium", "fusion hybrid"],
+      "default_year": 2019,
+      "default_engine_cc": 2000,
+      "default_fuel_type": "hybrid",
+      "default_vehicle_size": "sedan",
+      "default_auction": "copart",
+      "default_state": "TX",
+      "default_hammer_price_usd": 4800,
+      "default_repair_mid_usd": 1200,
+      "price_ranges": [
+        { "min_year": 2014, "max_year": 2016, "low_usd": 5200, "median_usd": 6400, "high_usd": 7800 },
+        { "min_year": 2017, "max_year": 2020, "low_usd": 7600, "median_usd": 9200, "high_usd": 11200 }
+      ]
+    },
+    {
+      "id": "ford-escape",
+      "make": "Ford",
+      "model": "Escape",
+      "aliases": ["escape se", "escape titanium"],
+      "default_year": 2021,
+      "default_engine_cc": 1500,
+      "default_fuel_type": "petrol",
+      "default_vehicle_size": "suv",
+      "default_auction": "iaai",
+      "default_state": "IL",
+      "default_hammer_price_usd": 7500,
+      "default_repair_mid_usd": 1500,
+      "price_ranges": [
+        { "min_year": 2016, "max_year": 2019, "low_usd": 7800, "median_usd": 9400, "high_usd": 11200 },
+        { "min_year": 2020, "max_year": 2024, "low_usd": 12500, "median_usd": 14800, "high_usd": 17500 }
+      ]
+    },
+    {
+      "id": "bmw-330i",
+      "make": "BMW",
+      "model": "330i",
+      "aliases": ["330", "330ix", "3 series", "330i xdrive"],
+      "default_year": 2021,
+      "default_engine_cc": 2000,
+      "default_fuel_type": "petrol",
+      "default_vehicle_size": "sedan",
+      "default_auction": "copart",
+      "default_state": "NJ",
+      "default_hammer_price_usd": 11500,
+      "default_repair_mid_usd": 2500,
+      "price_ranges": [
+        { "min_year": 2016, "max_year": 2018, "low_usd": 11500, "median_usd": 13800, "high_usd": 16500 },
+        { "min_year": 2019, "max_year": 2021, "low_usd": 18500, "median_usd": 21800, "high_usd": 25500 },
+        { "min_year": 2022, "max_year": 2025, "low_usd": 25500, "median_usd": 29800, "high_usd": 34500 }
+      ]
+    },
+    {
+      "id": "bmw-x3",
+      "make": "BMW",
+      "model": "X3",
+      "aliases": ["x3 xdrive30i", "x3 sdrive30i", "x3 30i"],
+      "default_year": 2021,
+      "default_engine_cc": 2000,
+      "default_fuel_type": "petrol",
+      "default_vehicle_size": "suv",
+      "default_auction": "iaai",
+      "default_state": "NY",
+      "default_hammer_price_usd": 13500,
+      "default_repair_mid_usd": 2800,
+      "price_ranges": [
+        { "min_year": 2016, "max_year": 2017, "low_usd": 12800, "median_usd": 15200, "high_usd": 17800 },
+        { "min_year": 2018, "max_year": 2021, "low_usd": 21500, "median_usd": 25500, "high_usd": 30000 },
+        { "min_year": 2022, "max_year": 2025, "low_usd": 30000, "median_usd": 35000, "high_usd": 41000 }
+      ]
+    },
+    {
+      "id": "mercedes-c300",
+      "make": "Mercedes-Benz",
+      "model": "C300",
+      "aliases": ["c 300", "c-class", "mercedes c300", "c300 4matic"],
+      "default_year": 2020,
+      "default_engine_cc": 2000,
+      "default_fuel_type": "petrol",
+      "default_vehicle_size": "sedan",
+      "default_auction": "copart",
+      "default_state": "FL",
+      "default_hammer_price_usd": 10500,
+      "default_repair_mid_usd": 2600,
+      "price_ranges": [
+        { "min_year": 2015, "max_year": 2018, "low_usd": 11800, "median_usd": 14200, "high_usd": 16800 },
+        { "min_year": 2019, "max_year": 2021, "low_usd": 17800, "median_usd": 21200, "high_usd": 24800 },
+        { "min_year": 2022, "max_year": 2025, "low_usd": 26500, "median_usd": 31000, "high_usd": 36500 }
+      ]
+    },
+    {
+      "id": "lexus-es350",
+      "make": "Lexus",
+      "model": "ES350",
+      "aliases": ["es 350", "es350 f sport"],
+      "default_year": 2020,
+      "default_engine_cc": 3500,
+      "default_fuel_type": "petrol",
+      "default_vehicle_size": "sedan",
+      "default_auction": "copart",
+      "default_state": "TX",
+      "default_hammer_price_usd": 12500,
+      "default_repair_mid_usd": 2400,
+      "price_ranges": [
+        { "min_year": 2015, "max_year": 2018, "low_usd": 14200, "median_usd": 16800, "high_usd": 19500 },
+        { "min_year": 2019, "max_year": 2021, "low_usd": 21500, "median_usd": 25200, "high_usd": 29500 },
+        { "min_year": 2022, "max_year": 2025, "low_usd": 28500, "median_usd": 33000, "high_usd": 38500 }
+      ]
+    },
+    {
+      "id": "lexus-rx350",
+      "make": "Lexus",
+      "model": "RX350",
+      "aliases": ["rx 350", "rx350 f sport"],
+      "default_year": 2020,
+      "default_engine_cc": 3500,
+      "default_fuel_type": "petrol",
+      "default_vehicle_size": "suv",
+      "default_auction": "iaai",
+      "default_state": "GA",
+      "default_hammer_price_usd": 16500,
+      "default_repair_mid_usd": 2800,
+      "price_ranges": [
+        { "min_year": 2016, "max_year": 2019, "low_usd": 22000, "median_usd": 26000, "high_usd": 30500 },
+        { "min_year": 2020, "max_year": 2022, "low_usd": 29000, "median_usd": 34000, "high_usd": 39500 },
+        { "min_year": 2023, "max_year": 2025, "low_usd": 38000, "median_usd": 44000, "high_usd": 51000 }
+      ]
+    },
+    {
+      "id": "tesla-model-3",
+      "make": "Tesla",
+      "model": "Model 3",
+      "aliases": ["model3", "model 3 long range", "model 3 standard"],
+      "default_year": 2022,
+      "default_engine_cc": 0,
+      "default_fuel_type": "electric",
+      "default_vehicle_size": "sedan",
+      "default_auction": "copart",
+      "default_state": "CA",
+      "default_hammer_price_usd": 13500,
+      "default_repair_mid_usd": 2500,
+      "price_ranges": [
+        { "min_year": 2018, "max_year": 2020, "low_usd": 15800, "median_usd": 18500, "high_usd": 21500 },
+        { "min_year": 2021, "max_year": 2023, "low_usd": 20500, "median_usd": 24000, "high_usd": 28000 },
+        { "min_year": 2024, "max_year": 2026, "low_usd": 27500, "median_usd": 31800, "high_usd": 36500 }
+      ]
+    },
+    {
+      "id": "tesla-model-y",
+      "make": "Tesla",
+      "model": "Model Y",
+      "aliases": ["modely", "model y long range", "model y performance"],
+      "default_year": 2022,
+      "default_engine_cc": 0,
+      "default_fuel_type": "electric",
+      "default_vehicle_size": "suv",
+      "default_auction": "copart",
+      "default_state": "CA",
+      "default_hammer_price_usd": 16500,
+      "default_repair_mid_usd": 2800,
+      "price_ranges": [
+        { "min_year": 2020, "max_year": 2021, "low_usd": 21500, "median_usd": 25000, "high_usd": 29000 },
+        { "min_year": 2022, "max_year": 2024, "low_usd": 26500, "median_usd": 30800, "high_usd": 35500 },
+        { "min_year": 2025, "max_year": 2026, "low_usd": 34000, "median_usd": 39000, "high_usd": 45000 }
+      ]
+    }
+  ]
+}
