@@ -1,0 +1,171 @@
+"""FastAPI application serving the AUTO DEAL CHECK MVP calculator API and UI."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from pydantic import BaseModel, Field
+
+from backend.auctions.fees import AuctionHouse
+from backend.calculators.import_calculator import (
+    DEFAULT_CALCULATOR_CONFIG,
+    ImportCalculationRequest,
+    calculate_import_cost,
+)
+from backend.customs.georgia import FuelType
+from backend.shipping.rates import (
+    DEFAULT_SHIPPING_CONFIG,
+    DestinationPort,
+    USPort,
+    VehicleSize,
+)
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+FRONTEND_INDEX = PROJECT_ROOT / "frontend" / "index.html"
+
+_US_PORT_LABELS: dict[USPort, str] = {
+    USPort.SAVANNAH: "Savannah, GA",
+    USPort.NEW_YORK: "New York / NJ",
+    USPort.HOUSTON: "Houston, TX",
+    USPort.LOS_ANGELES: "Los Angeles, CA",
+}
+
+app = FastAPI(
+    title="AUTO DEAL CHECK API",
+    description="US auction (Copart / IAAI) to Georgia vehicle import cost calculator.",
+    version="0.1.0",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+class CalculatePayload(BaseModel):
+    """Validated HTTP request body for ``POST /api/calculate``."""
+
+    vehicle_label: str | None = Field(default=None, max_length=120)
+    auction: AuctionHouse
+    hammer_price_usd: float = Field(gt=0)
+    origin_state: str = Field(min_length=1, max_length=16)
+    model_year: int = Field(ge=1900, le=2100)
+    engine_cc: int = Field(ge=0, le=15000)
+    fuel_type: FuelType
+    destination_port: DestinationPort = DestinationPort.POTI
+    vehicle_size: VehicleSize = VehicleSize.SEDAN
+    is_operable: bool = True
+    is_clean_title: bool = False
+    is_right_hand_drive: bool = False
+    is_converted_steering: bool = False
+    usd_to_gel_rate: float | None = Field(default=None, gt=0)
+    broker_fee_usd: float | None = Field(default=None, ge=0)
+    storage_fee_usd: float = Field(default=0.0, ge=0)
+    local_delivery_usd: float | None = Field(default=None, ge=0)
+    repair_low_usd: float | None = Field(default=None, ge=0)
+    repair_mid_usd: float = Field(default=0.0, ge=0)
+    repair_high_usd: float | None = Field(default=None, ge=0)
+    repair_notes: str = Field(default="", max_length=500)
+    declaration_year: int | None = Field(default=None, ge=2000, le=2100)
+
+
+@app.get("/", include_in_schema=False)
+def serve_frontend() -> FileResponse:
+    """Serve the single-file MVP calculator web UI."""
+    if not FRONTEND_INDEX.is_file():
+        raise HTTPException(status_code=404, detail="frontend/index.html not found.")
+    return FileResponse(FRONTEND_INDEX, media_type="text/html; charset=utf-8")
+
+
+@app.get("/api/health")
+def health_check() -> dict[str, str]:
+    """Return service health status."""
+    return {"status": "ok"}
+
+
+@app.get("/api/options")
+def get_options() -> dict[str, Any]:
+    """Return dropdown options and default configuration values for the calculator UI."""
+    states = [
+        {
+            "code": rate.state,
+            "exit_port": rate.exit_port.value,
+            "exit_port_label": _US_PORT_LABELS[rate.exit_port],
+            "inland_low_usd": rate.low_usd,
+            "inland_mid_usd": rate.mid_usd,
+            "inland_high_usd": rate.high_usd,
+        }
+        for _, rate in sorted(DEFAULT_SHIPPING_CONFIG.inland_rates.items())
+    ]
+
+    return {
+        "states": states,
+        "auctions": [
+            {"value": AuctionHouse.COPART.value, "label": "Copart"},
+            {"value": AuctionHouse.IAAI.value, "label": "IAAI"},
+        ],
+        "fuel_types": [
+            {"value": FuelType.PETROL.value, "label": "ბენზინი"},
+            {"value": FuelType.DIESEL.value, "label": "დიზელი"},
+            {"value": FuelType.HYBRID.value, "label": "ჰიბრიდი"},
+            {"value": FuelType.ELECTRIC.value, "label": "ელექტრო"},
+        ],
+        "vehicle_sizes": [
+            {"value": VehicleSize.SEDAN.value, "label": "სედანი / ჰეჩბექი"},
+            {"value": VehicleSize.SUV.value, "label": "SUV / კროსოვერი"},
+            {"value": VehicleSize.PICKUP.value, "label": "პიკაპი / დიდი SUV"},
+        ],
+        "ports": [
+            {"value": DestinationPort.POTI.value, "label": "ფოთი"},
+            {"value": DestinationPort.BATUMI.value, "label": "ბათუმი"},
+        ],
+        "default_usd_to_gel_rate": DEFAULT_CALCULATOR_CONFIG.default_usd_to_gel_rate,
+        "default_declaration_year": DEFAULT_CALCULATOR_CONFIG.customs_config.default_declaration_year,
+    }
+
+
+@app.post("/api/calculate")
+def calculate(payload: CalculatePayload) -> dict[str, Any]:
+    """Calculate itemized US-to-Georgia vehicle import costs."""
+    calc_request = ImportCalculationRequest(
+        auction=payload.auction,
+        hammer_price_usd=payload.hammer_price_usd,
+        origin_state=payload.origin_state,
+        model_year=payload.model_year,
+        engine_cc=payload.engine_cc,
+        fuel_type=payload.fuel_type,
+        destination_port=payload.destination_port,
+        vehicle_size=payload.vehicle_size,
+        is_operable=payload.is_operable,
+        is_clean_title=payload.is_clean_title,
+        is_right_hand_drive=payload.is_right_hand_drive,
+        is_converted_steering=payload.is_converted_steering,
+        usd_to_gel_rate=payload.usd_to_gel_rate,
+        broker_fee_usd=payload.broker_fee_usd,
+        storage_fee_usd=payload.storage_fee_usd,
+        local_delivery_usd=payload.local_delivery_usd,
+        repair_low_usd=payload.repair_low_usd,
+        repair_mid_usd=payload.repair_mid_usd,
+        repair_high_usd=payload.repair_high_usd,
+        repair_notes=payload.repair_notes,
+        declaration_year=payload.declaration_year,
+    )
+
+    try:
+        result = calculate_import_cost(calc_request)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    response = result.to_dict()
+    response["vehicle_label"] = payload.vehicle_label.strip() if payload.vehicle_label else None
+    return response

@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AUTO DEAL CHECK — ავტომობილის იმპორტის კალკულატორი</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --success: #047857;
+      --success-soft: #ecfdf5;
+      --amber: #b45309;
+      --amber-bg: #fffbeb;
+      --amber-border: #fcd34d;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --radius: 14px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Noto Sans Georgian", "Segoe UI", system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 24px 16px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.15);
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      letter-spacing: 0.02em;
+      font-weight: 800;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+
+    .header-badge {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 24px auto 48px;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: minmax(310px, 410px) minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    .card-title {
+      margin: 0 0 16px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+    }
+
+    input:disabled {
+      background: #f1f5f9;
+      color: var(--muted);
+      cursor: not-allowed;
+    }
+
+    .section-divider {
+      grid-column: 1 / -1;
+      border-top: 1px solid var(--border);
+      margin: 6px 0 2px;
+      padding-top: 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .checkbox-row input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .hint {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      margin-top: 16px;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.98rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.05s;
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:active { transform: scale(0.99); }
+    .btn-primary:disabled { opacity: 0.65; cursor: wait; }
+
+    .results-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .placeholder {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--muted);
+    }
+
+    .placeholder strong {
+      display: block;
+      font-size: 1.05rem;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .error-box {
+      display: none;
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      margin-top: 12px;
+    }
+
+    .warning-box {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      color: #92400e;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.88rem;
+    }
+
+    .warning-box ul {
+      margin: 4px 0 0;
+      padding-left: 18px;
+    }
+
+    .summary-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .summary-header h2 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    .meta-pill {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kpi-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: var(--surface-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi-card.mid {
+      background: var(--primary-soft);
+      border-color: #93c5fd;
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .kpi-card.mid .kpi-label {
+      color: var(--primary);
+    }
+
+    .kpi-usd {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .kpi-gel {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .kpi-note {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th.num, td.num {
+      text-align: right;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    tr.group-header td {
+      background: var(--surface-subtle);
+      font-weight: 700;
+      color: #1e293b;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding-top: 10px;
+      padding-bottom: 8px;
+    }
+
+    tr.subtotal td {
+      font-weight: 700;
+      background: #f8fafc;
+      border-bottom: 2px solid #cbd5e1;
+    }
+
+    tr.sub-detail td {
+      color: var(--muted);
+      font-size: 0.83rem;
+      padding-left: 22px;
+    }
+
+    .repair-card {
+      border: 2px solid var(--amber-border);
+      background: var(--amber-bg);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .repair-card-title {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #92400e;
+    }
+
+    .repair-subtitle {
+      margin: 0 0 14px;
+      font-size: 0.84rem;
+      color: #a16207;
+    }
+
+    .repair-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .repair-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .repair-item {
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .all-in-bar {
+      background: #0f172a;
+      color: #fff;
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .all-in-title {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .all-in-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .all-in-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .all-in-cell .lbl {
+      font-size: 0.76rem;
+      color: #94a3b8;
+    }
+
+    .all-in-cell .usd {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .all-in-cell .gel {
+      font-size: 0.86rem;
+      color: #cbd5e1;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>AUTO DEAL CHECK</h1>
+        <p>Buy smarter. Import smarter. — Copart / IAAI → საქართველო (2026)</p>
+      </div>
+      <div class="header-badge">კანონი №1477 · RS.ge · 2026 ტარიფები</div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card" aria-label="კალკულატორის ფორმა">
+      <h2 class="card-title">ავტომობილის მონაცემები</h2>
+      <form id="calcForm" novalidate>
+        <div class="form-grid">
+          <div class="field full">
+            <label for="vehicle_label">მარკა / მოდელი</label>
+            <input id="vehicle_label" type="text" placeholder="მაგ: Toyota Camry SE" maxlength="120" />
+          </div>
+
+          <div class="field">
+            <label for="model_year">გამოშვების წელი</label>
+            <input id="model_year" type="number" min="1900" max="2027" value="2022" required />
+          </div>
+
+          <div class="field">
+            <label for="engine_cc">ძრავი (სმ³)</label>
+            <input id="engine_cc" type="number" min="0" max="15000" step="50" value="2000" required />
+          </div>
+
+          <div class="field">
+            <label for="fuel_type">საწვავის ტიპი</label>
+            <select id="fuel_type" required></select>
+          </div>
+
+          <div class="field">
+            <label for="steering">საჭე</label>
+            <select id="steering" required>
+              <option value="lhd">მარცხენა (LHD)</option>
+              <option value="rhd">მარჯვენა (RHD)</option>
+              <option value="converted">გადატანილი</option>
+            </select>
+          </div>
+
+          <div class="section-divider">აუქციონი და ტრანსპორტირება</div>
+
+          <div class="field">
+            <label for="auction">აუქციონი</label>
+            <select id="auction" required></select>
+          </div>
+
+          <div class="field">
+            <label for="title_type">Title ტიპი</label>
+            <select id="title_type" required>
+              <option value="salvage">Salvage Title</option>
+              <option value="clean">Clean Title</option>
+            </select>
+          </div>
+
+          <div class="field full">
+            <label for="hammer_price_usd">აუქციონის ფსონი ($)</label>
+            <input id="hammer_price_usd" type="number" min="1" step="50" value="8000" required />
+          </div>
+
+          <div class="field full">
+            <label for="origin_state">აშშ-ის შტატი</label>
+            <select id="origin_state" required></select>
+          </div>
+
+          <div class="field">
+            <label for="destination_port">პორტი</label>
+            <select id="destination_port" required></select>
+          </div>
+
+          <div class="field">
+            <label for="vehicle_size">ავტომობილის ზომა</label>
+            <select id="vehicle_size" required></select>
+          </div>
+
+          <div class="field full">
+            <label class="checkbox-row" for="is_inoperable">
+              <input id="is_inoperable" type="checkbox" />
+              <span>არამუშა / არ დადის (Inoperable +$150)</span>
+            </label>
+          </div>
+
+          <div class="section-divider">რემონტი და კურსი (სურვილისამებრ)</div>
+
+          <div class="field">
+            <label for="repair_mid_usd">სავარაუდო რემონტი ($)</label>
+            <input id="repair_mid_usd" type="number" min="0" step="50" value="0" />
+            <span class="hint">±20% დიაპაზონი ავტომატურად</span>
+          </div>
+
+          <div class="field">
+            <label for="usd_to_gel_rate">USD / GEL კურსი</label>
+            <input id="usd_to_gel_rate" type="number" min="0.1" step="0.01" value="2.70" />
+          </div>
+        </div>
+
+        <button id="submitBtn" class="btn-primary" type="submit">ხარჯების დათვლა</button>
+        <div id="errorBox" class="error-box" role="alert"></div>
+      </form>
+    </section>
+
+    <section class="results-stack" aria-live="polite">
+      <div id="placeholder" class="card placeholder">
+        <strong>მზად არის დასათვლელად</strong>
+        შეავსეთ ავტომობილის მონაცემები მარცხნივ და დააჭირეთ „ხარჯების დათვლა“.
+      </div>
+
+      <div id="resultsContainer" class="results-stack hidden">
+        <div id="warningsBox" class="warning-box hidden">
+          <strong>გაფრთხილებები:</strong>
+          <ul id="warningsList"></ul>
+        </div>
+
+        <div class="card">
+          <div class="summary-header">
+            <h2 id="resultTitle">ჩამოყვანის სავარაუდო ღირებულება</h2>
+            <span id="fxPill" class="meta-pill"></span>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <span class="kpi-label">მინიმალური</span>
+              <span id="landedLowUsd" class="kpi-usd">—</span>
+              <span id="landedLowGel" class="kpi-gel">—</span>
+            </div>
+            <div class="kpi-card mid">
+              <span class="kpi-label">საშუალო (Mid)</span>
+              <span id="landedMidUsd" class="kpi-usd">—</span>
+              <span id="landedMidGel" class="kpi-gel">—</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">მაქსიმალური</span>
+              <span id="landedHighUsd" class="kpi-usd">—</span>
+              <span id="landedHighGel" class="kpi-gel">—</span>
+            </div>
+          </div>
+          <div class="kpi-note">
+            ნაჩვენებია ჩამოყვანის საბაზისო ღირებულება <strong>რემონტის გარეშე</strong> (აუქციონი + გადაზიდვა + პორტი + განბაჟება და 480 ₾ გაფორმება).
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">დეტალური ხარჯთაღრიცხვა</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>ხარჯის პუნქტი</th>
+                <th class="num">USD ($)</th>
+                <th class="num">GEL (₾)</th>
+              </tr>
+            </thead>
+            <tbody id="breakdownBody"></tbody>
+          </table>
+        </div>
+
+        <div class="repair-card">
+          <h3 class="repair-card-title">რემონტის ბლოკი (ცალკე შეფასება)</h3>
+          <p class="repair-subtitle">
+            რემონტი არასოდეს შედის ჩამოყვანის საბაზისო ღირებულებაში — აქ ნაჩვენებია ცალკე და ჯამურ All-In ფასში.
+          </p>
+          <div class="repair-grid">
+            <div class="repair-item">
+              <div class="kpi-label">მინ. რემონტი</div>
+              <div id="repairLowUsd" class="kpi-usd" style="font-size:1.15rem;">—</div>
+              <div id="repairLowGel" class="kpi-gel">—</div>
+            </div>
+            <div class="repair-item">
+              <div class="kpi-label">საშ. რემონტი</div>
+              <div id="repairMidUsd" class="kpi-usd" style="font-size:1.15rem;">—</div>
+              <div id="repairMidGel" class="kpi-gel">—</div>
+            </div>
+            <div class="repair-item">
+              <div class="kpi-label">მაქს. რემონტი</div>
+              <div id="repairHighUsd" class="kpi-usd" style="font-size:1.15rem;">—</div>
+              <div id="repairHighGel" class="kpi-gel">—</div>
+            </div>
+          </div>
+
+          <div class="all-in-bar">
+            <div class="all-in-title">სრული All-In ჯამი (ჩამოყვანა + რემონტი)</div>
+            <div class="all-in-grid">
+              <div class="all-in-cell">
+                <div class="lbl">მინიმალური</div>
+                <div id="allInLowUsd" class="usd">—</div>
+                <div id="allInLowGel" class="gel">—</div>
+              </div>
+              <div class="all-in-cell">
+                <div class="lbl">საშუალო (Mid)</div>
+                <div id="allInMidUsd" class="usd">—</div>
+                <div id="allInMidGel" class="gel">—</div>
+              </div>
+              <div class="all-in-cell">
+                <div class="lbl">მაქსიმალური</div>
+                <div id="allInHighUsd" class="usd">—</div>
+                <div id="allInHighGel" class="gel">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const fmtUsd = (val) => `$${Number(val).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    const fmtGel = (val) => `${Number(val).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ₾`;
+    const fmtRangeUsd = (lo, hi) => (lo === hi ? fmtUsd(lo) : `${fmtUsd(lo)} – ${fmtUsd(hi)}`);
+    const fmtRangeGel = (lo, hi) => (lo === hi ? fmtGel(lo) : `${fmtGel(lo)} – ${fmtGel(hi)}`);
+
+    function fillSelect(el, items, valueKey, labelFn, selectedValue) {
+      el.innerHTML = "";
+      for (const item of items) {
+        const opt = document.createElement("option");
+        opt.value = item[valueKey];
+        opt.textContent = labelFn(item);
+        if (selectedValue !== undefined && item[valueKey] === selectedValue) {
+          opt.selected = true;
+        }
+        el.appendChild(opt);
+      }
+    }
+
+    function syncEngineField() {
+      const fuel = document.getElementById("fuel_type").value;
+      const engineEl = document.getElementById("engine_cc");
+      if (fuel === "electric") {
+        engineEl.value = "0";
+        engineEl.disabled = true;
+      } else {
+        engineEl.disabled = false;
+        if (Number(engineEl.value) === 0) engineEl.value = "2000";
+      }
+    }
+
+    function showError(message) {
+      const box = document.getElementById("errorBox");
+      box.textContent = message;
+      box.style.display = "block";
+    }
+
+    function clearError() {
+      const box = document.getElementById("errorBox");
+      box.textContent = "";
+      box.style.display = "none";
+    }
+
+    function appendRow(tbody, label, usdText, gelText, className = "") {
+      const tr = document.createElement("tr");
+      if (className) tr.className = className;
+
+      const tdLabel = document.createElement("td");
+      tdLabel.textContent = label;
+      const tdUsd = document.createElement("td");
+      tdUsd.className = "num";
+      tdUsd.textContent = usdText;
+      const tdGel = document.createElement("td");
+      tdGel.className = "num";
+      tdGel.textContent = gelText;
+
+      tr.appendChild(tdLabel);
+      tr.appendChild(tdUsd);
+      tr.appendChild(tdGel);
+      tbody.appendChild(tr);
+    }
+
+    function appendGroupHeader(tbody, text) {
+      const tr = document.createElement("tr");
+      tr.className = "group-header";
+      const td = document.createElement("td");
+      td.colSpan = 3;
+      td.textContent = text;
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+    }
+
+    function renderResult(data) {
+      const fx = data.usd_to_gel_rate;
+      const toGel = (usd) => Number(usd) * fx;
+      const toUsd = (gel) => Number(gel) / fx;
+
+      document.getElementById("placeholder").classList.add("hidden");
+      document.getElementById("resultsContainer").classList.remove("hidden");
+
+      const titleEl = document.getElementById("resultTitle");
+      const vehicle = data.vehicle_label || `${data.customs.model_year} (${data.auction_fees.auction.toUpperCase()})`;
+      titleEl.textContent = `${vehicle} — ჩამოყვანის ღირებულება`;
+      document.getElementById("fxPill").textContent = `1 USD = ${Number(fx).toFixed(2)} GEL · დეკლ. ${data.customs.declaration_year}`;
+
+      // Warnings
+      const warningsBox = document.getElementById("warningsBox");
+      const warningsList = document.getElementById("warningsList");
+      warningsList.innerHTML = "";
+      if (data.warnings && data.warnings.length > 0) {
+        for (const w of data.warnings) {
+          const li = document.createElement("li");
+          li.textContent = w;
+          warningsList.appendChild(li);
+        }
+        warningsBox.classList.remove("hidden");
+      } else {
+        warningsBox.classList.add("hidden");
+      }
+
+      // Landed KPI cards (NO repair)
+      document.getElementById("landedLowUsd").textContent = fmtUsd(data.landed_total.low.usd);
+      document.getElementById("landedLowGel").textContent = fmtGel(data.landed_total.low.gel);
+      document.getElementById("landedMidUsd").textContent = fmtUsd(data.landed_total.mid.usd);
+      document.getElementById("landedMidGel").textContent = fmtGel(data.landed_total.mid.gel);
+      document.getElementById("landedHighUsd").textContent = fmtUsd(data.landed_total.high.usd);
+      document.getElementById("landedHighGel").textContent = fmtGel(data.landed_total.high.gel);
+
+      // Breakdown table
+      const tbody = document.getElementById("breakdownBody");
+      tbody.innerHTML = "";
+
+      appendGroupHeader(tbody, "1. აუქციონი");
+      appendRow(tbody, "აუქციონის ფსონი (Hammer Price)", fmtUsd(data.hammer_price.usd), fmtGel(data.hammer_price.gel));
+      appendRow(tbody, "Buyer Fee", fmtUsd(data.auction_fees.buyer_fee_usd), fmtGel(toGel(data.auction_fees.buyer_fee_usd)), "sub-detail");
+      appendRow(tbody, "Internet / Virtual Bid Fee", fmtUsd(data.auction_fees.internet_bid_fee_usd), fmtGel(toGel(data.auction_fees.internet_bid_fee_usd)), "sub-detail");
+      appendRow(tbody, "Gate / Service Fee", fmtUsd(data.auction_fees.gate_fee_usd), fmtGel(toGel(data.auction_fees.gate_fee_usd)), "sub-detail");
+      appendRow(tbody, "Environmental & Title Fees", fmtUsd(data.auction_fees.environmental_fee_usd + data.auction_fees.title_handling_fee_usd), fmtGel(toGel(data.auction_fees.environmental_fee_usd + data.auction_fees.title_handling_fee_usd)), "sub-detail");
+      if (data.auction_fees.broker_fee_usd > 0) {
+        appendRow(tbody, "ბროკერის საკომისიო", fmtUsd(data.auction_fees.broker_fee_usd), fmtGel(toGel(data.auction_fees.broker_fee_usd)), "sub-detail");
+      }
+      appendRow(tbody, "აუქციონის საკომისიოების ჯამი", fmtUsd(data.auction_fees_total.usd), fmtGel(data.auction_fees_total.gel), "subtotal");
+
+      const sh = data.shipping;
+      appendGroupHeader(tbody, `2. ტრანსპორტირება (${sh.origin_state} → ${sh.us_exit_port.toUpperCase()} → ${sh.destination_port.toUpperCase()})`);
+      appendRow(tbody, "აშშ-ის შიდა გადაზიდვა", fmtRangeUsd(sh.inland_low_usd, sh.inland_high_usd), fmtRangeGel(toGel(sh.inland_low_usd), toGel(sh.inland_high_usd)));
+      appendRow(tbody, "საზღვაო გადაზიდვა (კონტეინერი)", fmtRangeUsd(sh.ocean_low_usd, sh.ocean_high_usd), fmtRangeGel(toGel(sh.ocean_low_usd), toGel(sh.ocean_high_usd)));
+      if (sh.size_surcharge_usd > 0) {
+        appendRow(tbody, `ზომის დანამატი (${sh.vehicle_size.toUpperCase()})`, fmtUsd(sh.size_surcharge_usd), fmtGel(toGel(sh.size_surcharge_usd)), "sub-detail");
+      }
+      if (sh.inoperable_surcharge_usd > 0) {
+        appendRow(tbody, "არამუშა ავტომობილის დანამატი", fmtUsd(sh.inoperable_surcharge_usd), fmtGel(toGel(sh.inoperable_surcharge_usd)), "sub-detail");
+      }
+      appendRow(tbody, "საექსპორტო დოკუმენტები", fmtUsd(sh.export_docs_usd), fmtGel(toGel(sh.export_docs_usd)), "sub-detail");
+      appendRow(tbody, "პორტის ხარჯი (საქართველო)", fmtUsd(sh.destination_port_fees_usd), fmtGel(toGel(sh.destination_port_fees_usd)), "sub-detail");
+      appendRow(tbody, "საბაჟო ბროკერი", fmtUsd(sh.customs_broker_usd), fmtGel(toGel(sh.customs_broker_usd)), "sub-detail");
+      appendRow(
+        tbody,
+        "ტრანსპორტირების ჯამი (საშ. / დიაპ.)",
+        `${fmtUsd(data.shipping_total.mid.usd)} (${fmtUsd(data.shipping_total.low.usd)}–${fmtUsd(data.shipping_total.high.usd)})`,
+        fmtGel(data.shipping_total.mid.gel),
+        "subtotal"
+      );
+
+      const cu = data.customs;
+      appendGroupHeader(tbody, `3. საქართველოს განბაჟება (კანონი №1477 · ასაკი ${cu.vehicle_age_years} წ.)`);
+      appendRow(tbody, "აქციზი", fmtUsd(toUsd(cu.excise_gel)), fmtGel(cu.excise_gel));
+      appendRow(tbody, "იმპორტის გადასახადი", fmtUsd(toUsd(cu.import_duty_gel)), fmtGel(cu.import_duty_gel));
+      appendRow(tbody, "დღგ", fmtUsd(toUsd(cu.vat_gel)), fmtGel(cu.vat_gel), "sub-detail");
+      appendRow(tbody, "გადასახადების ჯამი", fmtUsd(toUsd(cu.tax_total_gel)), fmtGel(cu.tax_total_gel), "sub-detail");
+      appendRow(tbody, `RS.ge გაფორმება (სულ ${cu.clearance_fees_total_gel} ₾)`, fmtUsd(toUsd(cu.clearance_fees_total_gel)), fmtGel(cu.clearance_fees_total_gel));
+      appendRow(
+        tbody,
+        `გაფორმება ${cu.customs_clearance_fee_gel} · დეკლ. ${cu.declaration_fee_gel} · დათვ. ${cu.inspection_act_fee_gel} · ექსპ. ${cu.expert_act_fee_gel} · ტრანზ. ${cu.transit_plates_fee_gel} · მოწმ. ${cu.registration_certificate_gel} · ნომ. ${cu.license_plates_gel} ₾`,
+        "",
+        "",
+        "sub-detail"
+      );
+      appendRow(tbody, "განბაჟება და რეგისტრაცია სულ", fmtUsd(data.customs_total.usd), fmtGel(data.customs_total.gel), "subtotal");
+
+      // Separate Repair + All-In block
+      document.getElementById("repairLowUsd").textContent = fmtUsd(data.repair.low.usd);
+      document.getElementById("repairLowGel").textContent = fmtGel(data.repair.low.gel);
+      document.getElementById("repairMidUsd").textContent = fmtUsd(data.repair.mid.usd);
+      document.getElementById("repairMidGel").textContent = fmtGel(data.repair.mid.gel);
+      document.getElementById("repairHighUsd").textContent = fmtUsd(data.repair.high.usd);
+      document.getElementById("repairHighGel").textContent = fmtGel(data.repair.high.gel);
+
+      document.getElementById("allInLowUsd").textContent = fmtUsd(data.all_in_total.low.usd);
+      document.getElementById("allInLowGel").textContent = fmtGel(data.all_in_total.low.gel);
+      document.getElementById("allInMidUsd").textContent = fmtUsd(data.all_in_total.mid.usd);
+      document.getElementById("allInMidGel").textContent = fmtGel(data.all_in_total.mid.gel);
+      document.getElementById("allInHighUsd").textContent = fmtUsd(data.all_in_total.high.usd);
+      document.getElementById("allInHighGel").textContent = fmtGel(data.all_in_total.high.gel);
+    }
+
+    async function loadOptions() {
+      try {
+        const res = await fetch("/api/options");
+        if (!res.ok) throw new Error("პარამეტრების ჩატვირთვა ვერ მოხერხდა.");
+        const opts = await res.json();
+
+        fillSelect(document.getElementById("fuel_type"), opts.fuel_types, "value", (x) => x.label, "petrol");
+        fillSelect(document.getElementById("auction"), opts.auctions, "value", (x) => x.label, "copart");
+        fillSelect(document.getElementById("destination_port"), opts.ports, "value", (x) => x.label, "poti");
+        fillSelect(document.getElementById("vehicle_size"), opts.vehicle_sizes, "value", (x) => x.label, "sedan");
+        fillSelect(
+          document.getElementById("origin_state"),
+          opts.states,
+          "code",
+          (s) => `${s.code} — ${s.exit_port_label} ($${s.inland_mid_usd})`,
+          "GA"
+        );
+        document.getElementById("usd_to_gel_rate").value = Number(opts.default_usd_to_gel_rate).toFixed(2);
+        syncEngineField();
+      } catch (err) {
+        showError(err.message || "სერვერთან დაკავშირება ვერ მოხერხდა.");
+      }
+    }
+
+    document.getElementById("fuel_type").addEventListener("change", syncEngineField);
+
+    document.getElementById("calcForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clearError();
+
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      btn.textContent = "ითვლის...";
+
+      const steering = document.getElementById("steering").value;
+      const fuel = document.getElementById("fuel_type").value;
+      const fxInput = document.getElementById("usd_to_gel_rate").value;
+      const repairInput = document.getElementById("repair_mid_usd").value;
+
+      const payload = {
+        vehicle_label: document.getElementById("vehicle_label").value.trim() || null,
+        auction: document.getElementById("auction").value,
+        hammer_price_usd: Number(document.getElementById("hammer_price_usd").value),
+        origin_state: document.getElementById("origin_state").value,
+        model_year: Number(document.getElementById("model_year").value),
+        engine_cc: fuel === "electric" ? 0 : Number(document.getElementById("engine_cc").value),
+        fuel_type: fuel,
+        destination_port: document.getElementById("destination_port").value,
+        vehicle_size: document.getElementById("vehicle_size").value,
+        is_operable: !document.getElementById("is_inoperable").checked,
+        is_clean_title: document.getElementById("title_type").value === "clean",
+        is_right_hand_drive: steering === "rhd",
+        is_converted_steering: steering === "converted",
+        repair_mid_usd: repairInput === "" ? 0 : Number(repairInput),
+        usd_to_gel_rate: fxInput === "" ? null : Number(fxInput),
+      };
+
+      try {
+        const res = await fetch("/api/calculate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          const msg = Array.isArray(data.detail)
+            ? data.detail.map((e) => `${(e.loc || []).slice(1).join(".")}: ${e.msg}`).join("; ")
+            : data.detail || "მონაცემების ვალიდაციის შეცდომა.";
+          showError(msg);
+          return;
+        }
+        renderResult(data);
+      } catch (err) {
+        showError("სერვერთან დაკავშირება ვერ მოხერხდა. შეამოწმეთ API.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "ხარჯების დათვლა";
+      }
+    });
+
+    loadOptions();
+  </script>
+</body>
+</html>
