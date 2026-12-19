@@ -901,13 +901,123 @@
     /* Repair Pills */
     .repair-pills {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 6px;
       margin-bottom: 6px;
     }
 
     @media (max-width: 480px) {
       .repair-pills { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .repair-breakdown-line {
+      font-size: 0.74rem;
+      color: var(--amber-dark);
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      border-radius: 9px;
+      padding: 6px 10px;
+      line-height: 1.35;
+    }
+
+    .live-search-wrap {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-live-search {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--brand-border);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--brand);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-live-search:hover { background: var(--brand-soft); }
+    .btn-live-search:disabled { opacity: 0.6; cursor: wait; }
+
+    .live-results-box {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.82rem;
+    }
+
+    .live-summary {
+      margin: 0;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .live-links-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .live-link-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid var(--border);
+      text-decoration: none;
+      color: var(--brand);
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+
+    .live-link-item:hover {
+      background: var(--brand-soft);
+      border-color: var(--brand-border);
+    }
+
+    .live-domain {
+      color: var(--muted);
+      font-size: 0.72rem;
+      white-space: nowrap;
+    }
+
+    .direct-site-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .rec-advisor-banner {
+      background: linear-gradient(135deg, #EEF2FF 0%, #FFFFFF 100%);
+      border: 1.5px solid #C7D2FE;
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      color: #1E1B4B;
+      font-size: 0.94rem;
+      font-weight: 600;
+      line-height: 1.5;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .rec-advisor-banner strong {
+      display: block;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #4338CA;
+      margin-bottom: 4px;
     }
 
     .repair-pill {
@@ -1752,15 +1862,22 @@
           <div class="field">
             <label for="repair_mid_usd">
               <span>სავარაუდო რემონტი ($)</span>
-              <span class="label-hint">ცალკე ბლოკად ითვლება</span>
+              <span id="repairTierHint" class="label-hint">ბრენდზე მორგებული</span>
             </label>
             <div class="repair-pills">
-              <button type="button" class="repair-pill" data-repair="0">არა<strong>$0</strong></button>
-              <button type="button" class="repair-pill" data-repair="800">მსუბუქი<strong>$800</strong></button>
-              <button type="button" class="repair-pill active" data-repair="1800">საშუალო<strong>$1,800</strong></button>
-              <button type="button" class="repair-pill" data-repair="3500">მძიმე<strong>$3,500</strong></button>
+              <button type="button" class="repair-pill" data-damage="none">არა<strong>$0</strong></button>
+              <button type="button" class="repair-pill" data-damage="minor_cosmetic">კოსმეტ.<strong>ბამპერი</strong></button>
+              <button type="button" class="repair-pill active" data-damage="front_end">წინა<strong>ფარი/კაპ.</strong></button>
+              <button type="button" class="repair-pill" data-damage="side_impact">გვერდითი<strong>კარი</strong></button>
+              <button type="button" class="repair-pill" data-damage="rear_end">უკანა<strong>ბამპერი</strong></button>
+              <button type="button" class="repair-pill" data-damage="heavy_structural">მძიმე<strong>წყალი/სტრ.</strong></button>
             </div>
+            <label class="checkbox-tile" for="airbags_deployed" style="padding: 8px 11px; font-size: 0.82rem;">
+              <input id="airbags_deployed" type="checkbox" />
+              <span>აირბაგი გახსნილია (+$500–$950 ბრენდით)</span>
+            </label>
             <input id="repair_mid_usd" type="number" min="0" step="50" value="1800" />
+            <div id="repairBreakdownLine" class="repair-breakdown-line hidden"></div>
           </div>
 
           <div class="field">
@@ -1906,6 +2023,13 @@
             </div>
           </div>
           <p id="compareNote" class="compare-note"></p>
+        </div>
+
+        <div class="live-search-wrap">
+          <button id="liveSearchBtn" type="button" class="btn-live-search">
+            🔎 მოძებნე რეალური მანქანები საქართველოში
+          </button>
+          <div id="liveResultsBox" class="live-results-box hidden"></div>
         </div>
       </section>
 
@@ -2077,6 +2201,10 @@
       <div id="recError" class="form-error" style="margin-top: 12px;" role="alert"></div>
     </div>
 
+    <div id="recAdvisorBanner" class="rec-advisor-banner hidden">
+      <strong>🤖 AI მრჩევლის პასუხი</strong>
+      <span id="recAdvisorText"></span>
+    </div>
     <div id="recSummaryPill" class="rec-summary-pill hidden"></div>
     <div id="recGrid" class="rec-grid"></div>
     <div id="recEmpty" class="card hidden" style="text-align:center; color: var(--muted); padding: 36px;">
@@ -2107,6 +2235,8 @@
       make: "Toyota",
       model: "Camry",
       fuel_type: "hybrid",
+      damage_type: "front_end",
+      useDamageEstimate: true,
       displayCurrency: "usd",
       lastResult: null,
       damageWarning: null,
@@ -2185,10 +2315,15 @@
       $("engineCcHint").textContent = `${cc} სმ³`;
     }
 
+    function setDamageType(damageType) {
+      state.damage_type = damageType;
+      state.useDamageEstimate = true;
+      syncRepairPills();
+    }
+
     function syncRepairPills() {
-      const val = Number($("repair_mid_usd").value || 0);
       document.querySelectorAll(".repair-pill").forEach((btn) => {
-        btn.classList.toggle("active", Number(btn.dataset.repair) === val);
+        btn.classList.toggle("active", btn.dataset.damage === state.damage_type);
       });
     }
 
@@ -2220,10 +2355,14 @@
       $("origin_state").value = preset.origin_state;
       $("hammer_price_usd").value = preset.hammer_price_usd;
       $("repair_mid_usd").value = preset.repair_mid_usd;
+      state.damage_type = "front_end";
+      state.useDamageEstimate = true;
+      $("airbags_deployed").checked = false;
       $("custom_market_price_usd").value = "";
       $("title_type").value = "salvage";
       $("steering").value = "lhd";
       $("is_inoperable").checked = false;
+      $("liveResultsBox").classList.add("hidden");
       state.damageWarning = null;
       syncRepairPills();
       highlightPresetChip(preset.id);
@@ -2421,6 +2560,32 @@
       $("grpCustomsGel").textContent = isGel ? fmtUsd(customsUsd) : fmtGel(customsGel);
       $("grpCustomsMeta").textContent = `გადასახადი ${fmtGel(data.customs.tax_total_gel)} + ${fmtGel(data.customs.clearance_fees_total_gel)}`;
 
+      // Sync realistic repair breakdown under left repair input
+      const rb = data.repair && data.repair.breakdown;
+      const rbLine = $("repairBreakdownLine");
+      if (state.useDamageEstimate && data.repair) {
+        $("repair_mid_usd").value = Math.round(data.repair.mid.usd);
+      }
+      if (rb) {
+        const tierNames = { mass_market: "სტანდ.", premium: "პრემიუმი", luxury: "ლუქსი", ev: "EV" };
+        $("repairTierHint").textContent = `${tierNames[rb.brand_tier] || rb.brand_tier} (${rb.brand_multiplier}×)`;
+        if (rb.mid_usd > 0) {
+          const parts = [
+            `ნაწილები ${fmtUsd(rb.parts_usd)}`,
+            `კუზაო/ღებვა ${fmtUsd(rb.bodywork_paint_usd)}`,
+          ];
+          if (rb.airbags_electronics_usd > 0) parts.push(`აირბაგები ${fmtUsd(rb.airbags_electronics_usd)}`);
+          if (rb.mechanical_usd > 0) parts.push(`მექანიკა ${fmtUsd(rb.mechanical_usd)}`);
+          rbLine.textContent = `თბილისის საორიენტ.: ${parts.join(" · ")}`;
+          rbLine.classList.remove("hidden");
+        } else {
+          rbLine.classList.add("hidden");
+        }
+      } else {
+        $("repairTierHint").textContent = "ბრენდზე მორგებული";
+        rbLine.classList.add("hidden");
+      }
+
       $("grpRepairUsd").textContent = isGel ? fmtGel(repairGel) : fmtUsd(repairUsd);
       $("grpRepairGel").textContent = isGel ? fmtUsd(repairUsd) : fmtGel(repairGel);
       $("grpRepairMeta").textContent = repairUsd > 0
@@ -2566,6 +2731,9 @@
           is_right_hand_drive: steering === "rhd",
           is_converted_steering: steering === "converted",
           repair_mid_usd: Math.max(0, repairMid),
+          damage_type: state.damage_type,
+          airbags_deployed: $("airbags_deployed").checked,
+          use_damage_estimate: state.useDamageEstimate,
           usd_to_gel_rate: fxRaw && Number(fxRaw) > 0 ? Number(fxRaw) : null,
           custom_market_price_usd: customMarket,
         },
@@ -2676,6 +2844,13 @@
         }
         if (typeof f.repair_mid_usd === "number" && f.repair_mid_usd >= 0) {
           $("repair_mid_usd").value = f.repair_mid_usd;
+          const sevMap = { light: "minor_cosmetic", medium: "front_end", severe: "heavy_structural" };
+          if (f.damage_severity && sevMap[f.damage_severity]) {
+            state.damage_type = sevMap[f.damage_severity];
+            state.useDamageEstimate = true;
+          } else {
+            state.useDamageEstimate = false;
+          }
           syncRepairPills();
         }
         state.damageWarning = data.damage_warning || null;
@@ -2901,6 +3076,7 @@
       $("origin_state").value = rec.origin_state || "GA";
       $("hammer_price_usd").value = Math.round(rec.max_auction_bid_usd);
       $("repair_mid_usd").value = Math.round(rec.repair_mid_usd);
+      state.useDamageEstimate = false;
       $("custom_market_price_usd").value = "";
       $("title_type").value = "salvage";
       $("steering").value = "lhd";
@@ -2918,7 +3094,15 @@
       const grid = $("recGrid");
       const empty = $("recEmpty");
       const pill = $("recSummaryPill");
+      const banner = $("recAdvisorBanner");
       grid.innerHTML = "";
+
+      if (data.advisor_reply_ka) {
+        $("recAdvisorText").textContent = data.advisor_reply_ka;
+        banner.classList.remove("hidden");
+      } else {
+        banner.classList.add("hidden");
+      }
 
       const prefs = data.parsed_preferences || {};
       const bodyNames = { any: "ყველა კუზაო", sedan: "სედანი", suv: "SUV", pickup: "პიკაპი" };
@@ -3135,10 +3319,19 @@
 
       document.querySelectorAll(".repair-pill").forEach((btn) => {
         btn.addEventListener("click", () => {
-          $("repair_mid_usd").value = btn.dataset.repair;
-          syncRepairPills();
+          setDamageType(btn.dataset.damage);
           scheduleCalculation();
         });
+      });
+
+      $("airbags_deployed").addEventListener("change", () => {
+        state.useDamageEstimate = true;
+        scheduleCalculation();
+      });
+
+      $("is_inoperable").addEventListener("change", () => {
+        state.useDamageEstimate = true;
+        scheduleCalculation();
       });
 
       $("engine_liters").addEventListener("input", () => {
@@ -3147,8 +3340,80 @@
       });
 
       $("repair_mid_usd").addEventListener("input", () => {
-        syncRepairPills();
+        state.useDamageEstimate = false;
         scheduleCalculation();
+      });
+
+      $("liveSearchBtn").addEventListener("click", async () => {
+        const btn = $("liveSearchBtn");
+        const box = $("liveResultsBox");
+        btn.disabled = true;
+        btn.textContent = "ეძებს ქართულ საიტებზე...";
+        box.innerHTML = "";
+        box.classList.add("hidden");
+
+        try {
+          const res = await fetch("/api/market/live-listings", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              make: state.make || "Toyota",
+              model: state.model || "Camry",
+              year: Number($("model_year").value) || null,
+            }),
+          });
+          const data = await res.json();
+          const summary = document.createElement("p");
+          summary.className = "live-summary";
+          summary.textContent = data.summary_ka || "";
+          box.appendChild(summary);
+
+          if (Array.isArray(data.listings) && data.listings.length > 0) {
+            const list = document.createElement("div");
+            list.className = "live-links-list";
+            for (const item of data.listings) {
+              const a = document.createElement("a");
+              a.className = "live-link-item";
+              a.href = item.url;
+              a.target = "_blank";
+              a.rel = "noopener noreferrer";
+              const titleSpan = document.createElement("span");
+              titleSpan.textContent = item.title;
+              const domSpan = document.createElement("span");
+              domSpan.className = "live-domain";
+              domSpan.textContent = `${item.domain} ↗`;
+              a.append(titleSpan, domSpan);
+              list.appendChild(a);
+            }
+            box.appendChild(list);
+          }
+
+          if (Array.isArray(data.direct_search_links) && data.direct_search_links.length > 0) {
+            const chips = document.createElement("div");
+            chips.className = "direct-site-chips";
+            for (const dl of data.direct_search_links) {
+              const a = document.createElement("a");
+              a.className = "btn-myauto";
+              a.href = dl.url;
+              a.target = "_blank";
+              a.rel = "noopener noreferrer";
+              a.textContent = `🔎 ${dl.site} ↗`;
+              chips.appendChild(a);
+            }
+            box.appendChild(chips);
+          }
+
+          box.classList.remove("hidden");
+        } catch (err) {
+          const p = document.createElement("p");
+          p.className = "live-summary";
+          p.textContent = "ძებნა ვერ მოხერხდა — სცადეთ მოგვიანებით.";
+          box.appendChild(p);
+          box.classList.remove("hidden");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "🔎 მოძებნე რეალური მანქანები საქართველოში";
+        }
       });
 
       $("model_year").addEventListener("input", () => {

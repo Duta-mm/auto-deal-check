@@ -47,6 +47,30 @@ class TestPreferenceParsing:
         assert prefs["body_type"] == "suv"
         assert prefs["fuel_type"] == "electric"
 
+    @pytest.mark.parametrize(
+        ("query", "expected_make", "expected_model", "expected_body"),
+        [
+            ("მინდა ჯი კლასი იაფად", "Mercedes-Benz", "G-Class", "suv"),
+            ("გელენდვაგენი 12,000$-მდე", "Mercedes-Benz", "G-Class", "suv"),
+            ("პრიუსი $10,000", "Toyota", "Prius", "sedan"),
+            ("ქემრი 14000$", "Toyota", "Camry", "sedan"),
+            ("ბმვ X5", "BMW", "X5", "suv"),
+            ("მერსო 15000$", "Mercedes-Benz", None, "any"),
+            ("ტესლა 18000$", "Tesla", None, "any"),
+        ],
+    )
+    def test_parses_georgian_slang(
+        self,
+        query: str,
+        expected_make: str,
+        expected_model: str | None,
+        expected_body: str,
+    ) -> None:
+        prefs = parse_preferences(query)
+        assert prefs["requested_make"] == expected_make
+        assert prefs["requested_model"] == expected_model
+        assert prefs["body_type"] == expected_body
+
 
 class TestReverseBidSolver:
     def test_binary_search_stays_within_budget_and_tight(self) -> None:
@@ -132,7 +156,6 @@ class TestRecommendCars:
         def handler(request: httpx.Request) -> httpx.Response:
             body = json.loads(request.content.decode("utf-8"))
             prompt_text = body["contents"][0]["parts"][0]["text"]
-            # Return matching number of reasons
             data_part = json.loads(prompt_text.split("\n")[-1])
             reasons = [f"შესანიშნავი არჩევანი #{i + 1}" for i in range(len(data_part))]
             return httpx.Response(
@@ -141,7 +164,17 @@ class TestRecommendCars:
                     "candidates": [
                         {
                             "content": {
-                                "parts": [{"text": json.dumps({"reasons": reasons}, ensure_ascii=False)}]
+                                "parts": [
+                                    {
+                                        "text": json.dumps(
+                                            {
+                                                "advisor_reply_ka": "კარგი ბიუჯეტია 2020+ სედანისთვის.",
+                                                "reasons": reasons,
+                                            },
+                                            ensure_ascii=False,
+                                        )
+                                    }
+                                ]
                             }
                         }
                     ]
@@ -156,7 +189,24 @@ class TestRecommendCars:
             )
 
         assert result["source"] == "gemini"
+        assert "სედანისთვის" in result["advisor_reply_ka"]
         assert result["recommendations"][0]["reason_ka"].startswith("შესანიშნავი არჩევანი")
+
+    def test_unrealistic_g_class_budget_explains_and_returns_only_suvs(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setenv("GEMINI_API_KEY", "")
+        result = recommend_cars(
+            "მინდა ჯი კლასი იაფად $14,000-მდე",
+            usd_to_gel_rate=2.70,
+            use_gemini=False,
+        )
+        assert "G-Class" in result["advisor_reply_ka"]
+        assert "45,000" in result["advisor_reply_ka"]
+        recs = result["recommendations"]
+        assert len(recs) >= 1
+        # Must NEVER return sedans (like Tesla Model 3 or Prius) when user asked for G-Class
+        assert all(r["vehicle_size"] == "suv" for r in recs)
 
     def test_api_recommend_endpoint(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setenv("GEMINI_API_KEY", "")

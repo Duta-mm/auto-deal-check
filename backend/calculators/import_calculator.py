@@ -21,6 +21,7 @@ from backend.auctions.fees import (
     AuctionHouse,
     calculate_auction_fees,
 )
+from backend.calculators.repair import DamageType, estimate_repair_cost
 from backend.customs.georgia import (
     DEFAULT_GEORGIA_CUSTOMS_CONFIG,
     FuelType,
@@ -79,6 +80,7 @@ class RepairEstimate:
     mid: MoneyAmount
     high: MoneyAmount
     notes: str = ""
+    breakdown: dict[str, Any] | None = None
 
 
 @dataclass(frozen=True)
@@ -123,6 +125,10 @@ class ImportCalculationRequest:
     repair_high_usd: float | None = None
     repair_notes: str = ""
     declaration_year: int | None = None
+    make: str | None = None
+    damage_type: DamageType | str | None = None
+    airbags_deployed: bool = False
+    use_damage_estimate: bool = False
 
 
 @dataclass(frozen=True)
@@ -167,7 +173,27 @@ def _build_repair_estimate(
     request: ImportCalculationRequest,
     usd_to_gel_rate: float,
     repair_spread_pct: float,
+    fuel_type: str,
 ) -> RepairEstimate:
+    breakdown_dict: dict[str, Any] | None = None
+    if request.damage_type is not None:
+        rb = estimate_repair_cost(
+            request.damage_type,
+            make=request.make,
+            fuel_type=fuel_type,
+            airbags_deployed=request.airbags_deployed,
+            inoperable=not request.is_operable,
+        )
+        breakdown_dict = rb.to_dict()
+        if request.use_damage_estimate:
+            return RepairEstimate(
+                low=MoneyAmount.from_usd(rb.low_usd, usd_to_gel_rate),
+                mid=MoneyAmount.from_usd(rb.mid_usd, usd_to_gel_rate),
+                high=MoneyAmount.from_usd(rb.high_usd, usd_to_gel_rate),
+                notes=request.repair_notes,
+                breakdown=breakdown_dict,
+            )
+
     mid = request.repair_mid_usd
     if not math.isfinite(mid) or mid < 0:
         raise ValueError("repair_mid_usd must be a non-negative finite number.")
@@ -194,6 +220,7 @@ def _build_repair_estimate(
         mid=MoneyAmount.from_usd(mid, usd_to_gel_rate),
         high=MoneyAmount.from_usd(high, usd_to_gel_rate),
         notes=request.repair_notes,
+        breakdown=breakdown_dict,
     )
 
 
@@ -271,7 +298,7 @@ def calculate_import_cost(
         ),
     )
 
-    repair = _build_repair_estimate(request, fx_rate, cfg.repair_spread_pct)
+    repair = _build_repair_estimate(request, fx_rate, cfg.repair_spread_pct, fuel_enum.value)
 
     all_in_total = CostRange(
         low=MoneyAmount(

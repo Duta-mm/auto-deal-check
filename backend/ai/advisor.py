@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
 from pathlib import Path
@@ -12,11 +13,16 @@ import httpx
 
 from backend.auctions.decoder import estimate_repair_from_damage
 
+logger = logging.getLogger(__name__)
+
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 DOTENV_PATH = PROJECT_ROOT / ".env"
 
 DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
 GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+AIPLATFORM_GEMINI_API_URL = (
+    "https://aiplatform.googleapis.com/v1/publishers/google/models/{model}:generateContent"
+)
 GEMINI_TIMEOUT_SECONDS = 15.0
 
 MAX_IMAGES = 3
@@ -34,7 +40,7 @@ def load_dotenv_file(dotenv_path: Path = DOTENV_PATH) -> None:
     if not dotenv_path.is_file():
         return
     try:
-        content = dotenv_path.read_text(encoding="utf-8")
+        content = dotenv_path.read_text(encoding="utf-8-sig")
     except OSError:
         return
 
@@ -395,6 +401,133 @@ def _normalize_gemini_response(raw_text: str, has_images: bool) -> dict[str, Any
     }
 
 
+def _sanitize_error_text(text: str, api_key: str) -> str:
+    cleaned = (text or "").strip().replace("\n", " ")
+    if api_key:
+        cleaned = cleaned.replace(api_key, "[REDACTED]")
+    return cleaned[:240]
+
+
+def post_gemini_generate_content(
+    body: dict[str, Any],
+    *,
+    api_key: str | None = None,
+    model: str | None = None,
+    timeout: float = GEMINI_TIMEOUT_SECONDS,
+    client: httpx.Client | None = None,
+) -> tuple[dict[str, Any], str]:
+    """Call Gemini ``generateContent`` with automatic ``AQ.`` Vertex AI endpoint fallback.
+
+    Returns ``(json_payload, endpoint_name)``.
+    """
+    env_key, env_model = _get_gemini_config()
+    resolved_key = (api_key if api_key is not None else env_key).strip()
+    resolved_model = (model if model is not None else env_model).strip() or DEFAULT_GEMINI_MODEL
+    if not resolved_key:
+        raise ValueError("GEMINI_API_KEY is not configured.")
+
+    headers = {
+        "Content-Type": "application/json",
+        "x-goog-api-key": resolved_key,
+    }
+    primary_url = GEMINI_API_URL.format(model=resolved_model)
+    fallback_url = AIPLATFORM_GEMINI_API_URL.format(model=resolved_model)
+
+    def _send(url: str) -> httpx.Response:
+        if client is not None:
+            return client.post(url, json=body, headers=headers, timeout=timeout)
+        with httpx.Client(timeout=timeout) as http_client:
+            return http_client.post(url, json=body, headers=headers)
+
+    response = _send(primary_url)
+    endpoint_used = "generativelanguage"
+
+    if resolved_key.startswith("AQ.") and response.status_code in (401, 403):
+        logger.warning(
+            "Gemini primary endpoint returned %s for AQ. key; retrying aiplatform endpoint (model=%s)",
+            response.status_code,
+            resolved_model,
+        )
+        response = _send(fallback_url)
+        endpoint_used = "aiplatform"
+
+    response.raise_for_status()
+    return response.json(), endpoint_used
+
+
+def check_gemini_status(
+    *,
+    client: httpx.Client | None = None,
+    timeout: float = 8.0,
+) -> dict[str, Any]:
+    """Verify whether GEMINI_API_KEY is loaded and accepted by the Gemini API."""
+    api_key, model = _get_gemini_config()
+    if not api_key:
+        return {
+            "key_loaded": False,
+            "model": model,
+            "live_ok": False,
+            "endpoint": None,
+            "status_code": None,
+            "error_message": "GEMINI_API_KEY არ არის მითითებული .env ფაილში.",
+        }
+
+    ping_body = {
+        "contents": [{"parts": [{"text": "Reply OK"}]}],
+        "generationConfig": {"maxOutputTokens": 4},
+    }
+    try:
+        _, endpoint = post_gemini_generate_content(
+            ping_body,
+            api_key=api_key,
+            model=model,
+            timeout=timeout,
+            client=client,
+        )
+        return {
+            "key_loaded": True,
+            "model": model,
+            "live_ok": True,
+            "endpoint": endpoint,
+            "status_code": 200,
+            "error_message": None,
+        }
+    except httpx.HTTPStatusError as exc:
+        err_msg = exc.response.reason_phrase or "HTTP error"
+        try:
+            err_json = exc.response.json()
+            if isinstance(err_json, dict) and isinstance(err_json.get("error"), dict):
+                err_msg = str(err_json["error"].get("message") or err_msg)
+        except ValueError:
+            pass
+        return {
+            "key_loaded": True,
+            "model": model,
+            "live_ok": False,
+            "endpoint": None,
+            "status_code": exc.response.status_code,
+            "error_message": _sanitize_error_text(err_msg, api_key),
+        }
+    except httpx.TimeoutException:
+        return {
+            "key_loaded": True,
+            "model": model,
+            "live_ok": False,
+            "endpoint": None,
+            "status_code": None,
+            "error_message": f"Gemini API timeout ({timeout:.0f}s).",
+        }
+    except httpx.HTTPError as exc:
+        return {
+            "key_loaded": True,
+            "model": model,
+            "live_ok": False,
+            "endpoint": None,
+            "status_code": None,
+            "error_message": _sanitize_error_text(type(exc).__name__, api_key),
+        }
+
+
 def _call_gemini_api(
     *,
     api_key: str,
@@ -415,7 +548,6 @@ def _call_gemini_api(
             }
         )
 
-    url = GEMINI_API_URL.format(model=model)
     body = {
         "contents": [{"parts": parts}],
         "generationConfig": {
@@ -423,19 +555,13 @@ def _call_gemini_api(
             "temperature": 0.3,
         },
     }
-    headers = {
-        "Content-Type": "application/json",
-        "x-goog-api-key": api_key,
-    }
-
-    if client is not None:
-        response = client.post(url, json=body, headers=headers, timeout=timeout)
-    else:
-        with httpx.Client(timeout=timeout) as http_client:
-            response = http_client.post(url, json=body, headers=headers)
-
-    response.raise_for_status()
-    payload = response.json()
+    payload, _ = post_gemini_generate_content(
+        body,
+        api_key=api_key,
+        model=model,
+        timeout=timeout,
+        client=client,
+    )
     raw_text = payload["candidates"][0]["content"]["parts"][0]["text"]
     return _normalize_gemini_response(raw_text, has_images=bool(normalized_images))
 
@@ -471,8 +597,28 @@ def analyze_deal(
                 client=client,
                 timeout=timeout,
             )
-        except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError):
-            pass
+        except httpx.HTTPStatusError as exc:
+            reason = (exc.response.reason_phrase or "").strip()
+            logger.warning(
+                "Gemini API HTTP error: status=%s reason=%s model=%s",
+                exc.response.status_code,
+                reason or "unknown",
+                model,
+            )
+        except httpx.TimeoutException:
+            logger.warning("Gemini API timeout after %.1fs (model=%s)", timeout, model)
+        except httpx.HTTPError as exc:
+            logger.warning(
+                "Gemini API connection error: %s (model=%s)",
+                type(exc).__name__,
+                model,
+            )
+        except (ValueError, KeyError, IndexError, TypeError) as exc:
+            logger.warning(
+                "Gemini API invalid response: %s (model=%s)",
+                type(exc).__name__,
+                model,
+            )
 
     return _build_rule_based_analysis(
         car_data=car_data,

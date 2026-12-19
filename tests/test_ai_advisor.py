@@ -11,7 +11,14 @@ import pytest
 from fastapi.testclient import TestClient
 
 import backend.main as main_module
-from backend.ai.advisor import analyze_deal, load_dotenv_file, normalize_images
+from backend.ai.advisor import (
+    AIPLATFORM_GEMINI_API_URL,
+    analyze_deal,
+    check_gemini_status,
+    load_dotenv_file,
+    normalize_images,
+    post_gemini_generate_content,
+)
 
 client = TestClient(main_module.app)
 
@@ -89,6 +96,17 @@ class TestDotenvAndImages:
 
         assert os.environ["GEMINI_API_KEY"] == "already-set"
         assert os.environ["GEMINI_MODEL"] == "gemini-2.5-flash"
+
+    def test_load_dotenv_strips_utf8_bom(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        env_file = tmp_path / ".env"
+        env_file.write_bytes(b"\xef\xbb\xbfGEMINI_API_KEY=bom-safe-key\n")
+        monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+
+        load_dotenv_file(env_file)
+
+        import os
+
+        assert os.environ["GEMINI_API_KEY"] == "bom-safe-key"
 
     def test_normalize_images_strips_data_url_and_validates_limits(self) -> None:
         normalized = normalize_images(
@@ -252,19 +270,91 @@ class TestGeminiAdvisorMocked:
         assert result["photo_notes"] is not None
         assert "წინასწარ" in result["photo_notes"]
 
-    def test_gemini_error_falls_back_to_rule_based(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        monkeypatch.setenv("GEMINI_API_KEY", "test-key-123")
+    def test_gemini_error_falls_back_to_rule_based(
+        self, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        monkeypatch.setenv("GEMINI_API_KEY", "secret-test-key-never-log")
 
         def handler(request: httpx.Request) -> httpx.Response:
             return httpx.Response(500, text="server error")
 
         calc, market = _sample_calc_and_market()
-        with httpx.Client(transport=httpx.MockTransport(handler)) as http_client:
-            result = analyze_deal({}, calc, market, client=http_client)
+        with caplog.at_level("WARNING", logger="backend.ai.advisor"):
+            with httpx.Client(transport=httpx.MockTransport(handler)) as http_client:
+                result = analyze_deal({}, calc, market, client=http_client)
 
         assert result["source"] == "rule_based"
         assert result["risk_level"] in {"low", "medium", "high"}
         assert len(result["checklist"]) == 3
+        assert "500" in caplog.text
+        assert "secret-test-key-never-log" not in caplog.text
+
+    def test_aq_key_falls_back_to_aiplatform_on_401(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setenv("GEMINI_API_KEY", "AQ.secret-vertex-key")
+        called_urls: list[str] = []
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            called_urls.append(str(request.url))
+            if "generativelanguage.googleapis.com" in str(request.url):
+                return httpx.Response(401, json={"error": {"message": "Unauthorized"}})
+            return _gemini_json_response({"ok": True})
+
+        with httpx.Client(transport=httpx.MockTransport(handler)) as http_client:
+            payload, endpoint = post_gemini_generate_content(
+                {"contents": [{"parts": [{"text": "hi"}]}]},
+                api_key="AQ.secret-vertex-key",
+                model="gemini-2.5-flash",
+                client=http_client,
+            )
+
+        assert endpoint == "aiplatform"
+        assert len(called_urls) == 2
+        assert "generativelanguage.googleapis.com" in called_urls[0]
+        assert AIPLATFORM_GEMINI_API_URL.format(model="gemini-2.5-flash") == called_urls[1]
+        assert "candidates" in payload
+
+    def test_check_gemini_status_no_key_and_live_error_sanitized(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setenv("GEMINI_API_KEY", "")
+        st_empty = check_gemini_status()
+        assert st_empty["key_loaded"] is False
+        assert st_empty["live_ok"] is False
+
+        monkeypatch.setenv("GEMINI_API_KEY", "AIzaSecretLeakCheck")
+
+        def err_handler(request: httpx.Request) -> httpx.Response:
+            return httpx.Response(
+                403,
+                json={"error": {"message": "API key AIzaSecretLeakCheck denied"}},
+            )
+
+        with httpx.Client(transport=httpx.MockTransport(err_handler)) as http_client:
+            st_err = check_gemini_status(client=http_client)
+
+        assert st_err["key_loaded"] is True
+        assert st_err["live_ok"] is False
+        assert st_err["status_code"] == 403
+        assert "AIzaSecretLeakCheck" not in (st_err["error_message"] or "")
+
+    def test_api_ai_status_endpoint(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setattr(
+            main_module,
+            "check_gemini_status",
+            lambda: {
+                "key_loaded": True,
+                "model": "gemini-2.5-flash",
+                "live_ok": True,
+                "endpoint": "generativelanguage",
+                "status_code": 200,
+                "error_message": None,
+            },
+        )
+        response = client.get("/api/ai/status")
+        assert response.status_code == 200
+        assert response.json()["live_ok"] is True
 
 
 class TestAiReviewEndpoint:

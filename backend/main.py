@@ -10,7 +10,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
-from backend.ai.advisor import MAX_IMAGE_BASE64_LEN, MAX_IMAGES, analyze_deal
+from backend.ai.advisor import (
+    MAX_IMAGE_BASE64_LEN,
+    MAX_IMAGES,
+    analyze_deal,
+    check_gemini_status,
+)
 from backend.auctions.decoder import smart_analyze_input
 from backend.auctions.fees import AuctionHouse
 from backend.calculators.import_calculator import (
@@ -18,9 +23,11 @@ from backend.calculators.import_calculator import (
     ImportCalculationRequest,
     calculate_import_cost,
 )
+from backend.calculators.repair import DAMAGE_TYPE_LABELS_KA, DamageType
 from backend.customs.georgia import FuelType
 from backend.market.comparison import compare_with_georgian_market, get_vehicle_presets
 from backend.market.fx import clear_fx_cache, get_usd_to_gel_rate
+from backend.market.live_search import search_live_georgian_listings
 from backend.market.recommender import recommend_cars
 from backend.shipping.rates import (
     DEFAULT_SHIPPING_CONFIG,
@@ -83,6 +90,9 @@ class CalculatePayload(BaseModel):
     repair_mid_usd: float = Field(default=0.0, ge=0)
     repair_high_usd: float | None = Field(default=None, ge=0)
     repair_notes: str = Field(default="", max_length=500)
+    damage_type: DamageType | None = None
+    airbags_deployed: bool = False
+    use_damage_estimate: bool = False
     declaration_year: int | None = Field(default=None, ge=2000, le=2100)
     custom_market_price_usd: float | None = Field(default=None, gt=0)
 
@@ -115,6 +125,14 @@ class RecommendPayload(BaseModel):
     body_type: str | None = Field(default=None, max_length=20)
     fuel_type: str | None = Field(default=None, max_length=20)
     usd_to_gel_rate: float | None = Field(default=None, gt=0)
+
+
+class LiveListingsPayload(BaseModel):
+    """Request body for ``POST /api/market/live-listings``."""
+
+    make: str = Field(min_length=1, max_length=60)
+    model: str = Field(min_length=1, max_length=80)
+    year: int | None = Field(default=None, ge=1990, le=2030)
 
 
 def _extract_make_model(
@@ -189,6 +207,10 @@ def get_options() -> dict[str, Any]:
             {"value": DestinationPort.POTI.value, "label": "ფოთი"},
             {"value": DestinationPort.BATUMI.value, "label": "ბათუმი"},
         ],
+        "damage_types": [
+            {"value": d.value, "label": DAMAGE_TYPE_LABELS_KA[d]}
+            for d in DamageType
+        ],
         "default_usd_to_gel_rate": fx.rate,
         "rate_source": fx.source,
         "rate_date": fx.currency_date,
@@ -207,6 +229,12 @@ def refresh_fx_rate() -> dict[str, Any]:
         "rate_date": fx.currency_date,
         "cached": fx.cached,
     }
+
+
+@app.get("/api/ai/status")
+def ai_status() -> dict[str, Any]:
+    """Return Gemini API key load status and live connectivity diagnostic."""
+    return check_gemini_status()
 
 
 @app.post("/api/smart-fill")
@@ -229,6 +257,9 @@ def _run_calculation_and_comparison(
         fx_rate = fx.rate
         rate_source = fx.source
 
+    resolved_make, resolved_model = _extract_make_model(
+        payload.make, payload.model, payload.vehicle_label
+    )
     calc_request = ImportCalculationRequest(
         auction=payload.auction,
         hammer_price_usd=payload.hammer_price_usd,
@@ -251,12 +282,13 @@ def _run_calculation_and_comparison(
         repair_high_usd=payload.repair_high_usd,
         repair_notes=payload.repair_notes,
         declaration_year=payload.declaration_year,
+        make=resolved_make,
+        damage_type=payload.damage_type,
+        airbags_deployed=payload.airbags_deployed,
+        use_damage_estimate=payload.use_damage_estimate,
     )
 
     result = calculate_import_cost(calc_request)
-    resolved_make, resolved_model = _extract_make_model(
-        payload.make, payload.model, payload.vehicle_label
-    )
     market_comparison = compare_with_georgian_market(
         import_cost_usd=result.all_in_total.mid.usd,
         make=resolved_make,
@@ -329,3 +361,13 @@ def recommend(payload: RecommendPayload) -> dict[str, Any]:
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/api/market/live-listings")
+def live_listings(payload: LiveListingsPayload) -> dict[str, Any]:
+    """Search real Georgian car listings via Gemini Google Search Grounding."""
+    return search_live_georgian_listings(
+        make=payload.make,
+        model=payload.model,
+        year=payload.year,
+    )
