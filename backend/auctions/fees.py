@@ -1,8 +1,7 @@
-"""Copart and IAAI auction fee schedules and calculation logic.
+"""Copart and IAAI auction fee schedules and calculation logic (2026 rates).
 
-All default fee schedules in this module are configurable estimates and MUST be
-verified against the official published Copart and IAAI fee tables before
-production use (see ``VERIFY:`` comments below).
+All fee schedules are configurable dataclasses. Items still awaiting official
+confirmation are marked with ``VERIFY:`` comments.
 """
 
 from __future__ import annotations
@@ -60,6 +59,7 @@ class AuctionFeeSchedule:
     gate_fee_usd: float
     environmental_fee_usd: float
     title_handling_fee_usd: float
+    clean_title_gate_fee_usd: float | None = None
     default_broker_fee_usd: float = 0.0
 
 
@@ -88,79 +88,76 @@ class AuctionFeeBreakdown:
         return _round_money(self.hammer_price_usd + self.total_usd)
 
 
-# VERIFY: Confirm Copart buyer fee brackets against the official Copart fee table
-# (licensed dealer vs. non-licensed/public, clean vs. salvage title, payment method).
+# 2026 buyer fee tiers: Copart (salvage / secured funds) & IAAI (Standard Volume).
+DEFAULT_2026_BUYER_FEE_TIERS: tuple[FeeTier, ...] = (
+    FeeTier(max_price=49.99, fixed_fee=25.0),
+    FeeTier(max_price=99.99, fixed_fee=45.0),
+    FeeTier(max_price=199.99, fixed_fee=80.0),
+    FeeTier(max_price=299.99, fixed_fee=130.0),
+    FeeTier(max_price=349.99, fixed_fee=137.50),
+    FeeTier(max_price=399.99, fixed_fee=145.0),
+    FeeTier(max_price=449.99, fixed_fee=175.0),
+    FeeTier(max_price=499.99, fixed_fee=185.0),
+    FeeTier(max_price=549.99, fixed_fee=205.0),
+    FeeTier(max_price=599.99, fixed_fee=210.0),
+    FeeTier(max_price=699.99, fixed_fee=240.0),
+    FeeTier(max_price=799.99, fixed_fee=270.0),
+    FeeTier(max_price=899.99, fixed_fee=295.0),
+    FeeTier(max_price=999.99, fixed_fee=320.0),
+    FeeTier(max_price=1199.99, fixed_fee=375.0),
+    FeeTier(max_price=1299.99, fixed_fee=395.0),
+    FeeTier(max_price=1399.99, fixed_fee=410.0),
+    FeeTier(max_price=1499.99, fixed_fee=430.0),
+    FeeTier(max_price=1599.99, fixed_fee=445.0),
+    FeeTier(max_price=1699.99, fixed_fee=465.0),
+    FeeTier(max_price=1799.99, fixed_fee=485.0),
+    FeeTier(max_price=1999.99, fixed_fee=510.0),
+    FeeTier(max_price=2399.99, fixed_fee=535.0),
+    FeeTier(max_price=2499.99, fixed_fee=570.0),
+    FeeTier(max_price=2999.99, fixed_fee=610.0),
+    FeeTier(max_price=3499.99, fixed_fee=655.0),
+    FeeTier(max_price=3999.99, fixed_fee=705.0),
+    FeeTier(max_price=4499.99, fixed_fee=725.0),
+    FeeTier(max_price=4999.99, fixed_fee=750.0),
+    FeeTier(max_price=5499.99, fixed_fee=775.0),
+    FeeTier(max_price=5999.99, fixed_fee=800.0),
+    FeeTier(max_price=6499.99, fixed_fee=825.0),
+    FeeTier(max_price=6999.99, fixed_fee=845.0),
+    FeeTier(max_price=7499.99, fixed_fee=880.0),
+    FeeTier(max_price=7999.99, fixed_fee=900.0),
+    FeeTier(max_price=8499.99, fixed_fee=925.0),
+    FeeTier(max_price=9999.99, fixed_fee=945.0),
+    FeeTier(max_price=14999.99, fixed_fee=1000.0),
+    FeeTier(max_price=None, percent_rate=0.075),
+)
+
+# 2026 Copart schedule (salvage / secured funds; clean title gate fee = $79).
 DEFAULT_COPART_SCHEDULE = AuctionFeeSchedule(
     name="Copart",
-    buyer_fee_tiers=(
-        FeeTier(max_price=49.99, fixed_fee=1.0),
-        FeeTier(max_price=99.99, fixed_fee=1.0),
-        FeeTier(max_price=199.99, fixed_fee=25.0),
-        FeeTier(max_price=299.99, fixed_fee=50.0),
-        FeeTier(max_price=399.99, fixed_fee=75.0),
-        FeeTier(max_price=499.99, fixed_fee=110.0),
-        FeeTier(max_price=599.99, fixed_fee=135.0),
-        FeeTier(max_price=699.99, fixed_fee=160.0),
-        FeeTier(max_price=799.99, fixed_fee=185.0),
-        FeeTier(max_price=999.99, fixed_fee=215.0),
-        FeeTier(max_price=1499.99, fixed_fee=275.0),
-        FeeTier(max_price=1999.99, fixed_fee=350.0),
-        FeeTier(max_price=2499.99, fixed_fee=425.0),
-        FeeTier(max_price=2999.99, fixed_fee=475.0),
-        FeeTier(max_price=3499.99, fixed_fee=525.0),
-        FeeTier(max_price=3999.99, fixed_fee=550.0),
-        FeeTier(max_price=4499.99, fixed_fee=575.0),
-        FeeTier(max_price=4999.99, fixed_fee=600.0),
-        FeeTier(max_price=5999.99, fixed_fee=625.0),
-        FeeTier(max_price=7499.99, fixed_fee=675.0),
-        FeeTier(max_price=9999.99, fixed_fee=700.0),
-        FeeTier(max_price=14999.99, fixed_fee=750.0),
-        FeeTier(max_price=None, percent_rate=0.06),
-    ),
-    # VERIFY: Confirm Copart Virtual Bid (live/pre-bid) fees against official table.
+    buyer_fee_tiers=DEFAULT_2026_BUYER_FEE_TIERS,
     internet_bid_tiers=(
         FeeTier(max_price=99.99, fixed_fee=0.0),
-        FeeTier(max_price=499.99, fixed_fee=39.0),
-        FeeTier(max_price=999.99, fixed_fee=49.0),
-        FeeTier(max_price=1499.99, fixed_fee=69.0),
-        FeeTier(max_price=1999.99, fixed_fee=79.0),
-        FeeTier(max_price=3999.99, fixed_fee=89.0),
-        FeeTier(max_price=5999.99, fixed_fee=99.0),
-        FeeTier(max_price=7999.99, fixed_fee=119.0),
-        FeeTier(max_price=None, fixed_fee=129.0),
+        FeeTier(max_price=499.99, fixed_fee=50.0),
+        FeeTier(max_price=999.99, fixed_fee=65.0),
+        FeeTier(max_price=1499.99, fixed_fee=85.0),
+        FeeTier(max_price=1999.99, fixed_fee=95.0),
+        FeeTier(max_price=3999.99, fixed_fee=110.0),
+        FeeTier(max_price=5999.99, fixed_fee=125.0),
+        FeeTier(max_price=7999.99, fixed_fee=145.0),
+        FeeTier(max_price=None, fixed_fee=160.0),
     ),
-    # VERIFY: Confirm Copart gate, environmental, and title pickup/mailing fees.
-    gate_fee_usd=79.0,
-    environmental_fee_usd=10.0,
+    gate_fee_usd=95.0,
+    clean_title_gate_fee_usd=79.0,
+    environmental_fee_usd=15.0,
     title_handling_fee_usd=20.0,
     default_broker_fee_usd=0.0,
 )
 
-# VERIFY: Confirm IAAI buyer fee brackets against the official IAAI fee table
-# (standard vs. high-volume buyer, licensed vs. public, payment method).
+# 2026 IAAI schedule (Standard Volume).
 DEFAULT_IAAI_SCHEDULE = AuctionFeeSchedule(
     name="IAAI",
-    buyer_fee_tiers=(
-        FeeTier(max_price=99.99, fixed_fee=1.0),
-        FeeTier(max_price=199.99, fixed_fee=40.0),
-        FeeTier(max_price=299.99, fixed_fee=60.0),
-        FeeTier(max_price=399.99, fixed_fee=85.0),
-        FeeTier(max_price=499.99, fixed_fee=125.0),
-        FeeTier(max_price=599.99, fixed_fee=150.0),
-        FeeTier(max_price=699.99, fixed_fee=175.0),
-        FeeTier(max_price=999.99, fixed_fee=225.0),
-        FeeTier(max_price=1499.99, fixed_fee=300.0),
-        FeeTier(max_price=1999.99, fixed_fee=375.0),
-        FeeTier(max_price=2999.99, fixed_fee=495.0),
-        FeeTier(max_price=3999.99, fixed_fee=565.0),
-        FeeTier(max_price=4999.99, fixed_fee=615.0),
-        FeeTier(max_price=5999.99, fixed_fee=650.0),
-        FeeTier(max_price=7499.99, fixed_fee=700.0),
-        FeeTier(max_price=9999.99, fixed_fee=735.0),
-        FeeTier(max_price=14999.99, fixed_fee=785.0),
-        FeeTier(max_price=None, percent_rate=0.0625),
-    ),
-    # VERIFY: Confirm IAAI Internet Bid Fee tiers against official table.
+    buyer_fee_tiers=DEFAULT_2026_BUYER_FEE_TIERS,
+    # VERIFY: Confirm 2026 IAAI Internet Bid Fee tiers against the official IAAI fee table.
     internet_bid_tiers=(
         FeeTier(max_price=99.99, fixed_fee=0.0),
         FeeTier(max_price=499.99, fixed_fee=40.0),
@@ -172,8 +169,7 @@ DEFAULT_IAAI_SCHEDULE = AuctionFeeSchedule(
         FeeTier(max_price=7999.99, fixed_fee=129.0),
         FeeTier(max_price=None, fixed_fee=139.0),
     ),
-    # VERIFY: Confirm IAAI service/gate, environmental, and title handling fees.
-    gate_fee_usd=95.0,
+    gate_fee_usd=105.0,  # IAAI service fee
     environmental_fee_usd=15.0,
     title_handling_fee_usd=20.0,
     default_broker_fee_usd=0.0,
@@ -236,6 +232,7 @@ def calculate_auction_fees(
     auction: AuctionHouse | str,
     hammer_price_usd: float,
     *,
+    is_clean_title: bool = False,
     broker_fee_usd: float | None = None,
     storage_fee_usd: float = 0.0,
     schedules: dict[AuctionHouse, AuctionFeeSchedule] | None = None,
@@ -257,7 +254,12 @@ def calculate_auction_fees(
 
     buyer_fee = lookup_tier_fee(hammer_price_usd, schedule.buyer_fee_tiers)
     internet_bid_fee = lookup_tier_fee(hammer_price_usd, schedule.internet_bid_tiers)
-    gate_fee = _round_money(schedule.gate_fee_usd)
+    raw_gate_fee = (
+        schedule.clean_title_gate_fee_usd
+        if is_clean_title and schedule.clean_title_gate_fee_usd is not None
+        else schedule.gate_fee_usd
+    )
+    gate_fee = _round_money(raw_gate_fee)
     env_fee = _round_money(schedule.environmental_fee_usd)
     title_fee = _round_money(schedule.title_handling_fee_usd)
     broker_fee = _round_money(resolved_broker_fee)

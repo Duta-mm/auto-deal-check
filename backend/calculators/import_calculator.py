@@ -111,7 +111,9 @@ class ImportCalculationRequest:
     destination_port: DestinationPort | str = DestinationPort.POTI
     vehicle_size: VehicleSize | str = VehicleSize.SEDAN
     is_operable: bool = True
+    is_clean_title: bool = False
     is_right_hand_drive: bool = False
+    is_converted_steering: bool = False
     usd_to_gel_rate: float | None = None
     broker_fee_usd: float | None = None
     storage_fee_usd: float = 0.0
@@ -120,7 +122,7 @@ class ImportCalculationRequest:
     repair_mid_usd: float = 0.0
     repair_high_usd: float | None = None
     repair_notes: str = ""
-    reference_year: int | None = None
+    declaration_year: int | None = None
 
 
 @dataclass(frozen=True)
@@ -212,6 +214,7 @@ def calculate_import_cost(
     auction_fees = calculate_auction_fees(
         auction=request.auction,
         hammer_price_usd=request.hammer_price_usd,
+        is_clean_title=request.is_clean_title,
         broker_fee_usd=broker_fee,
         storage_fee_usd=request.storage_fee_usd,
         schedules=cfg.auction_schedules,
@@ -233,7 +236,8 @@ def calculate_import_cost(
         fuel_type=fuel_enum,
         usd_to_gel_rate=fx_rate,
         is_right_hand_drive=request.is_right_hand_drive,
-        reference_year=request.reference_year,
+        is_converted_steering=request.is_converted_steering,
+        declaration_year=request.declaration_year,
         config=cfg.customs_config,
     )
 
