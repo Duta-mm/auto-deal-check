@@ -18,7 +18,8 @@ logger = logging.getLogger(__name__)
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 DOTENV_PATH = PROJECT_ROOT / ".env"
 
-DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
+_LEGACY_GEMINI_MODELS: frozenset[str] = frozenset({"gemini-2.5-flash"})
 GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 AIPLATFORM_GEMINI_API_URL = (
     "https://aiplatform.googleapis.com/v1/publishers/google/models/{model}:generateContent"
@@ -62,6 +63,8 @@ def _get_gemini_config() -> tuple[str, str]:
     load_dotenv_file()
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     model = os.environ.get("GEMINI_MODEL", DEFAULT_GEMINI_MODEL).strip() or DEFAULT_GEMINI_MODEL
+    if model in _LEGACY_GEMINI_MODELS:
+        model = DEFAULT_GEMINI_MODEL
     return api_key, model
 
 

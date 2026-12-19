@@ -232,7 +232,7 @@ class TestGeminiAdvisorMocked:
             )
 
         assert captured["api_key"] == "test-key-123"
-        assert "gemini-2.5-flash:generateContent" in captured["url"]
+        assert "gemini-3.5-flash-lite:generateContent" in captured["url"]
         assert captured["body"]["generationConfig"]["responseMimeType"] == "application/json"
         assert result["source"] == "gemini"
         assert result["risk_level"] == "medium"
@@ -322,6 +322,7 @@ class TestGeminiAdvisorMocked:
         st_empty = check_gemini_status()
         assert st_empty["key_loaded"] is False
         assert st_empty["live_ok"] is False
+        assert st_empty["model"] == "gemini-3.5-flash-lite"
 
         monkeypatch.setenv("GEMINI_API_KEY", "AIzaSecretLeakCheck")
 
