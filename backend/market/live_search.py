@@ -1,4 +1,4 @@
-"""Live Georgian market and Copart lot search using Gemini Google Search Grounding."""
+"""Live Georgian market and Copart/IAAI lot search using Gemini Google Search Grounding."""
 
 from __future__ import annotations
 
@@ -8,13 +8,22 @@ from urllib.parse import quote_plus, urlparse
 
 import httpx
 
-from backend.ai.advisor import _get_gemini_config, post_gemini_generate_content
+from backend.ai.advisor import (
+    _get_gemini_config,
+    _sanitize_error_text,
+    post_gemini_generate_content,
+)
 
 logger = logging.getLogger(__name__)
 
 DEFAULT_LIVE_SEARCH_TIMEOUT = 18.0
-_GEORGIAN_DOMAINS = ("myauto.ge", "autospot.ge", "autopapa.ge")
-_COPART_DOMAINS = ("copart.com",)
+_GEORGIAN_KEYWORDS = ("myauto", "autospot", "autopapa", "auto.ge", "მანქან", "ავტო")
+_COPART_KEYWORDS = ("copart", "iaai")
+
+# Verified MyAuto.ge mansNModels IDs (extend strictly with confirmed IDs).
+MYAUTO_MANS_MODELS: dict[tuple[str, str], str] = {
+    ("toyota", "camry"): "41.1089",
+}
 
 
 def build_copart_search_url(
@@ -34,11 +43,24 @@ def build_myauto_search_url(
     model: str | None,
     year: int | None = None,
 ) -> str:
-    """Build a direct MyAuto.ge keyword search URL for a vehicle."""
-    terms = " ".join(str(x).strip() for x in (make, model, year) if x)
+    """Build a filtered MyAuto.ge URL for known models or a direct Google site search."""
+    norm_make = (make or "").strip().lower()
+    norm_model = (model or "").strip().lower()
+    model_id = MYAUTO_MANS_MODELS.get((norm_make, norm_model))
+
+    if model_id:
+        year_params = ""
+        if year is not None:
+            year_params = f"&yearFrom={year - 1}&yearTo={year + 1}"
+        return (
+            "https://www.myauto.ge/ka/s/iyideba-manqanebi"
+            f"?vehicleType=0&bargainType=0&mansNModels={model_id}{year_params}&currId=1"
+        )
+
+    terms = " ".join(str(x).strip() for x in (year, make, model) if x)
     if not terms:
-        return "https://www.myauto.ge/ka/s/"
-    return f"https://www.myauto.ge/ka/s/?keyword={quote_plus(terms)}"
+        return "https://www.myauto.ge/ka/s/iyideba-manqanebi?vehicleType=0&bargainType=0&currId=1"
+    return f"https://www.google.com/search?q={quote_plus('site:myauto.ge ' + terms)}"
 
 
 def build_direct_search_links(
@@ -47,7 +69,7 @@ def build_direct_search_links(
     year: int | None = None,
 ) -> list[dict[str, str]]:
     """Build reliable direct search URLs for Copart and major Georgian marketplaces."""
-    terms = " ".join(str(x).strip() for x in (make, model, year) if x)
+    terms = " ".join(str(x).strip() for x in (year, make, model) if x)
     copart_url = build_copart_search_url(make, model, year)
     myauto_url = build_myauto_search_url(make, model, year)
     if not terms:
@@ -71,10 +93,29 @@ def build_direct_search_links(
     ]
 
 
+def _resolve_display_domain(url: str, title: str) -> str:
+    """Resolve a human-readable site label even for Google grounding-api-redirect URLs."""
+    parsed = urlparse(url)
+    host = (parsed.netloc or "").lower().removeprefix("www.")
+    if "grounding-api-redirect" not in url.lower() and "vertexaisearch.cloud.google.com" not in host:
+        return host or "link"
+
+    lower_title = title.lower()
+    for label in ("myauto.ge", "autospot.ge", "autopapa.ge", "copart.com", "iaai.com"):
+        if label in lower_title or label.split(".")[0] in lower_title:
+            return label
+    return title.strip() or host or "link"
+
+
 def _extract_grounding_groups(
     payload: dict[str, Any],
 ) -> tuple[list[dict[str, str]], list[dict[str, str]]]:
-    """Split real, unique HTTP(S) grounding URLs into Georgian and Copart lists."""
+    """Split real, unique HTTP(S) grounding URLs into Georgian and Copart/IAAI lists.
+
+    Checks BOTH ``web.uri`` and ``web.title`` case-insensitively because Google
+    Search Grounding wraps links in ``vertexaisearch.cloud.google.com/grounding-api-redirect/...``
+    and places the actual site domain in ``web.title``.
+    """
     candidates = payload.get("candidates")
     if not isinstance(candidates, list) or not candidates:
         return [], []
@@ -102,18 +143,18 @@ def _extract_grounding_groups(
             continue
         seen.add(url)
 
-        parsed = urlparse(url)
-        domain = (parsed.netloc or "").lower().removeprefix("www.")
-        title = str(web.get("title") or domain or "განცხადება").strip()
-        item = {"title": title, "url": url, "domain": domain}
+        title = str(web.get("title") or "").strip()
+        combined_text = f"{url} {title}".lower()
+        domain = _resolve_display_domain(url, title)
+        item = {"title": title or domain, "url": url, "domain": domain}
 
-        if any(domain == d or domain.endswith("." + d) for d in _GEORGIAN_DOMAINS):
-            georgian.append(item)
-        elif any(domain == d or domain.endswith("." + d) for d in _COPART_DOMAINS):
-            if "/lot/" in (parsed.path or "").lower():
+        if any(kw in combined_text for kw in _COPART_KEYWORDS):
+            if "/lot/" in url.lower() or "lot" in title.lower():
                 copart_lots.append(item)
             else:
                 copart_other.append(item)
+        elif any(kw in combined_text for kw in _GEORGIAN_KEYWORDS):
+            georgian.append(item)
 
     return georgian[:6], (copart_lots + copart_other)[:6]
 
@@ -135,7 +176,7 @@ def search_live_georgian_listings(
     client: httpx.Client | None = None,
     timeout: float = DEFAULT_LIVE_SEARCH_TIMEOUT,
 ) -> dict[str, Any]:
-    """Search real Georgian listings and Copart lots via Gemini Google Search Grounding."""
+    """Search real Georgian listings and Copart/IAAI lots via Gemini Google Search Grounding."""
     query = " ".join(str(x).strip() for x in (year, make, model) if x)
     copart_url = build_copart_search_url(make, model, year)
     myauto_url = build_myauto_search_url(make, model, year)
@@ -171,10 +212,12 @@ def search_live_georgian_listings(
     prompt = (
         f"მოძებნე {query} ავტომობილის რეალური განცხადებები ორ წყაროში: "
         "1) საქართველოს ბაზარზე (myauto.ge, autospot.ge, autopapa.ge) და "
-        "2) Copart-ზე (copart.com/lot/). "
+        "2) Copart / IAAI-ზე (copart.com, iaai.com). "
         "მოკლედ (2–3 წინადადებით, ქართულად) შეაჯამე ნაპოვნი ფასების რეალური დიაპაზონი USD-ში. "
         "არ მოიგონო ყალბი ლინკები ან ფასები — დაეყრდენი მხოლოდ ძებნის შედეგებს."
     )
+    # NOTE: Do NOT set responseMimeType="application/json" when using google_search tool,
+    # as Gemini REST API returns HTTP 400 for that combination.
     body = {
         "contents": [{"parts": [{"text": prompt}]}],
         "tools": [{"google_search": {}}],
@@ -194,7 +237,7 @@ def search_live_georgian_listings(
         summary = _extract_text_summary(payload)
         if not summary:
             summary = (
-                f"ნაპოვნია {len(georgian_listings)} ქართული და {len(copart_listings)} Copart ლინკი {query}-ისთვის."
+                f"ნაპოვნია {len(georgian_listings)} ქართული და {len(copart_listings)} Copart/IAAI ლინკი {query}-ისთვის."
                 if combined
                 else f"{query}-ზე კონკრეტული ლინკი ვერ მოიძებნა — გამოიყენეთ პირდაპირი ძებნის ღილაკები."
             )
@@ -209,16 +252,35 @@ def search_live_georgian_listings(
             "myauto_search_url": myauto_url,
             "direct_search_links": direct_links,
         }
+    except httpx.HTTPStatusError as exc:
+        err_msg = exc.response.reason_phrase or "HTTP error"
+        try:
+            err_json = exc.response.json()
+            if isinstance(err_json, dict) and isinstance(err_json.get("error"), dict):
+                err_msg = str(err_json["error"].get("message") or err_msg)
+        except ValueError:
+            pass
+        logger.warning(
+            "Gemini live market search HTTP error: status=%s reason=%s model=%s",
+            exc.response.status_code,
+            _sanitize_error_text(err_msg, api_key),
+            gemini_model,
+        )
     except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError) as exc:
-        logger.warning("Gemini live market search failed: %s (model=%s)", type(exc).__name__, gemini_model)
-        return {
-            "source": "fallback",
-            "query": query,
-            "summary_ka": f"ცოცხალი ძებნა ამჯერად მიუწვდომელია — გამოიყენეთ პირდაპირი ლინკები {query}-ისთვის:",
-            "georgian_listings": [],
-            "copart_listings": [],
-            "listings": [],
-            "copart_search_url": copart_url,
-            "myauto_search_url": myauto_url,
-            "direct_search_links": direct_links,
-        }
+        logger.warning(
+            "Gemini live market search failed: %s (model=%s)",
+            type(exc).__name__,
+            gemini_model,
+        )
+
+    return {
+        "source": "fallback",
+        "query": query,
+        "summary_ka": f"ცოცხალი ძებნა ამჯერად მიუწვდომელია — გამოიყენეთ პირდაპირი ლინკები {query}-ისთვის:",
+        "georgian_listings": [],
+        "copart_listings": [],
+        "listings": [],
+        "copart_search_url": copart_url,
+        "myauto_search_url": myauto_url,
+        "direct_search_links": direct_links,
+    }

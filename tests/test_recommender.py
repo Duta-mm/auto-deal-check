@@ -224,7 +224,10 @@ class TestRecommendCars:
         assert len(data["recommendations"]) >= 1
         assert all(r["vehicle_size"] == "suv" for r in data["recommendations"])
         assert all("copart.com/lotSearchResults" in r["copart_search_url"] for r in data["recommendations"])
-        assert all("myauto.ge/ka/s/" in r["myauto_search_url"] for r in data["recommendations"])
+        assert all(
+            ("myauto.ge/ka/s/iyideba-manqanebi" in r["myauto_search_url"] or "site%3Amyauto.ge" in r["myauto_search_url"])
+            for r in data["recommendations"]
+        )
 
     def test_stale_suv_petrol_filters_overridden_by_camry_query(
         self, monkeypatch: pytest.MonkeyPatch
@@ -277,6 +280,6 @@ class TestRecommendCars:
         assert first["model"] == "Camry"
         assert first["max_auction_bid_usd"] >= 1000.0
         assert "copart.com/lotSearchResults" in first["copart_search_url"]
-        assert "myauto.ge/ka/s/" in first["myauto_search_url"]
+        assert "mansNModels=41.1089" in first["myauto_search_url"]
         assert "რეალურად ჯდება ბიუჯეტში" in captured_prompt["text"]
         assert "Camry" in captured_prompt["text"]

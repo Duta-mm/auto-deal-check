@@ -2974,9 +2974,13 @@
       const mkMdl = [state.make, state.model].filter(Boolean).join(" ").trim();
       const yr = data.customs.model_year;
       const copartQ = encodeURIComponent([yr, mkMdl].filter(Boolean).join(" "));
-      const myautoQ = encodeURIComponent([mkMdl, yr].filter(Boolean).join(" "));
       $("heroCopartLink").href = `https://www.copart.com/lotSearchResults?free=true&query=${copartQ}`;
-      $("heroMyAutoLink").href = `https://www.myauto.ge/ka/s/?keyword=${myautoQ}`;
+      if (state.make.toLowerCase() === "toyota" && state.model.toLowerCase() === "camry") {
+        $("heroMyAutoLink").href = `https://www.myauto.ge/ka/s/iyideba-manqanebi?vehicleType=0&bargainType=0&mansNModels=41.1089&yearFrom=${yr - 1}&yearTo=${yr + 1}&currId=1`;
+      } else {
+        const myautoSiteQ = encodeURIComponent(`site:myauto.ge ${[yr, mkMdl].filter(Boolean).join(" ")}`);
+        $("heroMyAutoLink").href = `https://www.google.com/search?q=${myautoSiteQ}`;
+      }
 
       // Market hint in left panel & no_market_data inline MyAuto actions
       const noMarketBox = $("noMarketActions");
@@ -3833,7 +3837,7 @@
 
         const myautoBtn = document.createElement("a");
         myautoBtn.className = "btn-myauto-link";
-        myautoBtn.href = rec.myauto_search_url || `https://www.myauto.ge/ka/s/?keyword=${encodeURIComponent(`${rec.make} ${rec.model} ${rec.year}`)}`;
+        myautoBtn.href = rec.myauto_search_url || `https://www.google.com/search?q=${encodeURIComponent(`site:myauto.ge ${rec.year} ${rec.make} ${rec.model}`)}`;
         myautoBtn.target = "_blank";
         myautoBtn.rel = "noopener noreferrer";
         myautoBtn.textContent = "🟠 MyAuto-ზე ნახვა";
