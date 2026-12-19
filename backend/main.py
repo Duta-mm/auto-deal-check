@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
+from backend.ai.advisor import MAX_IMAGE_BASE64_LEN, MAX_IMAGES, analyze_deal
 from backend.auctions.decoder import smart_analyze_input
 from backend.auctions.fees import AuctionHouse
 from backend.calculators.import_calculator import (
@@ -89,6 +90,20 @@ class SmartFillPayload(BaseModel):
     """Request body for ``POST /api/smart-fill`` (VIN or Copart/IAAI URL)."""
 
     input_text: str = Field(min_length=1, max_length=500)
+
+
+class AiImagePayload(BaseModel):
+    """Single base64-encoded image attachment for AI review."""
+
+    data_base64: str = Field(min_length=1, max_length=MAX_IMAGE_BASE64_LEN)
+    mime_type: str = Field(min_length=1, max_length=50)
+
+
+class AiReviewPayload(CalculatePayload):
+    """Request body for ``POST /api/ai-review``."""
+
+    listing_notes: str = Field(default="", max_length=2000)
+    images: list[AiImagePayload] = Field(default_factory=list, max_length=MAX_IMAGES)
 
 
 def _extract_make_model(
@@ -192,9 +207,9 @@ def smart_fill(payload: SmartFillPayload) -> dict[str, Any]:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
-@app.post("/api/calculate")
-def calculate(payload: CalculatePayload) -> dict[str, Any]:
-    """Calculate itemized US-to-Georgia vehicle import costs and market comparison."""
+def _run_calculation_and_comparison(
+    payload: CalculatePayload,
+) -> tuple[dict[str, Any], dict[str, Any]]:
     if payload.usd_to_gel_rate is not None:
         fx_rate = payload.usd_to_gel_rate
         rate_source = "custom"
@@ -227,11 +242,7 @@ def calculate(payload: CalculatePayload) -> dict[str, Any]:
         declaration_year=payload.declaration_year,
     )
 
-    try:
-        result = calculate_import_cost(calc_request)
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-
+    result = calculate_import_cost(calc_request)
     resolved_make, resolved_model = _extract_make_model(
         payload.make, payload.model, payload.vehicle_label
     )
@@ -246,5 +257,49 @@ def calculate(payload: CalculatePayload) -> dict[str, Any]:
     response = result.to_dict()
     response["rate_source"] = rate_source
     response["vehicle_label"] = payload.vehicle_label.strip() if payload.vehicle_label else None
-    response["market_comparison"] = market_comparison.to_dict()
+    mc_dict = market_comparison.to_dict()
+    response["market_comparison"] = mc_dict
+    return response, mc_dict
+
+
+@app.post("/api/calculate")
+def calculate(payload: CalculatePayload) -> dict[str, Any]:
+    """Calculate itemized US-to-Georgia vehicle import costs and market comparison."""
+    try:
+        response, _ = _run_calculation_and_comparison(payload)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     return response
+
+
+@app.post("/api/ai-review")
+def ai_review(payload: AiReviewPayload) -> dict[str, Any]:
+    """Generate a Georgian AI deal review with optional notes and up to 3 damage photos."""
+    try:
+        calc_dict, mc_dict = _run_calculation_and_comparison(payload)
+        car_data = {
+            "vehicle_label": payload.vehicle_label,
+            "make": payload.make,
+            "model": payload.model,
+            "auction": payload.auction.value,
+            "origin_state": payload.origin_state,
+            "model_year": payload.model_year,
+            "engine_cc": payload.engine_cc,
+            "fuel_type": payload.fuel_type.value,
+            "destination_port": payload.destination_port.value,
+            "vehicle_size": payload.vehicle_size.value,
+            "is_operable": payload.is_operable,
+            "is_clean_title": payload.is_clean_title,
+            "is_right_hand_drive": payload.is_right_hand_drive,
+            "is_converted_steering": payload.is_converted_steering,
+        }
+        images = [img.model_dump() for img in payload.images]
+        return analyze_deal(
+            car_data=car_data,
+            calculation_result=calc_dict,
+            market_comparison=mc_dict,
+            listing_notes=payload.listing_notes,
+            images=images,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc

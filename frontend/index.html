@@ -987,6 +987,272 @@
       overflow-x: auto;
     }
 
+    /* AI Advisor Card */
+    .ai-card {
+      border-color: #C7D2FE;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F8F9FF 100%);
+    }
+
+    .ai-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .ai-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ai-source-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #EEF2FF;
+      color: #4338CA;
+      border: 1px solid #C7D2FE;
+      white-space: nowrap;
+    }
+
+    .ai-source-badge.rule_based {
+      background: #F1F5F9;
+      color: #475569;
+      border-color: var(--border-strong);
+    }
+
+    .ai-textarea {
+      width: 100%;
+      min-height: 62px;
+      resize: vertical;
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+    }
+
+    .ai-textarea:focus {
+      outline: none;
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14);
+    }
+
+    .ai-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .upload-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border: 1px dashed var(--border-strong);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .upload-btn:hover {
+      border-color: var(--indigo);
+      color: var(--indigo);
+      background: #EEF2FF;
+    }
+
+    .btn-ai {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563EB 0%, #4F46E5 100%);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.05s;
+      white-space: nowrap;
+    }
+
+    .btn-ai:hover { opacity: 0.94; }
+    .btn-ai:active { transform: scale(0.99); }
+    .btn-ai:disabled { opacity: 0.6; cursor: wait; }
+
+    .photo-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .photo-thumb {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: #F1F5F9;
+    }
+
+    .photo-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-remove {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 20px;
+      height: 20px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.78);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .ai-result {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .risk-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .risk-badge {
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .risk-badge.low { background: var(--green); }
+    .risk-badge.medium { background: var(--amber); }
+    .risk-badge.high { background: var(--red); }
+
+    .ai-headline {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .ai-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .ai-two-col { grid-template-columns: 1fr; }
+    }
+
+    .ai-box {
+      border-radius: 11px;
+      padding: 11px 13px;
+      font-size: 0.81rem;
+    }
+
+    .ai-box.pros {
+      background: var(--green-soft);
+      border: 1px solid var(--green-border);
+      color: #065F46;
+    }
+
+    .ai-box.risks {
+      background: var(--red-soft);
+      border: 1px solid var(--red-border);
+      color: #991B1B;
+    }
+
+    .ai-box h4 {
+      margin: 0 0 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .ai-box ul {
+      margin: 0;
+      padding-left: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ai-checklist {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 13px;
+      font-size: 0.81rem;
+      color: var(--text-secondary);
+    }
+
+    .ai-checklist h4 {
+      margin: 0 0 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .ai-checklist ol {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ai-photo-notes {
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      border-radius: 11px;
+      padding: 10px 13px;
+      font-size: 0.8rem;
+      color: #92400E;
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -1286,6 +1552,54 @@
       <!-- Block 3: Smart Contextual Warnings -->
       <div id="warningsStack" class="warnings-stack hidden"></div>
 
+      <!-- AI Advisor Card -->
+      <section class="card ai-card" aria-label="AI მრჩეველი">
+        <div class="ai-header">
+          <h3 class="ai-title">✨ AI მრჩეველი</h3>
+          <span id="aiSourceBadge" class="ai-source-badge hidden"></span>
+        </div>
+
+        <textarea
+          id="aiNotesInput"
+          class="ai-textarea"
+          maxlength="2000"
+          placeholder="ლოტის აღწერა ან დაზიანების დეტალები (არასავალდებულო) — მაგ: Front End, აირბაგი გახსნილია, Run & Drive..."
+        ></textarea>
+
+        <div class="ai-controls">
+          <label class="upload-btn" for="aiPhotoInput">
+            <span>📷 ფოტოების დამატება (1–3)</span>
+            <input id="aiPhotoInput" type="file" accept="image/jpeg,image/png,image/webp" multiple class="hidden" />
+          </label>
+          <button id="aiAnalyzeBtn" class="btn-ai" type="button">✨ AI ანალიზის მიღება</button>
+        </div>
+
+        <div id="aiPhotoStrip" class="photo-strip hidden"></div>
+        <div id="aiError" class="form-error" style="margin-top: 10px;" role="alert"></div>
+
+        <div id="aiResult" class="ai-result hidden">
+          <div class="risk-row">
+            <span id="aiRiskBadge" class="risk-badge low">დაბალი რისკი</span>
+          </div>
+          <p id="aiHeadline" class="ai-headline"></p>
+          <div class="ai-two-col">
+            <div class="ai-box pros">
+              <h4>პლუსები</h4>
+              <ul id="aiProsList"></ul>
+            </div>
+            <div class="ai-box risks">
+              <h4>რისკები</h4>
+              <ul id="aiRisksList"></ul>
+            </div>
+          </div>
+          <div class="ai-checklist">
+            <h4>ბიდამდე შეამოწმე</h4>
+            <ol id="aiChecklist"></ol>
+          </div>
+          <div id="aiPhotoNotes" class="ai-photo-notes hidden"></div>
+        </div>
+      </section>
+
       <!-- Block 4: Collapsed Detailed Breakdown Accordion -->
       <div class="accordion" id="detailsAccordion">
         <button type="button" class="accordion-trigger" id="detailsToggle" aria-expanded="false">
@@ -1336,6 +1650,7 @@
       displayCurrency: "usd",
       lastResult: null,
       damageWarning: null,
+      aiImages: [],
       presets: [],
       defaultFx: 2.70,
       debounceTimer: null,
@@ -1722,10 +2037,7 @@
       state.debounceTimer = setTimeout(() => runCalculation(false), 250);
     }
 
-    async function runCalculation(immediate = false) {
-      if (immediate) clearTimeout(state.debounceTimer);
-      clearFormError();
-
+    function buildCurrentPayload() {
       const hammer = Number($("hammer_price_usd").value);
       const year = Number($("model_year").value);
       const liters = Number($("engine_liters").value);
@@ -1737,38 +2049,49 @@
       const steering = $("steering").value;
 
       if (!hammer || hammer <= 0) {
-        showFormError("აუქციონის ფასი უნდა იყოს 0-ზე მეტი.");
-        return;
+        return { error: "აუქციონის ფასი უნდა იყოს 0-ზე მეტი." };
       }
       if (!year || year < 1900 || year > 2027) {
-        showFormError("მიუთითეთ სწორი გამოშვების წელი.");
-        return;
+        return { error: "მიუთითეთ სწორი გამოშვების წელი." };
       }
       if (state.fuel_type !== "electric" && engineCc <= 0) {
-        showFormError("მიუთითეთ ძრავის მოცულობა ლიტრებში (მაგ. 2.0).");
-        return;
+        return { error: "მიუთითეთ ძრავის მოცულობა ლიტრებში (მაგ. 2.0)." };
       }
 
-      const payload = {
-        vehicle_label: [state.make, state.model].filter(Boolean).join(" ").trim() || null,
-        make: state.make || null,
-        model: state.model || null,
-        auction: $("auction").value,
-        hammer_price_usd: hammer,
-        origin_state: $("origin_state").value,
-        model_year: year,
-        engine_cc: engineCc,
-        fuel_type: state.fuel_type,
-        destination_port: $("destination_port").value,
-        vehicle_size: $("vehicle_size").value,
-        is_operable: !$("is_inoperable").checked,
-        is_clean_title: $("title_type").value === "clean",
-        is_right_hand_drive: steering === "rhd",
-        is_converted_steering: steering === "converted",
-        repair_mid_usd: Math.max(0, repairMid),
-        usd_to_gel_rate: fxRaw && Number(fxRaw) > 0 ? Number(fxRaw) : null,
-        custom_market_price_usd: customMarket,
+      return {
+        payload: {
+          vehicle_label: [state.make, state.model].filter(Boolean).join(" ").trim() || null,
+          make: state.make || null,
+          model: state.model || null,
+          auction: $("auction").value,
+          hammer_price_usd: hammer,
+          origin_state: $("origin_state").value,
+          model_year: year,
+          engine_cc: engineCc,
+          fuel_type: state.fuel_type,
+          destination_port: $("destination_port").value,
+          vehicle_size: $("vehicle_size").value,
+          is_operable: !$("is_inoperable").checked,
+          is_clean_title: $("title_type").value === "clean",
+          is_right_hand_drive: steering === "rhd",
+          is_converted_steering: steering === "converted",
+          repair_mid_usd: Math.max(0, repairMid),
+          usd_to_gel_rate: fxRaw && Number(fxRaw) > 0 ? Number(fxRaw) : null,
+          custom_market_price_usd: customMarket,
+        },
       };
+    }
+
+    async function runCalculation(immediate = false) {
+      if (immediate) clearTimeout(state.debounceTimer);
+      clearFormError();
+
+      const built = buildCurrentPayload();
+      if (built.error) {
+        showFormError(built.error);
+        return;
+      }
+      const payload = built.payload;
 
       const seq = ++state.calcSeq;
       $("heroCard").classList.add("loading");
@@ -1884,9 +2207,194 @@
       }
     }
 
+    function showAiError(msg) {
+      const el = $("aiError");
+      el.textContent = msg;
+      el.classList.add("show");
+    }
+
+    function clearAiError() {
+      const el = $("aiError");
+      el.textContent = "";
+      el.classList.remove("show");
+    }
+
+    function renderPhotoStrip() {
+      const strip = $("aiPhotoStrip");
+      strip.innerHTML = "";
+      if (state.aiImages.length === 0) {
+        strip.classList.add("hidden");
+        return;
+      }
+      strip.classList.remove("hidden");
+      state.aiImages.forEach((img, idx) => {
+        const wrap = document.createElement("div");
+        wrap.className = "photo-thumb";
+        const el = document.createElement("img");
+        el.src = img.preview_url;
+        el.alt = `ფოტო ${idx + 1}`;
+        const rm = document.createElement("button");
+        rm.type = "button";
+        rm.className = "photo-remove";
+        rm.textContent = "×";
+        rm.title = "წაშლა";
+        rm.addEventListener("click", () => {
+          state.aiImages.splice(idx, 1);
+          renderPhotoStrip();
+        });
+        wrap.append(el, rm);
+        strip.appendChild(wrap);
+      });
+    }
+
+    function handleAiPhotoSelect(event) {
+      clearAiError();
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+
+      const remaining = 3 - state.aiImages.length;
+      if (remaining <= 0) {
+        showAiError("მაქსიმუმ 3 ფოტოს ატვირთვაა დაშვებული.");
+        event.target.value = "";
+        return;
+      }
+
+      const toRead = files.slice(0, remaining);
+      if (files.length > remaining) {
+        showAiError("მაქსიმუმ 3 ფოტო — დაემატა მხოლოდ პირველი " + remaining + ".");
+      }
+
+      for (const file of toRead) {
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+          showAiError("მხარდაჭერილია მხოლოდ JPEG, PNG და WebP ფოტოები.");
+          continue;
+        }
+        if (file.size > 4 * 1024 * 1024) {
+          showAiError("თითოეული ფოტო უნდა იყოს 4 MB-ზე ნაკლები.");
+          continue;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = String(reader.result || "");
+          state.aiImages.push({
+            mime_type: file.type,
+            data_base64: dataUrl,
+            preview_url: dataUrl,
+          });
+          renderPhotoStrip();
+        };
+        reader.readAsDataURL(file);
+      }
+      event.target.value = "";
+    }
+
+    function renderAiResult(data) {
+      $("aiResult").classList.remove("hidden");
+
+      const srcBadge = $("aiSourceBadge");
+      srcBadge.classList.remove("hidden", "rule_based");
+      if (data.source === "gemini") {
+        srcBadge.textContent = "Gemini AI";
+      } else {
+        srcBadge.textContent = "საბაზისო ანალიზი";
+        srcBadge.classList.add("rule_based");
+      }
+
+      const riskLabels = {
+        low: "დაბალი რისკი",
+        medium: "საშუალო რისკი",
+        high: "მაღალი რისკი",
+      };
+      const riskBadge = $("aiRiskBadge");
+      riskBadge.className = `risk-badge ${data.risk_level || "medium"}`;
+      riskBadge.textContent = riskLabels[data.risk_level] || "საშუალო რისკი";
+
+      $("aiHeadline").textContent = data.headline || "";
+
+      const prosEl = $("aiProsList");
+      prosEl.innerHTML = "";
+      for (const item of data.pros || []) {
+        const li = document.createElement("li");
+        li.textContent = item;
+        prosEl.appendChild(li);
+      }
+
+      const risksEl = $("aiRisksList");
+      risksEl.innerHTML = "";
+      for (const item of data.risks || []) {
+        const li = document.createElement("li");
+        li.textContent = item;
+        risksEl.appendChild(li);
+      }
+
+      const checkEl = $("aiChecklist");
+      checkEl.innerHTML = "";
+      for (const item of data.checklist || []) {
+        const li = document.createElement("li");
+        li.textContent = item;
+        checkEl.appendChild(li);
+      }
+
+      const photoEl = $("aiPhotoNotes");
+      if (data.photo_notes) {
+        photoEl.textContent = `📷 ${data.photo_notes}`;
+        photoEl.classList.remove("hidden");
+      } else {
+        photoEl.textContent = "";
+        photoEl.classList.add("hidden");
+      }
+    }
+
+    async function handleAiReview() {
+      clearAiError();
+      const built = buildCurrentPayload();
+      if (built.error) {
+        showAiError(built.error);
+        return;
+      }
+
+      const btn = $("aiAnalyzeBtn");
+      btn.disabled = true;
+      btn.textContent = "ანალიზი მიმდინარეობს...";
+
+      const body = {
+        ...built.payload,
+        listing_notes: $("aiNotesInput").value.trim(),
+        images: state.aiImages.map((img) => ({
+          data_base64: img.data_base64,
+          mime_type: img.mime_type,
+        })),
+      };
+
+      try {
+        const res = await fetch("/api/ai-review", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          const msg = Array.isArray(data.detail)
+            ? data.detail.map((e) => e.msg).join("; ")
+            : data.detail || "AI ანალიზის შეცდომა.";
+          showAiError(msg);
+          return;
+        }
+        renderAiResult(data);
+      } catch (err) {
+        showAiError("სერვერთან დაკავშირება ვერ მოხერხდა.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✨ AI ანალიზის მიღება";
+      }
+    }
+
     async function init() {
       setupAccordion("advancedAccordion", "advancedToggle");
       setupAccordion("detailsAccordion", "detailsToggle");
+
+      $("aiPhotoInput").addEventListener("change", handleAiPhotoSelect);
+      $("aiAnalyzeBtn").addEventListener("click", handleAiReview);
 
       // Event bindings
       $("smartBtn").addEventListener("click", handleSmartFill);
