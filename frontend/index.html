@@ -1304,6 +1304,71 @@
     .lead-cta-card {
       border: 1.5px solid #A7F3D0;
       background: linear-gradient(180deg, #ECFDF5 0%, #FFFFFF 100%);
+      padding: 16px 18px;
+    }
+
+    .channel-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .channel-pill {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .channel-pill input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .channel-pill.active {
+      background: #ECFDF5;
+      border-color: #059669;
+      color: #047857;
+      box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.14);
+    }
+
+    .hp-field {
+      position: absolute;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .footer-trust {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-width: 760px;
+    }
+
+    .footer-trust strong {
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
+    .footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
     }
 
     .btn-lead-toggle {
@@ -2505,6 +2570,57 @@
         </div>
       </section>
 
+      <!-- Broker Lead Capture CTA Card (directly below Hero Verdict Card for immediate conversion) -->
+      <section id="leadCtaCard" class="card lead-cta-card" aria-label="ბროკერისგან ზუსტი ფასის მოთხოვნა">
+        <button id="leadToggleBtn" type="button" class="btn-lead-toggle" aria-expanded="false">
+          📞 მინდა ბროკერისგან ზუსტი ფასი
+        </button>
+        <form id="leadForm" class="lead-form hidden" novalidate>
+          <div class="two-col">
+            <div class="field">
+              <label for="leadName">სახელი</label>
+              <input id="leadName" type="text" placeholder="მაგ: გიორგი" minlength="2" maxlength="100" required />
+            </div>
+            <div class="field">
+              <label for="leadPhone">ტელეფონი</label>
+              <input id="leadPhone" type="tel" placeholder="+995 5XX XXX XXX" maxlength="32" required />
+            </div>
+          </div>
+          <div class="field">
+            <label>სასურველი საკონტაქტო არხი</label>
+            <div class="channel-pills" role="radiogroup" aria-label="სასურველი საკონტაქტო არხი">
+              <label class="channel-pill active">
+                <input type="radio" name="leadChannel" value="whatsapp" checked />
+                <span>WhatsApp</span>
+              </label>
+              <label class="channel-pill">
+                <input type="radio" name="leadChannel" value="phone" />
+                <span>ზარი</span>
+              </label>
+              <label class="channel-pill">
+                <input type="radio" name="leadChannel" value="telegram" />
+                <span>Telegram</span>
+              </label>
+            </div>
+          </div>
+          <div class="field">
+            <label for="leadComment">კომენტარი (არასავალდებულო)</label>
+            <input id="leadComment" type="text" placeholder="მაგ: მინდა სრული შემოწმება და ზუსტი ტრანსპორტირების ფასი" maxlength="500" />
+          </div>
+          <div class="hp-field" aria-hidden="true">
+            <label for="leadWebsite">Website</label>
+            <input id="leadWebsite" name="website" type="text" aria-hidden="true" tabindex="-1" autocomplete="off" />
+          </div>
+          <label class="lead-consent" for="leadConsent">
+            <input id="leadConsent" type="checkbox" required />
+            <span>ვეთანხმები, რომ ჩემი ნომერი და არჩეული მანქანის პარამეტრები გადაეცეს პარტნიორ ავტოიმპორტიორს ზუსტი ფასის დასათვლელად.</span>
+          </label>
+          <button id="leadSubmitBtn" type="submit" class="btn-lead-submit">გაგზავნა და კონსულტაციის მოთხოვნა</button>
+          <div id="leadError" class="form-error" role="alert"></div>
+        </form>
+        <div id="leadSuccess" class="lead-success hidden" role="status"></div>
+      </section>
+
       <!-- Block 2: 4 Simple Cost Groups + Stacked Bar -->
       <section class="card">
         <p class="section-label" style="margin-bottom: 4px;">ხარჯების სტრუქტურა</p>
@@ -2616,36 +2732,6 @@
         </div>
       </div>
 
-      <!-- Broker Lead Capture CTA Card -->
-      <section class="card lead-cta-card" aria-label="ბროკერისგან ზუსტი ფასის მოთხოვნა">
-        <button id="leadToggleBtn" type="button" class="btn-lead-toggle" aria-expanded="false">
-          📞 მინდა ბროკერისგან ზუსტი ფასი
-        </button>
-        <form id="leadForm" class="lead-form hidden" novalidate>
-          <div class="two-col">
-            <div class="field">
-              <label for="leadName">სახელი</label>
-              <input id="leadName" type="text" placeholder="მაგ: გიორგი" minlength="2" maxlength="100" required />
-            </div>
-            <div class="field">
-              <label for="leadPhone">ტელეფონი</label>
-              <input id="leadPhone" type="tel" placeholder="+995 5XX XXX XXX" maxlength="32" required />
-            </div>
-          </div>
-          <div class="field">
-            <label for="leadComment">კომენტარი (არასავალდებულო)</label>
-            <input id="leadComment" type="text" placeholder="მაგ: მინდა სრული შემოწმება და ზუსტი ტრანსპორტირების ფასი" maxlength="500" />
-          </div>
-          <label class="lead-consent" for="leadConsent">
-            <input id="leadConsent" type="checkbox" required />
-            <span>ვეთანხმები, რომ ჩემი ნომერი და არჩეული მანქანის პარამეტრები გადაეცეს პარტნიორ ავტოიმპორტიორს ზუსტი ფასის დასათვლელად.</span>
-          </label>
-          <button id="leadSubmitBtn" type="submit" class="btn-lead-submit">გაგზავნა და ზარის მოთხოვნა</button>
-          <div id="leadError" class="form-error" role="alert"></div>
-        </form>
-        <div id="leadSuccess" class="lead-success hidden" role="status"></div>
-      </section>
-
       <!-- Data Sources Confidence Strip -->
       <section id="dataSourcesBar" class="card sources-bar hidden" aria-label="მონაცემების სანდოობა"></section>
     </div>
@@ -2718,8 +2804,15 @@
   </section>
 
   <footer class="site-footer">
-    <span>გამოთვლები საინფორმაციო და საორიენტაციო ხასიათისაა; აუქციონზე ბიდამდე გადაამოწმეთ ზუსტი ტარიფები RS.ge-სა და გადამზიდავთან.</span>
-    <button id="privacyOpenBtn" type="button" class="btn-privacy-link">კონფიდენციალურობა და წესები</button>
+    <div class="footer-trust">
+      <strong>AUTO DEAL CHECK — აშშ აუქციონიდან ავტომობილის ჩამოყვანის დამოუკიდებელი კალკულატორი და საბროკერო კონსულტაცია (თბილისი, საქართველო)</strong>
+      <span>განბაჟებისა და აუქციონის ტარიფები განახლებულია: 2026 წლის დეკემბერი</span>
+      <span>გამოთვლები საინფორმაციო და საორიენტაციო ხასიათისაა; აუქციონზე ბიდამდე გადაამოწმეთ ზუსტი ტარიფები RS.ge-სა და გადამზიდავთან.</span>
+    </div>
+    <div class="footer-actions">
+      <button id="footerContactBtn" type="button" class="btn-privacy-link">დაგვიკავშირდი</button>
+      <button id="privacyOpenBtn" type="button" class="btn-privacy-link">კონფიდენციალურობა და წესები</button>
+    </div>
   </footer>
 
   <div id="privacyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">
@@ -4189,6 +4282,28 @@
       $("aiPhotoInput").addEventListener("change", handleAiPhotoSelect);
       $("aiAnalyzeBtn").addEventListener("click", handleAiReview);
 
+      // Lead capture contact channel pills
+      document.querySelectorAll('input[name="leadChannel"]').forEach((radio) => {
+        radio.addEventListener("change", () => {
+          document.querySelectorAll(".channel-pill").forEach((pill) => {
+            const input = pill.querySelector('input[name="leadChannel"]');
+            pill.classList.toggle("active", Boolean(input && input.checked));
+          });
+        });
+      });
+
+      const openLeadForm = ({ scroll = false } = {}) => {
+        const form = $("leadForm");
+        form.classList.remove("hidden");
+        $("leadToggleBtn").setAttribute("aria-expanded", "true");
+        $("leadSuccess").classList.add("hidden");
+        if (scroll) {
+          switchTab("calc");
+          $("leadCtaCard").scrollIntoView({ behavior: "smooth", block: "center" });
+          setTimeout(() => $("leadName").focus(), 250);
+        }
+      };
+
       // Lead capture form & toggle
       $("leadToggleBtn").addEventListener("click", () => {
         const form = $("leadForm");
@@ -4196,6 +4311,8 @@
         $("leadToggleBtn").setAttribute("aria-expanded", String(!isHidden));
         $("leadSuccess").classList.add("hidden");
       });
+
+      $("footerContactBtn").addEventListener("click", () => openLeadForm({ scroll: true }));
 
       $("leadForm").addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -4208,11 +4325,17 @@
         btn.disabled = true;
         btn.textContent = "იგზავნება...";
 
+        const selectedChannelEl = document.querySelector('input[name="leadChannel"]:checked');
+        const contactChannel = selectedChannelEl ? selectedChannelEl.value : "whatsapp";
+        const channelLabels = { whatsapp: "WhatsApp", phone: "ზარი", telegram: "Telegram" };
+
         const lr = state.lastResult;
         const body = {
           name: $("leadName").value.trim(),
           phone: $("leadPhone").value.trim(),
           comment: $("leadComment").value.trim(),
+          contact_channel: contactChannel,
+          website: $("leadWebsite").value,
           consent_accepted: $("leadConsent").checked,
           make: state.make || null,
           model: state.model || null,
@@ -4241,16 +4364,21 @@
             errEl.classList.add("show");
             return;
           }
-          okEl.textContent = `✓ ${data.message || "მოთხოვნა მიღებულია!"}`;
+          okEl.textContent = `✓ ${data.message || `მოთხოვნა მიღებულია — დაგიკავშირდებით არჩეული არხით (${channelLabels[contactChannel] || "WhatsApp"}).`}`;
           okEl.classList.remove("hidden");
           $("leadForm").reset();
+          document.querySelectorAll(".channel-pill").forEach((pill) => {
+            const input = pill.querySelector('input[name="leadChannel"]');
+            pill.classList.toggle("active", Boolean(input && input.value === "whatsapp"));
+          });
           $("leadForm").classList.add("hidden");
+          $("leadToggleBtn").setAttribute("aria-expanded", "false");
         } catch (err) {
           errEl.textContent = "სერვერთან დაკავშირება ვერ მოხერხდა.";
           errEl.classList.add("show");
         } finally {
           btn.disabled = false;
-          btn.textContent = "გაგზავნა და ზარის მოთხოვნა";
+          btn.textContent = "გაგზავნა და კონსულტაციის მოთხოვნა";
         }
       });
 

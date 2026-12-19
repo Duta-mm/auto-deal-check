@@ -22,6 +22,24 @@ DEFAULT_DB_PATH = PROJECT_ROOT / "database" / "leads.db"
 _NON_DIGIT_RE = re.compile(r"\D+")
 _GE_MOBILE_RE = re.compile(r"^(?:995)?(5\d{8})$")
 
+CONTACT_CHANNEL_LABELS: dict[str, str] = {
+    "whatsapp": "WhatsApp",
+    "phone": "ზარი",
+    "telegram": "Telegram",
+}
+
+
+def normalize_contact_channel(channel: str | None) -> str:
+    """Validate and normalize preferred broker contact channel."""
+    cleaned = str(channel or "whatsapp").strip().lower()
+    if not cleaned:
+        return "whatsapp"
+    if cleaned not in CONTACT_CHANNEL_LABELS:
+        raise ValueError(
+            "არასწორი საკონტაქტო არხი. დაშვებულია: whatsapp, phone, telegram."
+        )
+    return cleaned
+
 
 def normalize_georgian_phone(phone: str) -> str:
     """Validate and normalize a Georgian mobile phone number to ``+9955XXXXXXXX``."""
@@ -39,7 +57,7 @@ def _resolve_db_path(db_path: Path | str | None = None) -> Path:
 
 
 def init_leads_db(db_path: Path | str | None = None) -> Path:
-    """Ensure the SQLite database file and ``leads`` table exist."""
+    """Ensure the SQLite database file, ``leads`` table, and migrations exist."""
     path = _resolve_db_path(db_path)
     path.parent.mkdir(parents=True, exist_ok=True)
     with sqlite3.connect(path) as conn:
@@ -51,6 +69,7 @@ def init_leads_db(db_path: Path | str | None = None) -> Path:
                 name TEXT NOT NULL,
                 phone TEXT NOT NULL,
                 comment TEXT,
+                contact_channel TEXT NOT NULL DEFAULT 'whatsapp',
                 make TEXT,
                 model TEXT,
                 year INTEGER,
@@ -66,6 +85,11 @@ def init_leads_db(db_path: Path | str | None = None) -> Path:
             )
             """
         )
+        columns = {row[1] for row in conn.execute("PRAGMA table_info(leads)").fetchall()}
+        if "contact_channel" not in columns:
+            conn.execute(
+                "ALTER TABLE leads ADD COLUMN contact_channel TEXT NOT NULL DEFAULT 'whatsapp'"
+            )
         conn.commit()
     return path
 
@@ -79,22 +103,24 @@ def save_lead(
     path = init_leads_db(db_path)
     created_at = datetime.now(timezone.utc).isoformat()
     consent_int = 1 if data.get("consent_accepted") else 0
+    contact_channel = normalize_contact_channel(data.get("contact_channel"))
 
     with sqlite3.connect(path) as conn:
         cursor = conn.execute(
             """
             INSERT INTO leads (
-                created_at, name, phone, comment,
+                created_at, name, phone, comment, contact_channel,
                 make, model, year, engine_cc, fuel_type,
                 auction, bid_usd, target_budget_usd, estimated_total_usd,
                 us_state, consent_accepted, client_ip
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 created_at,
                 data["name"],
                 data["phone"],
                 data.get("comment") or None,
+                contact_channel,
                 data.get("make") or None,
                 data.get("model") or None,
                 data.get("year"),
@@ -118,6 +144,7 @@ def save_lead(
         "name": data["name"],
         "phone": data["phone"],
         "comment": data.get("comment") or None,
+        "contact_channel": contact_channel,
         "make": data.get("make") or None,
         "model": data.get("model") or None,
         "year": data.get("year"),
@@ -152,6 +179,7 @@ def list_leads(
     for row in rows:
         item = dict(row)
         item["consent_accepted"] = bool(item["consent_accepted"])
+        item["contact_channel"] = item.get("contact_channel") or "whatsapp"
         results.append(item)
     return results
 
@@ -172,11 +200,14 @@ def send_telegram_notification(
     car_label = " ".join(
         str(x) for x in (lead.get("year"), lead.get("make"), lead.get("model")) if x
     ) or "არ არის მითითებული"
+    channel_key = normalize_contact_channel(lead.get("contact_channel"))
+    channel_label = CONTACT_CHANNEL_LABELS[channel_key]
 
     lines = [
         f"ახალი ლიდი #{lead.get('id')} — AUTO DEAL CHECK",
         f"სახელი: {lead.get('name')}",
         f"ტელეფონი: {lead.get('phone')}",
+        f"საკონტაქტო არხი: {channel_label}",
         f"ავტომობილი: {car_label}",
     ]
     if lead.get("estimated_total_usd") is not None:

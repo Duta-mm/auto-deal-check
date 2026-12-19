@@ -13,7 +13,7 @@ from typing import Any
 
 from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field, field_validator
 
 from backend.ai.advisor import (
@@ -37,8 +37,10 @@ from backend.calculators.import_calculator import (
 from backend.calculators.repair import DAMAGE_TYPE_LABELS_KA, DamageType
 from backend.customs.georgia import FuelType
 from backend.leads.storage import (
+    CONTACT_CHANNEL_LABELS,
     DEFAULT_DB_PATH,
     list_leads,
+    normalize_contact_channel,
     normalize_georgian_phone,
     save_lead,
     send_telegram_notification,
@@ -274,6 +276,8 @@ class LeadPayload(BaseModel):
     name: str = Field(min_length=2, max_length=100)
     phone: str = Field(min_length=9, max_length=32)
     comment: str = Field(default="", max_length=500)
+    contact_channel: str = Field(default="whatsapp", max_length=20)
+    website: str = Field(default="", max_length=200)
     make: str | None = Field(default=None, max_length=60)
     model: str | None = Field(default=None, max_length=80)
     year: int | None = Field(default=None, ge=1900, le=2100)
@@ -285,6 +289,11 @@ class LeadPayload(BaseModel):
     estimated_total_usd: float | None = Field(default=None, ge=0)
     us_state: str | None = Field(default=None, max_length=16)
     consent_accepted: bool
+
+    @field_validator("contact_channel")
+    @classmethod
+    def validate_contact_channel(cls, value: str) -> str:
+        return normalize_contact_channel(value)
 
     @field_validator("name")
     @classmethod
@@ -652,16 +661,23 @@ def live_listings(payload: LiveListingsPayload, request: Request) -> dict[str, A
 
 
 @app.post("/api/leads", status_code=201)
-def create_lead(payload: LeadPayload, request: Request) -> dict[str, Any]:
+def create_lead(payload: LeadPayload, request: Request) -> Any:
     """Persist a broker quote request lead in SQLite and notify Telegram if configured."""
-    lead_data = payload.model_dump()
+    # Honeypot anti-spam trap: silently acknowledge bots without storing or notifying.
+    if payload.website.strip():
+        return JSONResponse(status_code=200, content={"ok": True, "lead_id": None})
+
+    lead_data = payload.model_dump(exclude={"website"})
     lead_data["client_ip"] = _get_client_ip(request)
     saved = save_lead(lead_data, db_path=LEADS_DB_PATH)
     send_telegram_notification(saved)
+    channel_label = CONTACT_CHANNEL_LABELS[saved["contact_channel"]]
     return {
         "ok": True,
         "id": saved["id"],
-        "message": "მოთხოვნა მიღებულია! პარტნიორი ბროკერი მალე დაგიკავშირდებათ.",
+        "lead_id": saved["id"],
+        "contact_channel": saved["contact_channel"],
+        "message": f"მოთხოვნა მიღებულია — დაგიკავშირდებით არჩეული არხით ({channel_label}).",
     }
 
 

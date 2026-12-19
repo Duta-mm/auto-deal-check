@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+import sqlite3
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -11,7 +13,9 @@ from fastapi.testclient import TestClient
 
 import backend.main as main_module
 from backend.leads.storage import (
+    init_leads_db,
     list_leads,
+    normalize_contact_channel,
     normalize_georgian_phone,
     send_telegram_notification,
 )
@@ -31,6 +35,51 @@ class TestLeadsAndAdminApi:
             normalize_georgian_phone("12345")
         with pytest.raises(ValueError):
             normalize_georgian_phone("+1234567890")
+
+    def test_contact_channel_normalization_and_sqlite_migration(self, tmp_path: Path) -> None:
+        assert normalize_contact_channel(None) == "whatsapp"
+        assert normalize_contact_channel("  Telegram ") == "telegram"
+        assert normalize_contact_channel("phone") == "phone"
+        with pytest.raises(ValueError):
+            normalize_contact_channel("viber")
+
+        # Create a legacy leads table without contact_channel column
+        legacy_db = tmp_path / "legacy_leads.db"
+        with sqlite3.connect(legacy_db) as conn:
+            conn.execute(
+                """
+                CREATE TABLE leads (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    created_at TEXT NOT NULL,
+                    name TEXT NOT NULL,
+                    phone TEXT NOT NULL,
+                    comment TEXT,
+                    make TEXT,
+                    model TEXT,
+                    year INTEGER,
+                    engine_cc INTEGER,
+                    fuel_type TEXT,
+                    auction TEXT,
+                    bid_usd REAL,
+                    target_budget_usd REAL,
+                    estimated_total_usd REAL,
+                    us_state TEXT,
+                    consent_accepted INTEGER NOT NULL,
+                    client_ip TEXT
+                )
+                """
+            )
+            conn.execute(
+                "INSERT INTO leads (created_at, name, phone, consent_accepted) VALUES (?, ?, ?, ?)",
+                ("2026-12-01T00:00:00+00:00", "ლევანი", "+995599000111", 1),
+            )
+            conn.commit()
+
+        init_leads_db(legacy_db)
+        rows = list_leads(db_path=legacy_db)
+        assert len(rows) == 1
+        assert rows[0]["name"] == "ლევანი"
+        assert rows[0]["contact_channel"] == "whatsapp"
 
     def test_create_lead_saves_to_sqlite_and_admin_can_list(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
@@ -54,6 +103,7 @@ class TestLeadsAndAdminApi:
                 "name": "გიორგი",
                 "phone": "599 12 34 56",
                 "comment": "მინდა ზუსტი ფასი",
+                "contact_channel": "telegram",
                 "make": "Toyota",
                 "model": "Camry",
                 "year": 2022,
@@ -70,8 +120,11 @@ class TestLeadsAndAdminApi:
         body = res.json()
         assert body["ok"] is True
         assert body["id"] >= 1
+        assert body["contact_channel"] == "telegram"
+        assert "Telegram" in body["message"]
         assert len(tg_calls) == 1
         assert tg_calls[0]["phone"] == "+995599123456"
+        assert tg_calls[0]["contact_channel"] == "telegram"
 
         # Unauthenticated admin request -> 401
         assert client.get("/api/admin/leads").status_code == 401
@@ -89,10 +142,39 @@ class TestLeadsAndAdminApi:
         assert data["count"] == 1
         assert data["leads"][0]["name"] == "გიორგი"
         assert data["leads"][0]["phone"] == "+995599123456"
+        assert data["leads"][0]["contact_channel"] == "telegram"
         assert data["leads"][0]["consent_accepted"] is True
 
         # Direct storage verification
         assert len(list_leads(db_path=db_path)) == 1
+
+    def test_honeypot_blocks_spam_silently_without_saving_or_notifying(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        db_path = tmp_path / "leads.db"
+        monkeypatch.setattr(main_module, "LEADS_DB_PATH", db_path)
+
+        tg_calls = []
+        monkeypatch.setattr(
+            main_module,
+            "send_telegram_notification",
+            lambda lead: tg_calls.append(lead) or True,
+        )
+
+        res = client.post(
+            "/api/leads",
+            json={
+                "name": "Spam Bot",
+                "phone": "+995599111222",
+                "contact_channel": "whatsapp",
+                "website": "https://spam.example",
+                "consent_accepted": True,
+            },
+        )
+        assert res.status_code == 200
+        assert res.json() == {"ok": True, "lead_id": None}
+        assert len(tg_calls) == 0
+        assert list_leads(db_path=db_path) == []
 
     def test_admin_leads_returns_403_when_key_not_configured(
         self, monkeypatch: pytest.MonkeyPatch
@@ -118,12 +200,28 @@ class TestLeadsAndAdminApi:
     ) -> None:
         monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "secret-bot-token-xyz")
         monkeypatch.setenv("TELEGRAM_CHAT_ID", "123456")
+        captured_text: list[str] = []
 
         def ok_handler(request: httpx.Request) -> httpx.Response:
+            payload = json.loads(request.content.decode("utf-8"))
+            captured_text.append(payload.get("text", ""))
             return httpx.Response(200, json={"ok": True})
 
         with httpx.Client(transport=httpx.MockTransport(ok_handler)) as c:
-            assert send_telegram_notification({"id": 1, "name": "Test", "phone": "+995599123456"}, client=c) is True
+            assert (
+                send_telegram_notification(
+                    {
+                        "id": 1,
+                        "name": "Test",
+                        "phone": "+995599123456",
+                        "contact_channel": "phone",
+                    },
+                    client=c,
+                )
+                is True
+            )
+
+        assert "საკონტაქტო არხი: ზარი" in captured_text[0]
 
         def fail_handler(request: httpx.Request) -> httpx.Response:
             return httpx.Response(500, text="boom")
@@ -212,7 +310,24 @@ def test_frontend_seo_disclaimer_lead_cta_and_contrast() -> None:
         "leadToggleBtn",
         "leadForm",
         "leadConsent",
+        "leadWebsite",
+        'name="leadChannel"',
+        'value="whatsapp"',
+        'value="phone"',
+        'value="telegram"',
+        'aria-hidden="true"',
+        'tabindex="-1"',
+        'autocomplete="off"',
+        "თბილისი, საქართველო",
+        "2026 წლის დეკემბერი",
+        "footerContactBtn",
         "privacyModal",
         "RS.ge-სა და გადამზიდავთან",
     ):
         assert marker in html
+
+    # Lead CTA card must be placed directly below Hero Verdict card (above Block 2)
+    hero_pos = html.index('id="heroCard"')
+    lead_pos = html.index('id="leadCtaCard"')
+    groups_pos = html.index("ხარჯების სტრუქტურა")
+    assert hero_pos < lead_pos < groups_pos
