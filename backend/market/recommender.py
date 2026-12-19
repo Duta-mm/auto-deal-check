@@ -16,6 +16,7 @@ from backend.calculators.import_calculator import (
 )
 from backend.market.comparison import load_market_catalog
 from backend.market.fx import get_usd_to_gel_rate
+from backend.market.live_search import build_copart_search_url, build_myauto_search_url
 
 logger = logging.getLogger(__name__)
 
@@ -157,33 +158,48 @@ def parse_preferences(
                 requested_make = mk
                 break
 
-    # Body type (explicit filter > implied by model > keyword)
-    resolved_body = (body_type or "").strip().lower() or None
-    if resolved_body in (None, "any", "all"):
-        if implied_body is not None:
-            resolved_body = implied_body
-        elif any(w in lower for w in ("პიკაპ", "pickup", "ტრაკი")):
-            resolved_body = "pickup"
-        elif any(w in lower for w in ("სუვ", "suv", "ჯიპ", "კროსოვ", "crossover", "ოჯახ", "family", "მინივენ")):
-            resolved_body = "suv"
-        elif any(w in lower for w in ("სედან", "sedan", "კუპე", "ჰეჩბექ")):
-            resolved_body = "sedan"
-        else:
-            resolved_body = "any"
+    # When a specific make or model is detected in the free text, ignore stale
+    # dropdown body/fuel filters so queries like "მინდა ქემრი" never get blocked
+    # by a previously selected SUV/petrol filter.
+    has_explicit_query_entity = requested_make is not None or requested_model is not None
+
+    # Body type
+    keyword_body: str | None = None
+    if implied_body is not None:
+        keyword_body = implied_body
+    elif any(w in lower for w in ("პიკაპ", "pickup", "ტრაკი")):
+        keyword_body = "pickup"
+    elif any(w in lower for w in ("სუვ", "suv", "ჯიპ", "კროსოვ", "crossover", "ოჯახ", "family", "მინივენ")):
+        keyword_body = "suv"
+    elif any(w in lower for w in ("სედან", "sedan", "კუპე", "ჰეჩბექ")):
+        keyword_body = "sedan"
+
+    raw_body = (body_type or "").strip().lower() or None
+    if has_explicit_query_entity:
+        resolved_body = keyword_body or "any"
+    elif raw_body in (None, "any", "all"):
+        resolved_body = keyword_body or "any"
+    else:
+        resolved_body = raw_body
 
     # Fuel type
-    resolved_fuel = (fuel_type or "").strip().lower() or None
-    if resolved_fuel in (None, "any", "all"):
-        if requested_make == "Tesla" or any(w in lower for w in ("ელექტრ", "electric", "ev", "ტესლ", "tesla")):
-            resolved_fuel = "electric"
-        elif any(w in lower for w in ("ჰიბრიდ", "hybrid")):
-            resolved_fuel = "hybrid"
-        elif any(w in lower for w in ("დიზელ", "diesel")):
-            resolved_fuel = "diesel"
-        elif any(w in lower for w in ("ბენზინ", "petrol", "gas")):
-            resolved_fuel = "petrol"
-        else:
-            resolved_fuel = "any"
+    keyword_fuel: str | None = None
+    if requested_make == "Tesla" or any(w in lower for w in ("ელექტრ", "electric", "ev", "ტესლ", "tesla")):
+        keyword_fuel = "electric"
+    elif any(w in lower for w in ("ჰიბრიდ", "hybrid")):
+        keyword_fuel = "hybrid"
+    elif any(w in lower for w in ("დიზელ", "diesel")):
+        keyword_fuel = "diesel"
+    elif any(w in lower for w in ("ბენზინ", "petrol", "gas")):
+        keyword_fuel = "petrol"
+
+    raw_fuel = (fuel_type or "").strip().lower() or None
+    if has_explicit_query_entity:
+        resolved_fuel = keyword_fuel or "any"
+    elif raw_fuel in (None, "any", "all"):
+        resolved_fuel = keyword_fuel or "any"
+    else:
+        resolved_fuel = raw_fuel
 
     economy_preferred = any(w in lower for w in ("ეკონომ", "econom", "ცოტა წვ", "დაბალი წვ", "იაფ"))
     family_preferred = any(w in lower for w in ("ოჯახ", "family", "დიდი", "საბარგულ"))
@@ -387,13 +403,34 @@ def _refine_with_gemini(
         }
         for r in recommendations
     ]
+    req_make = prefs["requested_make"]
+    req_model = prefs["requested_model"]
+    requested_match = next(
+        (
+            r
+            for r in recommendations
+            if req_model and r["model"].lower() == req_model.lower()
+        ),
+        None,
+    )
+    if requested_match is not None:
+        factual_line = (
+            f"მნიშვნელოვანი ფაქტი: {requested_match['year']} {requested_match['make']} {requested_match['model']} "
+            f"რეალურად ჯდება ბიუჯეტში! მაქს. ბიდია ${requested_match['max_auction_bid_usd']:,.0f}, "
+            f"სრული ფასი საქართველოში ~${requested_match['estimated_total_usd']:,.0f}. "
+            "არასოდეს დაწერო რომ შეუძლებელია ან არ ჯდება ბიუჯეტში!\n"
+        )
+    else:
+        factual_line = ""
+
     prompt = (
         "შენ ხარ AUTO DEAL CHECK-ის ავტო-მრჩეველი (Copart/IAAI → საქართველო, 2026 წლის კანონი №1477: "
         "6 წელზე ძველზე 3× აქციზი, EV LHD 0 ₾ აქციზი, RS.ge 480 ₾). "
         f'მომხმარებლის მოთხოვნა: "{query or "ბიუჯეტური და მომგებიანი მანქანა"}". '
         f"ბიუჯეტი სულ საქართველოში: ${prefs['total_budget_usd']:,.0f}. "
-        f"მოთხოვნილი ბრენდი/მოდელი: {prefs['requested_make']} {prefs['requested_model']}. "
-        "დაწერე:\n"
+        f"მოთხოვნილი ბრენდი/მოდელი: {req_make} {req_model}. "
+        + factual_line
+        + "დაწერე:\n"
         "1) advisor_reply_ka — პირდაპირი, ადამიანური, გულწრფელი 2–3 წინადადებიანი პასუხი ქართულად "
         "(თუ მოთხოვნილი მოდელი ბიუჯეტში არ ჯდება, აუხსენი რატომ და რა არის რეალური მინიმუმი).\n"
         "2) reasons — ზუსტად იმდენივე მოკლე ქართული ახსნა (მაქს. 14 სიტყვა), რამდენიც ქვემოთ მოცემული მანქანაა. არ შეცვალო რიცხვები.\n"
@@ -503,9 +540,12 @@ def recommend_cars(
         customs_usd = round(calc_result.customs_total.usd, 2)
         savings_usd = round(market_median - total_usd, 2)
 
+        is_exact_requested = bool(
+            req_model and entry["model"].lower() == req_model.lower()
+        )
         ref_bid = float(entry["default_hammer_price_usd"])
         bid_coverage = max_bid / ref_bid if ref_bid > 0 else 1.0
-        if bid_coverage < 0.45:
+        if not is_exact_requested and bid_coverage < 0.45:
             continue
 
         score = 0.0
@@ -514,8 +554,8 @@ def recommend_cars(
         score += 1.5 if bid_coverage >= 0.85 else (bid_coverage * 1.5)
         if req_make and entry["make"].lower() == req_make.lower():
             score += 3.0
-        if req_model and entry["model"].lower() == req_model.lower():
-            score += 6.0
+        if is_exact_requested:
+            score += 100.0
         if entry["default_fuel_type"] in ("hybrid", "electric") and prefs["economy_preferred"]:
             score += 2.5
         if entry["default_fuel_type"] == "electric":
@@ -542,6 +582,8 @@ def recommend_cars(
             "georgian_market_median_usd": market_median,
             "estimated_savings_usd": savings_usd,
             "customs_usd": customs_usd,
+            "copart_search_url": build_copart_search_url(entry["make"], entry["model"], year),
+            "myauto_search_url": build_myauto_search_url(entry["make"], entry["model"], year),
             "reason_ka": _build_reason_ka(
                 entry=entry,
                 year=year,
@@ -551,10 +593,10 @@ def recommend_cars(
                 economy_preferred=prefs["economy_preferred"],
             ),
         }
-        candidates.append((score, rec))
+        candidates.append((1 if is_exact_requested else 0, score, rec))
 
-    candidates.sort(key=lambda pair: pair[0], reverse=True)
-    top_recs = [rec for _, rec in candidates[:top_n]]
+    candidates.sort(key=lambda item: (item[0], item[1]), reverse=True)
+    top_recs = [rec for _, _, rec in candidates[:top_n]]
 
     advisor_reply = _build_default_advisor_reply(query, prefs, top_recs)
     source = "rule_based"

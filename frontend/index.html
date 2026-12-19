@@ -999,6 +999,89 @@
       gap: 6px;
     }
 
+    .live-columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .live-columns { grid-template-columns: 1fr; }
+    }
+
+    .live-col-title {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin: 0 0 6px;
+    }
+
+    .direct-action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .btn-copart-link,
+    .btn-myauto-link,
+    .btn-live-mini {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 11px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn-copart-link {
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      color: #1D4ED8;
+    }
+    .btn-copart-link:hover { background: #DBEAFE; }
+
+    .btn-myauto-link {
+      background: #FFF7ED;
+      border: 1px solid #FED7AA;
+      color: #C2410C;
+    }
+    .btn-myauto-link:hover { background: #FFEDD5; }
+
+    .btn-live-mini {
+      background: #F8FAFC;
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+    }
+    .btn-live-mini:hover { background: #E2E8F0; }
+    .btn-live-mini:disabled { opacity: 0.6; cursor: wait; }
+
+    .rec-links-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .rec-live-inline {
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.78rem;
+    }
+
     .rec-advisor-banner {
       background: linear-gradient(135deg, #EEF2FF 0%, #FFFFFF 100%);
       border: 1.5px solid #C7D2FE;
@@ -2026,8 +2109,12 @@
         </div>
 
         <div class="live-search-wrap">
+          <div class="direct-action-row">
+            <a id="heroCopartLink" class="btn-copart-link" href="https://www.copart.com/lotSearchResults" target="_blank" rel="noopener noreferrer">🔵 Copart ლოტები</a>
+            <a id="heroMyAutoLink" class="btn-myauto-link" href="https://www.myauto.ge/ka/s/" target="_blank" rel="noopener noreferrer">🟠 MyAuto განცხადებები</a>
+          </div>
           <button id="liveSearchBtn" type="button" class="btn-live-search">
-            🔎 მოძებნე რეალური მანქანები საქართველოში
+            🔎 მოძებნე რეალური მანქანები საქართველოში და Copart-ზე
           </button>
           <div id="liveResultsBox" class="live-results-box hidden"></div>
         </div>
@@ -2469,6 +2556,14 @@
       $("heroLanded").textContent = isGel
         ? fmtGel(data.landed_total.mid.gel)
         : fmtUsd(data.landed_total.mid.usd);
+
+      // Keep direct Copart & MyAuto search links synced with current car
+      const mkMdl = [state.make, state.model].filter(Boolean).join(" ").trim();
+      const yr = data.customs.model_year;
+      const copartQ = encodeURIComponent([yr, mkMdl].filter(Boolean).join(" "));
+      const myautoQ = encodeURIComponent([mkMdl, yr].filter(Boolean).join(" "));
+      $("heroCopartLink").href = `https://www.copart.com/lotSearchResults?free=true&query=${copartQ}`;
+      $("heroMyAutoLink").href = `https://www.myauto.ge/ka/s/?keyword=${myautoQ}`;
 
       // Market hint in left panel & no_market_data inline MyAuto actions
       const noMarketBox = $("noMarketActions");
@@ -2958,12 +3053,7 @@
 
       const srcBadge = $("aiSourceBadge");
       srcBadge.classList.remove("hidden", "rule_based");
-      if (data.source === "gemini") {
-        srcBadge.textContent = "Gemini AI";
-      } else {
-        srcBadge.textContent = "საბაზისო ანალიზი";
-        srcBadge.classList.add("rule_based");
-      }
+      srcBadge.textContent = "AUTO DEAL CHECK AI";
 
       const riskLabels = {
         low: "დაბალი რისკი",
@@ -3090,6 +3180,89 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
+    function renderTwoColumnLiveResults(container, data) {
+      container.innerHTML = "";
+      if (data.summary_ka) {
+        const summary = document.createElement("p");
+        summary.className = "live-summary";
+        summary.textContent = data.summary_ka;
+        container.appendChild(summary);
+      }
+
+      const copartItems = Array.isArray(data.copart_listings) ? data.copart_listings : [];
+      const geoItems = Array.isArray(data.georgian_listings) ? data.georgian_listings : [];
+
+      if (copartItems.length > 0 || geoItems.length > 0) {
+        const cols = document.createElement("div");
+        cols.className = "live-columns";
+
+        const makeCol = (titleText, items, fallbackUrl, fallbackLabel) => {
+          const col = document.createElement("div");
+          const h = document.createElement("div");
+          h.className = "live-col-title";
+          h.textContent = titleText;
+          col.appendChild(h);
+
+          if (items.length > 0) {
+            const list = document.createElement("div");
+            list.className = "live-links-list";
+            for (const item of items) {
+              const a = document.createElement("a");
+              a.className = "live-link-item";
+              a.href = item.url;
+              a.target = "_blank";
+              a.rel = "noopener noreferrer";
+              const titleSpan = document.createElement("span");
+              titleSpan.textContent = item.title;
+              const domSpan = document.createElement("span");
+              domSpan.className = "live-domain";
+              domSpan.textContent = `${item.domain} ↗`;
+              a.append(titleSpan, domSpan);
+              list.appendChild(a);
+            }
+            col.appendChild(list);
+          } else if (fallbackUrl) {
+            const a = document.createElement("a");
+            a.className = "live-link-item";
+            a.href = fallbackUrl;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            a.textContent = fallbackLabel;
+            col.appendChild(a);
+          }
+          return col;
+        };
+
+        cols.appendChild(makeCol("🔵 Copart ლოტები", copartItems, data.copart_search_url, "ყველა Copart ლოტი ↗"));
+        cols.appendChild(makeCol("🟠 საქართველოს ბაზარი", geoItems, data.myauto_search_url, "ყველა MyAuto განცხადება ↗"));
+        container.appendChild(cols);
+      }
+
+      if (Array.isArray(data.direct_search_links) && data.direct_search_links.length > 0) {
+        const chips = document.createElement("div");
+        chips.className = "direct-site-chips";
+        for (const dl of data.direct_search_links) {
+          const a = document.createElement("a");
+          a.className = "btn-myauto";
+          a.href = dl.url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = `🔎 ${dl.site} ↗`;
+          chips.appendChild(a);
+        }
+        container.appendChild(chips);
+      }
+    }
+
+    async function fetchLiveListings({ make, model, year }) {
+      const res = await fetch("/api/market/live-listings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ make, model, year: year || null }),
+      });
+      return res.json();
+    }
+
     function renderRecommendations(data) {
       const grid = $("recGrid");
       const empty = $("recEmpty");
@@ -3107,8 +3280,7 @@
       const prefs = data.parsed_preferences || {};
       const bodyNames = { any: "ყველა კუზაო", sedan: "სედანი", suv: "SUV", pickup: "პიკაპი" };
       const fuelNames = { any: "ყველა საწვავი", hybrid: "ჰიბრიდი", electric: "ელექტრო", petrol: "ბენზინი", diesel: "დიზელი" };
-      const srcLabel = data.source === "gemini" ? "Gemini AI" : "საბაზისო ალგორითმი";
-      pill.textContent = `ბიუჯეტი: ${fmtUsd(prefs.total_budget_usd || 0)} · ${bodyNames[prefs.body_type] || "ყველა"} · ${fuelNames[prefs.fuel_type] || "ყველა"}${prefs.min_year ? ` · ${prefs.min_year}+` : ""} · ${srcLabel}`;
+      pill.textContent = `ბიუჯეტი: ${fmtUsd(prefs.total_budget_usd || 0)} · ${bodyNames[prefs.body_type] || "ყველა"} · ${fuelNames[prefs.fuel_type] || "ყველა"}${prefs.min_year ? ` · ${prefs.min_year}+` : ""} · AUTO DEAL CHECK AI`;
       pill.classList.remove("hidden");
 
       const recs = data.recommendations || [];
@@ -3186,13 +3358,56 @@
         reason.className = "rec-reason";
         reason.textContent = rec.reason_ka;
 
+        const linksRow = document.createElement("div");
+        linksRow.className = "rec-links-row";
+
+        const copartBtn = document.createElement("a");
+        copartBtn.className = "btn-copart-link";
+        copartBtn.href = rec.copart_search_url || `https://www.copart.com/lotSearchResults?free=true&query=${encodeURIComponent(`${rec.year} ${rec.make} ${rec.model}`)}`;
+        copartBtn.target = "_blank";
+        copartBtn.rel = "noopener noreferrer";
+        copartBtn.textContent = "🔵 Copart-ზე ნახვა";
+
+        const myautoBtn = document.createElement("a");
+        myautoBtn.className = "btn-myauto-link";
+        myautoBtn.href = rec.myauto_search_url || `https://www.myauto.ge/ka/s/?keyword=${encodeURIComponent(`${rec.make} ${rec.model} ${rec.year}`)}`;
+        myautoBtn.target = "_blank";
+        myautoBtn.rel = "noopener noreferrer";
+        myautoBtn.textContent = "🟠 MyAuto-ზე ნახვა";
+
+        const liveMiniBtn = document.createElement("button");
+        liveMiniBtn.type = "button";
+        liveMiniBtn.className = "btn-live-mini";
+        liveMiniBtn.textContent = "🔎 კონკრეტული ლინკები";
+
+        const liveInlineBox = document.createElement("div");
+        liveInlineBox.className = "rec-live-inline hidden";
+
+        liveMiniBtn.addEventListener("click", async () => {
+          liveMiniBtn.disabled = true;
+          liveMiniBtn.textContent = "ეძებს...";
+          try {
+            const liveData = await fetchLiveListings({ make: rec.make, model: rec.model, year: rec.year });
+            renderTwoColumnLiveResults(liveInlineBox, liveData);
+            liveInlineBox.classList.remove("hidden");
+          } catch (err) {
+            liveInlineBox.textContent = "ლინკების ჩატვირთვა ვერ მოხერხდა.";
+            liveInlineBox.classList.remove("hidden");
+          } finally {
+            liveMiniBtn.disabled = false;
+            liveMiniBtn.textContent = "🔎 კონკრეტული ლინკები";
+          }
+        });
+
+        linksRow.append(copartBtn, myautoBtn, liveMiniBtn);
+
         const openBtn = document.createElement("button");
         openBtn.type = "button";
         openBtn.className = "btn-open-calc";
-        openBtn.textContent = "გახსენი კალკულატორში →";
+        openBtn.textContent = "კალკულატორში →";
         openBtn.addEventListener("click", () => openRecommendationInCalculator(rec));
 
-        card.append(top, stats, reason, openBtn);
+        card.append(top, stats, reason, linksRow, liveInlineBox, openBtn);
         grid.appendChild(card);
       }
     }
@@ -3227,11 +3442,19 @@
           errBox.classList.add("show");
           return;
         }
-        if (data.parsed_preferences && data.parsed_preferences.total_budget_usd) {
-          const b = Math.round(data.parsed_preferences.total_budget_usd);
-          const clamped = Math.min(45000, Math.max(5000, b));
-          $("recBudgetSlider").value = clamped;
-          $("recBudgetLabel").textContent = fmtUsd(b);
+        if (data.parsed_preferences) {
+          const pp = data.parsed_preferences;
+          if (pp.total_budget_usd) {
+            const b = Math.round(pp.total_budget_usd);
+            const clamped = Math.min(45000, Math.max(5000, b));
+            $("recBudgetSlider").value = clamped;
+            $("recBudgetLabel").textContent = fmtUsd(b);
+          }
+          // Sync dropdowns when a specific make/model was detected in text
+          if (pp.requested_make || pp.requested_model) {
+            if (pp.body_type) $("recBodyFilter").value = pp.body_type;
+            if (pp.fuel_type) $("recFuelFilter").value = pp.fuel_type;
+          }
         }
         renderRecommendations(data);
       } catch (err) {
@@ -3348,61 +3571,17 @@
         const btn = $("liveSearchBtn");
         const box = $("liveResultsBox");
         btn.disabled = true;
-        btn.textContent = "ეძებს ქართულ საიტებზე...";
+        btn.textContent = "ეძებს Copart-სა და ქართულ საიტებზე...";
         box.innerHTML = "";
         box.classList.add("hidden");
 
         try {
-          const res = await fetch("/api/market/live-listings", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              make: state.make || "Toyota",
-              model: state.model || "Camry",
-              year: Number($("model_year").value) || null,
-            }),
+          const data = await fetchLiveListings({
+            make: state.make || "Toyota",
+            model: state.model || "Camry",
+            year: Number($("model_year").value) || null,
           });
-          const data = await res.json();
-          const summary = document.createElement("p");
-          summary.className = "live-summary";
-          summary.textContent = data.summary_ka || "";
-          box.appendChild(summary);
-
-          if (Array.isArray(data.listings) && data.listings.length > 0) {
-            const list = document.createElement("div");
-            list.className = "live-links-list";
-            for (const item of data.listings) {
-              const a = document.createElement("a");
-              a.className = "live-link-item";
-              a.href = item.url;
-              a.target = "_blank";
-              a.rel = "noopener noreferrer";
-              const titleSpan = document.createElement("span");
-              titleSpan.textContent = item.title;
-              const domSpan = document.createElement("span");
-              domSpan.className = "live-domain";
-              domSpan.textContent = `${item.domain} ↗`;
-              a.append(titleSpan, domSpan);
-              list.appendChild(a);
-            }
-            box.appendChild(list);
-          }
-
-          if (Array.isArray(data.direct_search_links) && data.direct_search_links.length > 0) {
-            const chips = document.createElement("div");
-            chips.className = "direct-site-chips";
-            for (const dl of data.direct_search_links) {
-              const a = document.createElement("a");
-              a.className = "btn-myauto";
-              a.href = dl.url;
-              a.target = "_blank";
-              a.rel = "noopener noreferrer";
-              a.textContent = `🔎 ${dl.site} ↗`;
-              chips.appendChild(a);
-            }
-            box.appendChild(chips);
-          }
-
+          renderTwoColumnLiveResults(box, data);
           box.classList.remove("hidden");
         } catch (err) {
           const p = document.createElement("p");
@@ -3412,7 +3591,7 @@
           box.classList.remove("hidden");
         } finally {
           btn.disabled = false;
-          btn.textContent = "🔎 მოძებნე რეალური მანქანები საქართველოში";
+          btn.textContent = "🔎 მოძებნე რეალური მანქანები საქართველოში და Copart-ზე";
         }
       });
 

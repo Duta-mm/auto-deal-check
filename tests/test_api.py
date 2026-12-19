@@ -30,6 +30,12 @@ def test_root_serves_frontend_html() -> None:
     assert 'data-currency="gel"' in response.text
     assert "myAutoSearchLink" in response.text
     assert "heroInsight" in response.text
+    assert "heroCopartLink" in response.text
+    assert "heroMyAutoLink" in response.text
+    # Ensure internal provider/fallback labels are hidden from end users
+    assert "Gemini AI" not in response.text
+    assert "საბაზისო ანალიზი" not in response.text
+    assert "საბაზისო ალგორითმი" not in response.text
 
 
 def test_fx_refresh_clears_cache_and_returns_fresh_rate(

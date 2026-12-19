@@ -223,3 +223,60 @@ class TestRecommendCars:
         assert data["parsed_preferences"]["total_budget_usd"] == pytest.approx(16000.0)
         assert len(data["recommendations"]) >= 1
         assert all(r["vehicle_size"] == "suv" for r in data["recommendations"])
+        assert all("copart.com/lotSearchResults" in r["copart_search_url"] for r in data["recommendations"])
+        assert all("myauto.ge/ka/s/" in r["myauto_search_url"] for r in data["recommendations"])
+
+    def test_stale_suv_petrol_filters_overridden_by_camry_query(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        captured_prompt: dict[str, str] = {}
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            body = json.loads(request.content.decode("utf-8"))
+            captured_prompt["text"] = body["contents"][0]["parts"][0]["text"]
+            return httpx.Response(
+                200,
+                json={
+                    "candidates": [
+                        {
+                            "content": {
+                                "parts": [
+                                    {
+                                        "text": json.dumps(
+                                            {
+                                                "advisor_reply_ka": "Toyota Camry რეალურად ჯდება $12,000-ში!",
+                                                "reasons": ["კარგი არჩევანი"],
+                                            },
+                                            ensure_ascii=False,
+                                        )
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                },
+            )
+
+        monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+        with httpx.Client(transport=httpx.MockTransport(handler)) as mock_client:
+            result = recommend_cars(
+                "მინდა ქემრი იაფად",
+                total_budget_usd=12000.0,
+                body_type="suv",
+                fuel_type="petrol",
+                usd_to_gel_rate=2.70,
+                gemini_client=mock_client,
+            )
+
+        assert result["parsed_preferences"]["body_type"] == "sedan"
+        assert result["parsed_preferences"]["fuel_type"] == "any"
+        recs = result["recommendations"]
+        assert len(recs) >= 1
+        first = recs[0]
+        assert first["make"] == "Toyota"
+        assert first["model"] == "Camry"
+        assert first["max_auction_bid_usd"] >= 1000.0
+        assert "copart.com/lotSearchResults" in first["copart_search_url"]
+        assert "myauto.ge/ka/s/" in first["myauto_search_url"]
+        assert "რეალურად ჯდება ბიუჯეტში" in captured_prompt["text"]
+        assert "Camry" in captured_prompt["text"]
