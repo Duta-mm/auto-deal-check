@@ -5,3 +5,7 @@ __pycache__/
 .pytest_cache/
 node_modules/
 .next/
+database/*.db
+database/*.db-wal
+database/*.db-shm
+database/*.sqlite

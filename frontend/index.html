@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Copart და IAAI აუქციონებიდან საქართველოში ავტომობილის ჩამოყვანის სრული კალკულატორი 2026 წლის განბაჟებით (კანონი №1477), რეალისტური რემონტით, ქართულ ბაზართან შედარებით და AI ავტო-მრჩევლით." />
+  <meta property="og:title" content="AUTO DEAL CHECK — ავტომობილის იმპორტის კალკულატორი (2026)" />
+  <meta property="og:description" content="გაიგე 10 წამში რა დაგიჯდება მანქანა Copart/IAAI-დან საქართველომდე განბაჟებითა და რემონტით, და ღირს თუ არა ყიდვა." />
+  <meta property="og:type" content="website" />
   <title>AUTO DEAL CHECK — ავტომობილის იმპორტის კალკულატორი</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563EB'/%3E%3Cpath d='M32 12L48 18V31C48 42.2 40.9 50.6 32 54C23.1 50.6 16 42.2 16 31V18L32 12Z' fill='none' stroke='%23FFFFFF' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M25 32.5L30 37.5L40 26.5' fill='none' stroke='%23FFFFFF' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -16,8 +20,8 @@
       --border: #E5E9F2;
       --border-strong: #CBD5E1;
       --text: #0F172A;
-      --text-secondary: #475569;
-      --muted: #64748B;
+      --text-secondary: #334155;
+      --muted: #475569;
       --brand: #2563EB;
       --brand-hover: #1D4ED8;
       --brand-soft: #EFF6FF;
@@ -48,7 +52,8 @@
       background: var(--bg);
       color: var(--text);
       font-family: "Noto Sans Georgian", "Segoe UI", system-ui, -apple-system, sans-serif;
-      line-height: 1.5;
+      font-size: 15px;
+      line-height: 1.55;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -768,7 +773,7 @@
     }
 
     label {
-      font-size: 0.84rem;
+      font-size: 0.9rem;
       font-weight: 600;
       color: var(--text-secondary);
       display: flex;
@@ -778,7 +783,7 @@
     }
 
     .label-hint {
-      font-size: 0.74rem;
+      font-size: 0.84rem;
       font-weight: 500;
       color: var(--muted);
     }
@@ -1294,6 +1299,161 @@
     .src-dot.official,
     .src-dot.live { background: var(--green); }
     .src-dot.estimated { background: var(--amber); }
+
+    /* Lead Capture CTA & Footer / Modal */
+    .lead-cta-card {
+      border: 1.5px solid #A7F3D0;
+      background: linear-gradient(180deg, #ECFDF5 0%, #FFFFFF 100%);
+    }
+
+    .btn-lead-toggle {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: #059669;
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-lead-toggle:hover { background: #047857; }
+
+    .lead-form {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .lead-consent {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      cursor: pointer;
+    }
+
+    .lead-consent input {
+      margin-top: 3px;
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      accent-color: #059669;
+    }
+
+    .btn-lead-submit {
+      padding: 12px 16px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: #0F172A;
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-lead-submit:hover { background: #1E293B; }
+    .btn-lead-submit:disabled { opacity: 0.6; cursor: wait; }
+
+    .lead-success {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--green-soft);
+      border: 1px solid var(--green-border);
+      color: var(--green-dark);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .site-footer {
+      max-width: 1240px;
+      margin: 0 auto 36px;
+      padding: 18px 20px 0;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .btn-privacy-link {
+      border: none;
+      background: transparent;
+      color: var(--brand);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: grid;
+      place-items: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-card {
+      background: #fff;
+      border-radius: var(--radius);
+      max-width: 560px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    .modal-close {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .modal-body p {
+      margin: 0 0 10px;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
 
     .repair-pill {
       border: 1px solid var(--border);
@@ -2456,6 +2616,36 @@
         </div>
       </div>
 
+      <!-- Broker Lead Capture CTA Card -->
+      <section class="card lead-cta-card" aria-label="ბროკერისგან ზუსტი ფასის მოთხოვნა">
+        <button id="leadToggleBtn" type="button" class="btn-lead-toggle" aria-expanded="false">
+          📞 მინდა ბროკერისგან ზუსტი ფასი
+        </button>
+        <form id="leadForm" class="lead-form hidden" novalidate>
+          <div class="two-col">
+            <div class="field">
+              <label for="leadName">სახელი</label>
+              <input id="leadName" type="text" placeholder="მაგ: გიორგი" minlength="2" maxlength="100" required />
+            </div>
+            <div class="field">
+              <label for="leadPhone">ტელეფონი</label>
+              <input id="leadPhone" type="tel" placeholder="+995 5XX XXX XXX" maxlength="32" required />
+            </div>
+          </div>
+          <div class="field">
+            <label for="leadComment">კომენტარი (არასავალდებულო)</label>
+            <input id="leadComment" type="text" placeholder="მაგ: მინდა სრული შემოწმება და ზუსტი ტრანსპორტირების ფასი" maxlength="500" />
+          </div>
+          <label class="lead-consent" for="leadConsent">
+            <input id="leadConsent" type="checkbox" required />
+            <span>ვეთანხმები, რომ ჩემი ნომერი და არჩეული მანქანის პარამეტრები გადაეცეს პარტნიორ ავტოიმპორტიორს ზუსტი ფასის დასათვლელად.</span>
+          </label>
+          <button id="leadSubmitBtn" type="submit" class="btn-lead-submit">გაგზავნა და ზარის მოთხოვნა</button>
+          <div id="leadError" class="form-error" role="alert"></div>
+        </form>
+        <div id="leadSuccess" class="lead-success hidden" role="status"></div>
+      </section>
+
       <!-- Data Sources Confidence Strip -->
       <section id="dataSourcesBar" class="card sources-bar hidden" aria-label="მონაცემების სანდოობა"></section>
     </div>
@@ -2526,6 +2716,25 @@
       ამ ბიუჯეტითა და ფილტრებით რეალისტური ვარიანტი ვერ მოიძებნა — სცადეთ ბიუჯეტის გაზრდა ან ფილტრის მოხსნა.
     </div>
   </section>
+
+  <footer class="site-footer">
+    <span>გამოთვლები საინფორმაციო და საორიენტაციო ხასიათისაა; აუქციონზე ბიდამდე გადაამოწმეთ ზუსტი ტარიფები RS.ge-სა და გადამზიდავთან.</span>
+    <button id="privacyOpenBtn" type="button" class="btn-privacy-link">კონფიდენციალურობა და წესები</button>
+  </footer>
+
+  <div id="privacyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="privacyTitle">კონფიდენციალურობა და წესები</h2>
+        <button id="privacyCloseBtn" type="button" class="modal-close" aria-label="დახურვა">×</button>
+      </div>
+      <div class="modal-body">
+        <p><strong>მონაცემთა დაცვა:</strong> თქვენი სახელი, ტელეფონის ნომერი და შერჩეული ავტომობილის პარამეტრები ინახება და გადაეცემა პარტნიორ ავტოიმპორტიორს <em>მხოლოდ თქვენი მკაფიო თანხმობით</em>, ზუსტი ფასის დასათვლელად და უკუკავშირისთვის.</p>
+        <p><strong>პარტნიორული გამჭვირვალობა:</strong> კალკულატორით სარგებლობა უფასოა. ბროკერთან დაკავშირებისა და წარმატებული იმპორტის შემთხვევაში პლატფორმამ შეიძლება მიიღოს პარტნიორული ანაზღაურება, რაც არ ზრდის მომხმარებლისთვის შეთავაზებულ საბოლოო ფასს.</p>
+        <p><strong>პასუხისმგებლობის შეზღუდვა:</strong> ყველა გათვლა (განსაკუთრებით ტრანსპორტირება, რემონტი და საბაზრო ფასები) საორიენტაციო ხასიათისაა. აუქციონზე საბოლოო ფსონის განთავსებამდე გადაამოწმეთ ზუსტი ტარიფები RS.ge-ზე, აუქციონის ოფიციალურ ცხრილებში და გადამზიდავთან.</p>
+      </div>
+    </div>
+  </div>
 
   <script>
     const POPULAR_CHIP_IDS = [
@@ -3979,6 +4188,80 @@
 
       $("aiPhotoInput").addEventListener("change", handleAiPhotoSelect);
       $("aiAnalyzeBtn").addEventListener("click", handleAiReview);
+
+      // Lead capture form & toggle
+      $("leadToggleBtn").addEventListener("click", () => {
+        const form = $("leadForm");
+        const isHidden = form.classList.toggle("hidden");
+        $("leadToggleBtn").setAttribute("aria-expanded", String(!isHidden));
+        $("leadSuccess").classList.add("hidden");
+      });
+
+      $("leadForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const errEl = $("leadError");
+        const okEl = $("leadSuccess");
+        errEl.classList.remove("show");
+        okEl.classList.add("hidden");
+
+        const btn = $("leadSubmitBtn");
+        btn.disabled = true;
+        btn.textContent = "იგზავნება...";
+
+        const lr = state.lastResult;
+        const body = {
+          name: $("leadName").value.trim(),
+          phone: $("leadPhone").value.trim(),
+          comment: $("leadComment").value.trim(),
+          consent_accepted: $("leadConsent").checked,
+          make: state.make || null,
+          model: state.model || null,
+          year: Number($("model_year").value) || null,
+          engine_cc: state.fuel_type === "electric" ? 0 : Math.round((Number($("engine_liters").value) || 0) * 1000),
+          fuel_type: state.fuel_type || null,
+          auction: $("auction").value || null,
+          bid_usd: state.calcMode === "bid" ? Number($("hammer_price_usd").value) || null : (state.lastMaxBid ? state.lastMaxBid.max_auction_bid_usd : null),
+          target_budget_usd: state.calcMode === "max_bid" ? Number($("hammer_price_usd").value) || null : null,
+          estimated_total_usd: lr ? lr.all_in_total.mid.usd : null,
+          us_state: $("origin_state").value || null,
+        };
+
+        try {
+          const res = await fetch("/api/leads", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            const msg = Array.isArray(data.detail)
+              ? data.detail.map((item) => item.msg).join("; ")
+              : data.detail || "გთხოვთ შეამოწმოთ შეყვანილი მონაცემები.";
+            errEl.textContent = msg;
+            errEl.classList.add("show");
+            return;
+          }
+          okEl.textContent = `✓ ${data.message || "მოთხოვნა მიღებულია!"}`;
+          okEl.classList.remove("hidden");
+          $("leadForm").reset();
+          $("leadForm").classList.add("hidden");
+        } catch (err) {
+          errEl.textContent = "სერვერთან დაკავშირება ვერ მოხერხდა.";
+          errEl.classList.add("show");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "გაგზავნა და ზარის მოთხოვნა";
+        }
+      });
+
+      // Privacy modal
+      const openModal = () => $("privacyModal").classList.remove("hidden");
+      const closeModal = () => $("privacyModal").classList.add("hidden");
+      $("privacyOpenBtn").addEventListener("click", openModal);
+      $("privacyCloseBtn").addEventListener("click", closeModal);
+      $("privacyModal").addEventListener("click", (ev) => {
+        if (ev.target === $("privacyModal")) closeModal();
+      });
 
       // Event bindings
       $("smartBtn").addEventListener("click", handleSmartFill);

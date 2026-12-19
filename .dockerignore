@@ -1,0 +1,16 @@
+.venv/
+.git/
+.github/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+.pytest_cache/
+tests/
+database/*.db
+database/*.db-wal
+database/*.db-shm
+database/*.sqlite
+node_modules/
+.next/

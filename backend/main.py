@@ -2,22 +2,26 @@
 
 from __future__ import annotations
 
+import hmac
+import os
 import threading
 import time
 from collections import deque
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from backend.ai.advisor import (
     MAX_IMAGE_BASE64_LEN,
     MAX_IMAGES,
     analyze_deal,
     check_gemini_status,
+    load_dotenv_file,
 )
 from backend.auctions.decoder import smart_analyze_input
 from backend.auctions.fees import (
@@ -32,6 +36,13 @@ from backend.calculators.import_calculator import (
 )
 from backend.calculators.repair import DAMAGE_TYPE_LABELS_KA, DamageType
 from backend.customs.georgia import FuelType
+from backend.leads.storage import (
+    DEFAULT_DB_PATH,
+    list_leads,
+    normalize_georgian_phone,
+    save_lead,
+    send_telegram_notification,
+)
 from backend.market.comparison import compare_with_georgian_market, get_vehicle_presets
 from backend.market.fx import clear_fx_cache, get_usd_to_gel_rate
 from backend.market.live_search import search_live_georgian_listings
@@ -97,20 +108,90 @@ class SlidingWindowRateLimiter:
             self._hits.clear()
 
 
+LEADS_DB_PATH: Path = DEFAULT_DB_PATH
+
+
+def _is_trust_proxy_enabled() -> bool:
+    load_dotenv_file()
+    return os.environ.get("TRUST_PROXY_HEADERS", "false").strip().lower() in ("1", "true", "yes")
+
+
+def _get_daily_ai_limit() -> int:
+    load_dotenv_file()
+    raw = os.environ.get("DAILY_AI_LIMIT", "250").strip()
+    try:
+        val = int(raw)
+        return val if val > 0 else 250
+    except ValueError:
+        return 250
+
+
+def _get_client_ip(request: Request) -> str:
+    """Return real client IP; trust ``X-Forwarded-For`` only when explicitly enabled."""
+    if _is_trust_proxy_enabled():
+        forwarded = request.headers.get("x-forwarded-for", "").strip()
+        if forwarded:
+            return forwarded.split(",")[0].strip()
+    return request.client.host if request.client else "unknown"
+
+
+class DailyAiQuotaTracker:
+    """Global UTC-day request cap protecting external AI/search API budget."""
+
+    def __init__(self, daily_limit: int | None = None) -> None:
+        self._explicit_limit = daily_limit
+        self._lock = threading.Lock()
+        self._day: str = self._today_utc()
+        self._count: int = 0
+
+    @staticmethod
+    def _today_utc(now_utc: datetime | None = None) -> str:
+        dt = now_utc if now_utc is not None else datetime.now(timezone.utc)
+        return dt.strftime("%Y-%m-%d")
+
+    @property
+    def limit(self) -> int:
+        return self._explicit_limit if self._explicit_limit is not None else _get_daily_ai_limit()
+
+    def consume(self, *, now_utc: datetime | None = None) -> bool:
+        today = self._today_utc(now_utc)
+        cap = self.limit
+        with self._lock:
+            if today != self._day:
+                self._day = today
+                self._count = 0
+            if self._count >= cap:
+                return False
+            self._count += 1
+            return True
+
+    def status(self, *, now_utc: datetime | None = None) -> dict[str, Any]:
+        today = self._today_utc(now_utc)
+        with self._lock:
+            count = self._count if today == self._day else 0
+        return {"day_utc": today, "used": count, "limit": self.limit}
+
+    def reset(self) -> None:
+        with self._lock:
+            self._day = self._today_utc()
+            self._count = 0
+
+
 ai_rate_limiter = SlidingWindowRateLimiter(max_requests=20, window_seconds=60.0)
+daily_ai_quota = DailyAiQuotaTracker()
 
 
 def _enforce_rate_limit(request: Request) -> None:
-    forwarded = request.headers.get("x-forwarded-for", "").strip()
-    client_ip = (
-        forwarded.split(",")[0].strip()
-        if forwarded
-        else (request.client.host if request.client else "unknown")
-    )
+    client_ip = _get_client_ip(request)
     if not ai_rate_limiter.allow(client_ip):
         raise HTTPException(
             status_code=429,
             detail="მოთხოვნების ლიმიტი ამოიწურა (მაქს. 20 მოთხოვნა წუთში). გთხოვთ სცადოთ ცოტა მოგვიანებით.",
+        )
+    if not daily_ai_quota.consume():
+        raise HTTPException(
+            status_code=429,
+            detail="დღიური AI მოთხოვნების ლიმიტი ამოიწურა. გთხოვთ სცადოთ ხვალ.",
         )
 
 
@@ -185,6 +266,45 @@ class LiveListingsPayload(BaseModel):
     make: str = Field(min_length=1, max_length=60)
     model: str = Field(min_length=1, max_length=80)
     year: int | None = Field(default=None, ge=1990, le=2030)
+
+
+class LeadPayload(BaseModel):
+    """Validated request body for ``POST /api/leads``."""
+
+    name: str = Field(min_length=2, max_length=100)
+    phone: str = Field(min_length=9, max_length=32)
+    comment: str = Field(default="", max_length=500)
+    make: str | None = Field(default=None, max_length=60)
+    model: str | None = Field(default=None, max_length=80)
+    year: int | None = Field(default=None, ge=1900, le=2100)
+    engine_cc: int | None = Field(default=None, ge=0, le=15000)
+    fuel_type: str | None = Field(default=None, max_length=30)
+    auction: str | None = Field(default=None, max_length=20)
+    bid_usd: float | None = Field(default=None, ge=0)
+    target_budget_usd: float | None = Field(default=None, ge=0)
+    estimated_total_usd: float | None = Field(default=None, ge=0)
+    us_state: str | None = Field(default=None, max_length=16)
+    consent_accepted: bool
+
+    @field_validator("name")
+    @classmethod
+    def validate_name(cls, value: str) -> str:
+        cleaned = value.strip()
+        if len(cleaned) < 2:
+            raise ValueError("სახელი უნდა შეიცავდეს მინიმუმ 2 სიმბოლოს.")
+        return cleaned
+
+    @field_validator("phone")
+    @classmethod
+    def validate_phone(cls, value: str) -> str:
+        return normalize_georgian_phone(value)
+
+    @field_validator("consent_accepted")
+    @classmethod
+    def validate_consent(cls, value: bool) -> bool:
+        if value is not True:
+            raise ValueError("აუცილებელია მონაცემთა გადაცემაზე თანხმობის მონიშვნა.")
+        return value
 
 
 class MaxBidPayload(BaseModel):
@@ -529,3 +649,39 @@ def live_listings(payload: LiveListingsPayload, request: Request) -> dict[str, A
         model=payload.model,
         year=payload.year,
     )
+
+
+@app.post("/api/leads", status_code=201)
+def create_lead(payload: LeadPayload, request: Request) -> dict[str, Any]:
+    """Persist a broker quote request lead in SQLite and notify Telegram if configured."""
+    lead_data = payload.model_dump()
+    lead_data["client_ip"] = _get_client_ip(request)
+    saved = save_lead(lead_data, db_path=LEADS_DB_PATH)
+    send_telegram_notification(saved)
+    return {
+        "ok": True,
+        "id": saved["id"],
+        "message": "მოთხოვნა მიღებულია! პარტნიორი ბროკერი მალე დაგიკავშირდებათ.",
+    }
+
+
+@app.get("/api/admin/leads")
+def get_admin_leads(
+    limit: int = 100,
+    x_admin_key: str | None = Header(default=None, alias="X-Admin-Key"),
+) -> dict[str, Any]:
+    """Return captured leads protected by ``X-Admin-Key`` against ``ADMIN_API_KEY``."""
+    load_dotenv_file()
+    expected_key = os.environ.get("ADMIN_API_KEY", "").strip()
+    if not expected_key:
+        raise HTTPException(
+            status_code=403,
+            detail="ADMIN_API_KEY არ არის კონფიგურირებული სერვერზე.",
+        )
+    if not x_admin_key or not hmac.compare_digest(x_admin_key.strip(), expected_key):
+        raise HTTPException(
+            status_code=401,
+            detail="არასწორი ან არმითითებული X-Admin-Key.",
+        )
+    leads = list_leads(limit=limit, db_path=LEADS_DB_PATH)
+    return {"count": len(leads), "leads": leads}
