@@ -105,6 +105,8 @@ def _build_rule_based_analysis(
     shipping = calculation_result.get("shipping", {})
     repair = calculation_result.get("repair", {})
     all_in = calculation_result.get("all_in_total", {})
+    landed = calculation_result.get("landed_total", {})
+    customs_total = calculation_result.get("customs_total", {})
 
     age = int(customs.get("vehicle_age_years", 0) or 0)
     fuel = str(customs.get("fuel_type") or car_data.get("fuel_type") or "petrol").lower()
@@ -114,6 +116,10 @@ def _build_rule_based_analysis(
     is_operable = bool(car_data.get("is_operable", True))
     repair_mid = float(((repair.get("mid") or {}).get("usd")) or 0.0)
     all_in_mid = float(((all_in.get("mid") or {}).get("usd")) or 0.0)
+    landed_mid = float(((landed.get("mid") or {}).get("usd")) or 0.0)
+    customs_usd = float(customs_total.get("usd") or 0.0)
+    customs_share = (customs_usd / landed_mid) if landed_mid > 0 else 0.0
+    heavy_customs = (age > 6 and fuel != "electric") or customs_share >= 0.30
 
     verdict = str(market_comparison.get("verdict") or "no_market_data")
     savings_usd = market_comparison.get("savings_usd")
@@ -223,6 +229,13 @@ def _build_rule_based_analysis(
             f"მაღალი სავარაუდო რემონტი (${repair_mid:,.0f}) — დაამატე მინიმუმ 20% ფინანსური ბუფერი.",
         )
 
+    if customs_share >= 0.30:
+        score += 2
+        add_risk(
+            2,
+            f"მძიმე განბაჟება: შეადგენს ჩამოყვანის ღირებულების {customs_share * 100:.0f}%-ს (${customs_usd:,.0f}).",
+        )
+
     if shipping.get("is_fallback_state"):
         add_risk(
             8,
@@ -253,6 +266,11 @@ def _build_rule_based_analysis(
     else:
         risk_level = "low"
         headline = "დაბალი რისკის ვარიანტი — პარამეტრები საკმაოდ დაბალანსებულია."
+
+    # Calibration: heavy customs (>= 30% of landed) or > 6 yr (3× excise) must never be "low".
+    if heavy_customs and risk_level == "low":
+        risk_level = "medium"
+        headline = "საშუალო რისკი — განბაჟების წილი მაღალია (განიხილე 2020+ ანალოგი)."
 
     if verdict == "great_deal" and risk_level == "low":
         headline = "საინტერესო გარიგება დაბალი რისკით — შეგიძლია განიხილო ბიდი."

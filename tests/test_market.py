@@ -75,10 +75,21 @@ class TestMarketComparison:
     def test_catalog_and_presets_loaded(self) -> None:
         catalog = load_market_catalog()
         presets = get_vehicle_presets()
-        assert len(catalog) >= 25
+        assert len(catalog) >= 55
         assert len(presets) == len(catalog)
         labels = {p["label"] for p in presets}
-        assert {"Toyota Camry", "Toyota Prius", "Honda CR-V", "Tesla Model 3", "BMW 330i"}.issubset(labels)
+        assert {
+            "Toyota Camry",
+            "Toyota Prius",
+            "Honda CR-V",
+            "Tesla Model 3",
+            "BMW 330i",
+            "BMW X5",
+            "Audi Q5",
+            "Volkswagen Jetta",
+            "Jeep Wrangler",
+            "Porsche Macan",
+        }.issubset(labels)
 
     def test_great_deal_by_percentage_and_by_amount(self) -> None:
         # Toyota Camry 2021-2024 median = 19500

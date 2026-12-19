@@ -24,8 +24,12 @@ def test_root_serves_frontend_html() -> None:
     assert "text/html" in response.headers["content-type"]
     assert "AUTO DEAL CHECK" in response.text
     assert 'rel="icon" type="image/svg+xml"' in response.text
+    assert 'href="/"' in response.text
+    assert "tabBtnRec" in response.text
     assert "fxRefreshBtn" in response.text
     assert 'data-currency="gel"' in response.text
+    assert "myAutoSearchLink" in response.text
+    assert "heroInsight" in response.text
 
 
 def test_fx_refresh_clears_cache_and_returns_fresh_rate(

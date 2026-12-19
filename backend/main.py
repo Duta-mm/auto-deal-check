@@ -21,6 +21,7 @@ from backend.calculators.import_calculator import (
 from backend.customs.georgia import FuelType
 from backend.market.comparison import compare_with_georgian_market, get_vehicle_presets
 from backend.market.fx import clear_fx_cache, get_usd_to_gel_rate
+from backend.market.recommender import recommend_cars
 from backend.shipping.rates import (
     DEFAULT_SHIPPING_CONFIG,
     DestinationPort,
@@ -104,6 +105,16 @@ class AiReviewPayload(CalculatePayload):
 
     listing_notes: str = Field(default="", max_length=2000)
     images: list[AiImagePayload] = Field(default_factory=list, max_length=MAX_IMAGES)
+
+
+class RecommendPayload(BaseModel):
+    """Request body for ``POST /api/recommend``."""
+
+    query: str = Field(default="", max_length=500)
+    total_budget_usd: float | None = Field(default=None, gt=0, le=250000)
+    body_type: str | None = Field(default=None, max_length=20)
+    fuel_type: str | None = Field(default=None, max_length=20)
+    usd_to_gel_rate: float | None = Field(default=None, gt=0)
 
 
 def _extract_make_model(
@@ -300,6 +311,21 @@ def ai_review(payload: AiReviewPayload) -> dict[str, Any]:
             market_comparison=mc_dict,
             listing_notes=payload.listing_notes,
             images=images,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/api/recommend")
+def recommend(payload: RecommendPayload) -> dict[str, Any]:
+    """Recommend realistic US-import vehicles fitting the user's total budget."""
+    try:
+        return recommend_cars(
+            query=payload.query,
+            total_budget_usd=payload.total_budget_usd,
+            body_type=payload.body_type,
+            fuel_type=payload.fuel_type,
+            usd_to_gel_rate=payload.usd_to_gel_rate,
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc

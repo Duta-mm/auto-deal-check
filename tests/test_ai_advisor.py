@@ -152,6 +152,35 @@ class TestRuleBasedAdvisor:
         assert result["photo_notes"] is not None
         assert "წინასწარ" in result["photo_notes"]
 
+    def test_heavy_customs_or_over_6_years_never_low_risk(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setenv("GEMINI_API_KEY", "")
+        # Even with clean title + operable + great_deal, age > 6 forces >= medium
+        calc_old, market = _sample_calc_and_market(
+            age=7, fuel="petrol", repair_mid=0.0, verdict="great_deal"
+        )
+        res_old = analyze_deal(
+            {"is_clean_title": True, "is_operable": True, "fuel_type": "petrol"},
+            calc_old,
+            market,
+        )
+        assert res_old["risk_level"] in {"medium", "high"}
+
+        # Young car with customs >= 30% of landed cost also forces >= medium
+        calc_heavy, _ = _sample_calc_and_market(
+            age=4, fuel="petrol", repair_mid=0.0, verdict="great_deal"
+        )
+        calc_heavy["customs_total"]["usd"] = 4500.0
+        calc_heavy["landed_total"]["mid"]["usd"] = 12000.0
+        res_heavy = analyze_deal(
+            {"is_clean_title": True, "is_operable": True, "fuel_type": "petrol"},
+            calc_heavy,
+            market,
+        )
+        assert res_heavy["risk_level"] in {"medium", "high"}
+        assert any("განბაჟება" in r for r in res_heavy["risks"])
+
 
 class TestGeminiAdvisorMocked:
     def test_gemini_text_only_success(self, monkeypatch: pytest.MonkeyPatch) -> None:

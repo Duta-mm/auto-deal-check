@@ -1,0 +1,175 @@
+"""Tests for the budget-based AI car recommender and POST /api/recommend."""
+
+from __future__ import annotations
+
+import json
+
+import httpx
+import pytest
+from fastapi.testclient import TestClient
+
+import backend.main as main_module
+from backend.calculators.import_calculator import (
+    ImportCalculationRequest,
+    calculate_import_cost,
+)
+from backend.market.recommender import (
+    parse_preferences,
+    recommend_cars,
+    solve_max_auction_bid_usd,
+)
+
+client = TestClient(main_module.app)
+
+
+class TestPreferenceParsing:
+    def test_parses_georgian_hybrid_sedan_usd(self) -> None:
+        prefs = parse_preferences("მინდა ეკონომიური ჰიბრიდი სედანი 10,000$-მდე 2020+")
+        assert prefs["total_budget_usd"] == pytest.approx(10000.0)
+        assert prefs["body_type"] == "sedan"
+        assert prefs["fuel_type"] == "hybrid"
+        assert prefs["min_year"] == 2020
+        assert prefs["economy_preferred"] is True
+
+    def test_parses_gel_budget_and_family_suv(self) -> None:
+        prefs = parse_preferences("ოჯახის ჯიპი 40,500 ლარამდე", fx_rate=2.70)
+        assert prefs["total_budget_usd"] == pytest.approx(15000.0)
+        assert prefs["body_type"] == "suv"
+        assert prefs["family_preferred"] is True
+
+    def test_parses_electric_and_explicit_overrides(self) -> None:
+        prefs = parse_preferences(
+            "ელექტრომობილი 15k",
+            total_budget_usd=18000.0,
+            body_type="suv",
+        )
+        assert prefs["total_budget_usd"] == pytest.approx(18000.0)
+        assert prefs["body_type"] == "suv"
+        assert prefs["fuel_type"] == "electric"
+
+
+class TestReverseBidSolver:
+    def test_binary_search_stays_within_budget_and_tight(self) -> None:
+        budget = 14000.0
+        solved = solve_max_auction_bid_usd(
+            model_year=2022,
+            engine_cc=2500,
+            fuel_type="hybrid",
+            vehicle_size="sedan",
+            origin_state="GA",
+            repair_mid_usd=1500.0,
+            total_budget_usd=budget,
+            usd_to_gel_rate=2.70,
+        )
+        assert solved is not None
+        max_bid, result = solved
+        assert result.all_in_total.mid.usd <= budget
+
+        # Next $50 step must exceed the budget
+        higher = calculate_import_cost(
+            ImportCalculationRequest(
+                auction="copart",
+                hammer_price_usd=max_bid + 50.0,
+                origin_state="GA",
+                model_year=2022,
+                engine_cc=2500,
+                fuel_type="hybrid",
+                destination_port="poti",
+                vehicle_size="sedan",
+                usd_to_gel_rate=2.70,
+                repair_mid_usd=1500.0,
+                declaration_year=2026,
+            )
+        )
+        assert higher.all_in_total.mid.usd > budget
+
+    def test_returns_none_when_budget_too_low(self) -> None:
+        solved = solve_max_auction_bid_usd(
+            model_year=2018,
+            engine_cc=3500,
+            fuel_type="petrol",
+            vehicle_size="suv",
+            origin_state="CA",
+            repair_mid_usd=2500.0,
+            total_budget_usd=2000.0,
+            usd_to_gel_rate=2.70,
+        )
+        assert solved is None
+
+
+class TestRecommendCars:
+    def test_recommends_hybrids_within_budget(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setenv("GEMINI_API_KEY", "")
+        result = recommend_cars(
+            "ეკონომიური ჰიბრიდი $14,000-მდე",
+            usd_to_gel_rate=2.70,
+            use_gemini=False,
+        )
+        assert result["source"] == "rule_based"
+        recs = result["recommendations"]
+        assert len(recs) >= 1
+        assert len(recs) <= 6
+        for rec in recs:
+            assert rec["fuel_type"] == "hybrid"
+            assert rec["max_auction_bid_usd"] >= 1000.0
+            assert rec["estimated_total_usd"] <= 14000.0
+            assert rec["reason_ka"]
+
+    def test_recommends_electric_models(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setenv("GEMINI_API_KEY", "")
+        result = recommend_cars(
+            "ელექტრომობილი $19,000-მდე",
+            usd_to_gel_rate=2.70,
+            use_gemini=False,
+        )
+        recs = result["recommendations"]
+        assert len(recs) >= 1
+        assert all(r["fuel_type"] == "electric" for r in recs)
+
+    def test_gemini_refines_reasons_when_key_set(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setenv("GEMINI_API_KEY", "fake-key")
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            body = json.loads(request.content.decode("utf-8"))
+            prompt_text = body["contents"][0]["parts"][0]["text"]
+            # Return matching number of reasons
+            data_part = json.loads(prompt_text.split("\n")[-1])
+            reasons = [f"შესანიშნავი არჩევანი #{i + 1}" for i in range(len(data_part))]
+            return httpx.Response(
+                200,
+                json={
+                    "candidates": [
+                        {
+                            "content": {
+                                "parts": [{"text": json.dumps({"reasons": reasons}, ensure_ascii=False)}]
+                            }
+                        }
+                    ]
+                },
+            )
+
+        with httpx.Client(transport=httpx.MockTransport(handler)) as client_mock:
+            result = recommend_cars(
+                "2020+ სედანი $13,000-მდე",
+                usd_to_gel_rate=2.70,
+                gemini_client=client_mock,
+            )
+
+        assert result["source"] == "gemini"
+        assert result["recommendations"][0]["reason_ka"].startswith("შესანიშნავი არჩევანი")
+
+    def test_api_recommend_endpoint(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setenv("GEMINI_API_KEY", "")
+        response = client.post(
+            "/api/recommend",
+            json={
+                "query": "ოჯახის SUV $16,000-მდე",
+                "usd_to_gel_rate": 2.70,
+            },
+        )
+        assert response.status_code == 200
+        data = response.json()
+        assert data["parsed_preferences"]["body_type"] == "suv"
+        assert data["parsed_preferences"]["total_budget_usd"] == pytest.approx(16000.0)
+        assert len(data["recommendations"]) >= 1
+        assert all(r["vehicle_size"] == "suv" for r in data["recommendations"])
