@@ -5,7 +5,15 @@ from __future__ import annotations
 import httpx
 import pytest
 
-from backend.auctions.decoder import decode_vin, is_vin, parse_auction_url
+from backend.auctions.decoder import (
+    decode_vin,
+    estimate_repair_from_damage,
+    extract_vin_from_text,
+    fetch_copart_lot_details,
+    is_vin,
+    parse_auction_url,
+    smart_analyze_input,
+)
 
 
 def _make_mock_client(handler) -> httpx.Client:
@@ -179,3 +187,151 @@ class TestVinDecoder:
 
         assert decoded.ok is False
         assert decoded.error is not None
+
+
+class TestThreeLayerSmartFill:
+    def test_copart_live_lot_json_success_with_nhtsa_enrichment(self) -> None:
+        copart_url = "https://www.copart.com/lot/58492013/clean-title-2022-toyota-camry-se-ga-atlanta"
+
+        def copart_handler(request: httpx.Request) -> httpx.Response:
+            return httpx.Response(
+                200,
+                json={
+                    "data": {
+                        "lotDetails": {
+                            "fv": "4T1G11AK5NU123456",
+                            "hb": 7650,
+                            "lcy": 2022,
+                            "mkn": "TOYOTA",
+                            "lm": "Camry",
+                            "egn": "2.5L 4",
+                            "ft": "HYBRID",
+                            "locState": "GA",
+                            "dd": "Front End",
+                            "td": "CLEAN TITLE",
+                        }
+                    }
+                },
+            )
+
+        def nhtsa_handler(request: httpx.Request) -> httpx.Response:
+            return httpx.Response(
+                200,
+                json={
+                    "Results": [
+                        {
+                            "Make": "TOYOTA",
+                            "Model": "Camry",
+                            "ModelYear": "2022",
+                            "DisplacementCC": "2487",
+                            "ElectrificationLevel": "HEV",
+                            "FuelTypePrimary": "Gasoline",
+                            "BodyClass": "Sedan/Saloon",
+                            "VehicleType": "PASSENGER CAR",
+                        }
+                    ]
+                },
+            )
+
+        with _make_mock_client(copart_handler) as c_client, _make_mock_client(nhtsa_handler) as v_client:
+            result = smart_analyze_input(copart_url, copart_client=c_client, vin_client=v_client)
+
+        assert result["ok"] is True
+        assert result["source_layer"] == "copart_live"
+        f = result["fields"]
+        assert f["vin"] == "4T1G11AK5NU123456"
+        assert f["hammer_price_usd"] == pytest.approx(7650.0)
+        assert f["engine_cc"] == 2500
+        assert f["fuel_type"] == "hybrid"
+        assert f["vehicle_size"] == "sedan"
+        assert f["state"] == "GA"
+        assert f["title_type"] == "clean"
+        assert f["primary_damage"] == "Front End"
+        assert f["repair_mid_usd"] == 1800
+        assert result["damage_warning"] is not None
+
+    def test_copart_403_cloudflare_falls_back_to_catalog(self) -> None:
+        copart_url = "https://www.copart.com/lot/58492013/salvage-2022-toyota-camry-ga-atlanta"
+
+        def blocked_handler(request: httpx.Request) -> httpx.Response:
+            return httpx.Response(403, text="<html>Cloudflare</html>")
+
+        with _make_mock_client(blocked_handler) as c_client:
+            result = smart_analyze_input(copart_url, copart_client=c_client)
+
+        assert result["ok"] is True
+        assert result["source_layer"] == "catalog_fallback"
+        f = result["fields"]
+        assert f["auction"] == "copart"
+        assert f["lot_id"] == "58492013"
+        assert f["make"] == "Toyota"
+        assert f["model"] == "Camry"
+        assert f["year"] == 2022
+        assert f["state"] == "GA"
+        assert f["engine_cc"] == 2500
+        assert f["fuel_type"] == "petrol"
+        assert f["vehicle_size"] == "sedan"
+        assert f["market_price_usd"] == pytest.approx(19500.0)
+        assert any("მიუწვდომელია" in h for h in result["hints"])
+        assert any("ფსონი" in h for h in result["hints"])
+
+    def test_fetch_copart_lot_details_timeout_returns_none(self) -> None:
+        def timeout_handler(request: httpx.Request) -> httpx.Response:
+            raise httpx.ReadTimeout("timeout")
+
+        with _make_mock_client(timeout_handler) as client:
+            assert fetch_copart_lot_details("58492013", client=client) is None
+
+    @pytest.mark.parametrize(
+        ("text", "expected_severity", "expected_repair"),
+        [
+            ("Minor Dent/Scratches", "light", 800),
+            ("Normal Wear & Scratch", "light", 800),
+            ("Front End damage", "medium", 1800),
+            ("Rear End", "medium", 1800),
+            ("Left Side impact", "medium", 1800),
+            ("Rollover", "severe", 3500),
+            ("Water/Flood", "severe", 3500),
+            ("Burn - engine compartment", "severe", 3500),
+            ("All Over front and side", "severe", 3500),
+        ],
+    )
+    def test_damage_to_repair_mapping(
+        self, text: str, expected_severity: str, expected_repair: int
+    ) -> None:
+        assessment = estimate_repair_from_damage(text)
+        assert assessment is not None
+        assert assessment.severity == expected_severity
+        assert assessment.suggested_repair_usd == expected_repair
+        assert assessment.warning
+
+    def test_extract_vin_from_free_text_and_damage(self) -> None:
+        snippet = "Copart listing: 2022 Toyota Camry VIN 4T1G11AK5NU123456 - Water/Flood"
+        assert extract_vin_from_text(snippet) == "4T1G11AK5NU123456"
+
+        def nhtsa_handler(request: httpx.Request) -> httpx.Response:
+            return httpx.Response(
+                200,
+                json={
+                    "Results": [
+                        {
+                            "Make": "TOYOTA",
+                            "Model": "Camry",
+                            "ModelYear": "2022",
+                            "DisplacementCC": "2487",
+                            "FuelTypePrimary": "Gasoline",
+                            "BodyClass": "Sedan/Saloon",
+                            "VehicleType": "PASSENGER CAR",
+                        }
+                    ]
+                },
+            )
+
+        with _make_mock_client(nhtsa_handler) as v_client:
+            result = smart_analyze_input(snippet, vin_client=v_client)
+
+        assert result["input_type"] == "vin"
+        assert result["ok"] is True
+        assert result["fields"]["vin"] == "4T1G11AK5NU123456"
+        assert result["fields"]["repair_mid_usd"] == 3500
+        assert result["damage_warning"] is not None

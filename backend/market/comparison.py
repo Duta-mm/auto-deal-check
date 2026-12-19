@@ -104,6 +104,19 @@ def _match_model(entry: dict[str, Any], query_model: str) -> bool:
     return False
 
 
+def find_catalog_entry(
+    make: str | None,
+    model: str | None,
+) -> dict[str, Any] | None:
+    """Locate a matching catalog entry for ``(make, model)`` regardless of year."""
+    if not make or not model:
+        return None
+    for entry in load_market_catalog():
+        if _match_make(entry["make"], make) and _match_model(entry, model):
+            return entry
+    return None
+
+
 def find_market_price_range(
     make: str | None,
     model: str | None,
@@ -113,21 +126,17 @@ def find_market_price_range(
     if not make or not model or year is None:
         return None
 
-    for entry in load_market_catalog():
-        if not _match_make(entry["make"], make):
-            continue
-        if not _match_model(entry, model):
-            continue
-
-        ranges = entry.get("price_ranges", [])
-        if not ranges:
-            return None
-
-        for bracket in ranges:
-            if bracket["min_year"] <= year <= bracket["max_year"]:
-                return entry, bracket
-
+    entry = find_catalog_entry(make, model)
+    if entry is None:
         return None
+
+    ranges = entry.get("price_ranges", [])
+    if not ranges:
+        return None
+
+    for bracket in ranges:
+        if bracket["min_year"] <= year <= bracket["max_year"]:
+            return entry, bracket
 
     return None
 

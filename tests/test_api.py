@@ -23,6 +23,39 @@ def test_root_serves_frontend_html() -> None:
     assert response.status_code == 200
     assert "text/html" in response.headers["content-type"]
     assert "AUTO DEAL CHECK" in response.text
+    assert 'rel="icon" type="image/svg+xml"' in response.text
+    assert "fxRefreshBtn" in response.text
+    assert 'data-currency="gel"' in response.text
+
+
+def test_fx_refresh_clears_cache_and_returns_fresh_rate(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    cleared = False
+
+    def fake_clear() -> None:
+        nonlocal cleared
+        cleared = True
+
+    monkeypatch.setattr(main_module, "clear_fx_cache", fake_clear)
+    monkeypatch.setattr(
+        main_module,
+        "get_usd_to_gel_rate",
+        lambda force_refresh=False: ExchangeRateResult(
+            rate=2.7123,
+            source="nbg",
+            cached=False,
+            currency_date="2026-12-19T00:00:00.000Z",
+        ),
+    )
+
+    response = client.get("/api/fx/refresh")
+    assert response.status_code == 200
+    assert cleared is True
+    data = response.json()
+    assert data["usd_to_gel_rate"] == pytest.approx(2.7123)
+    assert data["rate_source"] == "nbg"
+    assert data["cached"] is False
 
 
 def test_presets_endpoint() -> None:
@@ -54,7 +87,11 @@ def test_options_endpoint_returns_live_nbg_rate(monkeypatch: pytest.MonkeyPatch)
     assert data["default_declaration_year"] == 2026
 
 
-def test_smart_fill_with_copart_url() -> None:
+def test_smart_fill_with_copart_url(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        "backend.auctions.decoder.fetch_copart_lot_details",
+        lambda lot_id, **kwargs: None,
+    )
     response = client.post(
         "/api/smart-fill",
         json={
@@ -65,19 +102,21 @@ def test_smart_fill_with_copart_url() -> None:
     data = response.json()
     assert data["input_type"] == "url"
     assert data["ok"] is True
+    assert data["source_layer"] == "catalog_fallback"
     assert data["fields"]["auction"] == "copart"
     assert data["fields"]["lot_id"] == "58492013"
     assert data["fields"]["year"] == 2022
     assert data["fields"]["make"] == "Toyota"
     assert data["fields"]["state"] == "GA"
     assert data["fields"]["title_type"] == "clean"
+    assert data["fields"]["engine_cc"] == 2500
+    assert data["fields"]["market_price_usd"] == pytest.approx(19500.0)
 
 
 def test_smart_fill_with_vin_mocked(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
-        main_module,
-        "decode_vin",
-        lambda vin: DecodedVin(
+        "backend.auctions.decoder.decode_vin",
+        lambda vin, **kwargs: DecodedVin(
             ok=True,
             vin=vin,
             make="Toyota",

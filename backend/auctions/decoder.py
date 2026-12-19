@@ -1,4 +1,4 @@
-"""Copart/IAAI auction URL parser and NHTSA vPIC VIN decoder."""
+"""Copart/IAAI auction URL parser, 3-layer smart enrichment, and NHTSA VIN decoder."""
 
 from __future__ import annotations
 
@@ -9,11 +9,29 @@ from urllib.parse import urlparse
 
 import httpx
 
+from backend.market.comparison import find_catalog_entry, find_market_price_range
+
 NHTSA_DECODE_URL = "https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/{vin}?format=json"
+COPART_LOT_DETAILS_URL = "https://www.copart.com/public/data/lotdetails/solr/{lot_id}"
 DEFAULT_VIN_TIMEOUT_SECONDS = 6.0
+DEFAULT_COPART_TIMEOUT_SECONDS = 4.0
+
+_STANDARD_HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+    ),
+    "Accept": "application/json, text/plain, */*",
+}
 
 _VIN_PATTERN = re.compile(r"^[A-HJ-NPR-Z0-9]{17}$")
+_VIN_SEARCH_PATTERN = re.compile(r"\b([A-HJ-NPR-Z0-9]{17})\b")
+_URL_SEARCH_PATTERN = re.compile(
+    r"(https?://[^\s]*?(?:copart|iaai)\.com[^\s]*|(?:www\.)?(?:copart|iaai)\.com/[^\s]+)",
+    re.IGNORECASE,
+)
 _YEAR_PATTERN = re.compile(r"^(19[89]\d|20[0-3]\d)$")
+_ENGINE_LITERS_PATTERN = re.compile(r"(\d\.\d)\s*L\b", re.IGNORECASE)
 
 _US_STATE_CODES: frozenset[str] = frozenset(
     {
@@ -43,6 +61,57 @@ _STOP_SLUG_TOKENS: frozenset[str] = frozenset(
         "cert", "bill", "of", "sale", "rebuilt", "junk", "mv907a", "run",
         "drive", "enhanced", "vehicles", "lot",
     }
+)
+
+# Order matters: check severe damage before medium and light.
+_DAMAGE_RULES: tuple[tuple[str, int, tuple[str, ...], str], ...] = (
+    (
+        "severe",
+        3500,
+        (
+            "rollover",
+            "water/flood",
+            "flood",
+            "water damage",
+            "burn",
+            "fire",
+            "all over",
+            "biohazard",
+            "frame damage",
+            "undercarriage",
+        ),
+        "მძიმე დაზიანება ({label}) — რეკომენდებულია $3,500+ სარეზერვო რემონტის გათვალისწინება და ფარული რისკების შემოწმება.",
+    ),
+    (
+        "medium",
+        1800,
+        (
+            "front end",
+            "rear end",
+            "right side",
+            "left side",
+            "side",
+            "front",
+            "rear",
+            "mechanical",
+        ),
+        "საშუალო დაზიანება ({label}) — სავარაუდო საწყისი რემონტი ~$1,800 (ზუსტი ფასი დამოკიდებულია ფარულ დაზიანებაზე).",
+    ),
+    (
+        "light",
+        800,
+        (
+            "minor dent/scratches",
+            "minor dent/scratch",
+            "minor dents/scratches",
+            "minor dent",
+            "scratch",
+            "normal wear",
+            "hail",
+            "vandalism",
+        ),
+        "მსუბუქი დაზიანება ({label}) — სავარაუდო კოსმეტიკური რემონტი ~$800.",
+    ),
 )
 
 
@@ -84,6 +153,16 @@ class DecodedVin:
         return asdict(self)
 
 
+@dataclass(frozen=True)
+class DamageAssessment:
+    """Suggested repair estimate and warning derived from damage keywords."""
+
+    severity: str  # "light" | "medium" | "severe"
+    label: str
+    suggested_repair_usd: int
+    warning: str
+
+
 def normalize_vin(text: str) -> str:
     """Normalize a VIN candidate string (strip whitespace and uppercase)."""
     return text.strip().upper()
@@ -96,12 +175,51 @@ def is_vin(text: str) -> bool:
     return bool(_VIN_PATTERN.match(normalize_vin(text)))
 
 
+def extract_vin_from_text(text: str) -> str | None:
+    """Find and return the first 17-character ISO 3779 VIN embedded in free text."""
+    if not isinstance(text, str) or not text.strip():
+        return None
+    match = _VIN_SEARCH_PATTERN.search(text.upper())
+    return match.group(1) if match else None
+
+
+def extract_auction_url_from_text(text: str) -> str | None:
+    """Find and return the first Copart or IAAI URL embedded in free text."""
+    if not isinstance(text, str) or not text.strip():
+        return None
+    match = _URL_SEARCH_PATTERN.search(text)
+    if not match:
+        return None
+    return match.group(1).rstrip(".,);]")
+
+
+def estimate_repair_from_damage(text: str | None) -> DamageAssessment | None:
+    """Map Copart/IAAI damage terms to an indicative repair cost and warning."""
+    if not text or not isinstance(text, str):
+        return None
+    lower = text.lower()
+    for severity, amount, keywords, template in _DAMAGE_RULES:
+        for kw in keywords:
+            if kw in lower:
+                label = kw.title()
+                return DamageAssessment(
+                    severity=severity,
+                    label=label,
+                    suggested_repair_usd=amount,
+                    warning=template.format(label=label),
+                )
+    return None
+
+
 def _format_make(raw: str) -> str:
     cleaned = raw.strip()
     lower = cleaned.lower()
     if lower in _ACRONYM_MAKES:
         return _ACRONYM_MAKES[lower]
-    return " ".join(part.capitalize() if not part.isupper() or len(part) > 3 else part for part in cleaned.split())
+    return " ".join(
+        part.capitalize() if not part.isupper() or len(part) > 3 else part
+        for part in cleaned.split()
+    )
 
 
 def _format_slug_make(token: str) -> str:
@@ -143,7 +261,6 @@ def _parse_slug_details(slug: str) -> dict[str, Any]:
     if not after_year:
         return result
 
-    # Locate the US state token (usually right before the city/yard name).
     state_idx: int | None = None
     for idx in range(len(after_year) - 1, 0, -1):
         candidate = after_year[idx].upper()
@@ -156,7 +273,6 @@ def _parse_slug_details(slug: str) -> dict[str, Any]:
     vehicle_tokens = [t for t in vehicle_tokens if t not in _STOP_SLUG_TOKENS]
 
     if vehicle_tokens:
-        # Handle two-word makes like "land rover" or "mercedes benz".
         if len(vehicle_tokens) >= 2 and f"{vehicle_tokens[0]}-{vehicle_tokens[1]}" in _ACRONYM_MAKES:
             result["make"] = _ACRONYM_MAKES[f"{vehicle_tokens[0]}-{vehicle_tokens[1]}"]
             model_tokens = vehicle_tokens[2:]
@@ -174,11 +290,7 @@ def _parse_slug_details(slug: str) -> dict[str, Any]:
 
 
 def parse_auction_url(url: str) -> ParsedAuctionUrl:
-    """Parse a Copart or IAAI lot URL into structured auction fields.
-
-    Raises:
-        ValueError: If ``url`` is empty or not a supported Copart/IAAI URL.
-    """
+    """Parse a Copart or IAAI lot URL into structured auction fields."""
     if not isinstance(url, str) or not url.strip():
         raise ValueError("აუქციონის ბმული ცარიელია.")
 
@@ -227,6 +339,132 @@ def parse_auction_url(url: str) -> ParsedAuctionUrl:
         state=slug_data.get("state"),
         title_type=slug_data.get("title_type"),
     )
+
+
+def _extract_engine_cc_from_text(engine_text: str | None) -> int | None:
+    if not engine_text:
+        return None
+    match = _ENGINE_LITERS_PATTERN.search(engine_text)
+    if not match:
+        return None
+    try:
+        return int(round(float(match.group(1)) * 1000 / 10) * 10)
+    except ValueError:
+        return None
+
+
+def _map_copart_fuel(raw_fuel: str | None) -> str | None:
+    if not raw_fuel:
+        return None
+    lower = raw_fuel.strip().lower()
+    if "electric" in lower and "hybrid" not in lower:
+        return "electric"
+    if "hybrid" in lower or "plug-in" in lower or "phev" in lower:
+        return "hybrid"
+    if "diesel" in lower:
+        return "diesel"
+    if any(tok in lower for tok in ("gas", "petrol", "flex", "e85")):
+        return "petrol"
+    return None
+
+
+def _extract_state_code(raw_state: str | None, yard_name: str | None = None) -> str | None:
+    for source in (raw_state, yard_name):
+        if not source:
+            continue
+        match = re.match(r"^\s*([A-Za-z]{2})(?:\b|\s*-)", source)
+        if match:
+            code = match.group(1).upper()
+            if code in _US_STATE_CODES:
+                return code
+    return None
+
+
+def fetch_copart_lot_details(
+    lot_id: str,
+    *,
+    timeout: float = DEFAULT_COPART_TIMEOUT_SECONDS,
+    client: httpx.Client | None = None,
+) -> dict[str, Any] | None:
+    """Attempt to read public Copart lot details JSON; return ``None`` if unavailable."""
+    if not lot_id or not lot_id.isdigit():
+        return None
+
+    url = COPART_LOT_DETAILS_URL.format(lot_id=lot_id)
+    try:
+        if client is not None:
+            response = client.get(url, timeout=timeout, headers=_STANDARD_HEADERS)
+        else:
+            with httpx.Client(timeout=timeout, headers=_STANDARD_HEADERS) as http_client:
+                response = http_client.get(url)
+        if response.status_code != 200:
+            return None
+        payload = response.json()
+    except (httpx.HTTPError, ValueError):
+        return None
+
+    if not isinstance(payload, dict):
+        return None
+    details = (payload.get("data") or {}).get("lotDetails")
+    if not isinstance(details, dict):
+        return None
+
+    vin_raw = str(details.get("fv") or details.get("vin") or "").strip().upper()
+    vin = vin_raw if is_vin(vin_raw) else None
+
+    bid_val: float | None = None
+    for key in ("hb", "la", "currentBid", "highBid"):
+        raw = details.get(key)
+        if raw is not None:
+            try:
+                num = float(raw)
+                if num > 0:
+                    bid_val = round(num, 2)
+                    break
+            except (TypeError, ValueError):
+                continue
+
+    year: int | None = None
+    raw_year = details.get("lcy") or details.get("year")
+    if raw_year is not None:
+        try:
+            y = int(raw_year)
+            if 1900 <= y <= 2100:
+                year = y
+        except (TypeError, ValueError):
+            pass
+
+    raw_make = str(details.get("mkn") or details.get("make") or "").strip()
+    raw_model = str(details.get("lm") or details.get("lmd") or details.get("model") or "").strip()
+    raw_engine = str(details.get("egn") or details.get("engine") or "").strip()
+    raw_fuel = str(details.get("ft") or details.get("fuel") or "").strip()
+    fuel_type = _map_copart_fuel(raw_fuel)
+    engine_cc = 0 if fuel_type == "electric" else _extract_engine_cc_from_text(raw_engine)
+    state_code = _extract_state_code(
+        str(details.get("locState") or details.get("st") or ""),
+        str(details.get("yn") or ""),
+    )
+
+    primary_damage = str(details.get("dd") or details.get("primaryDamage") or "").strip() or None
+    raw_title = str(details.get("td") or details.get("ts") or details.get("titleType") or "").lower()
+    title_type: str | None = None
+    if "clean" in raw_title and "salvage" not in raw_title:
+        title_type = "clean"
+    elif "salvage" in raw_title:
+        title_type = "salvage"
+
+    return {
+        "vin": vin,
+        "hammer_price_usd": bid_val,
+        "year": year,
+        "make": _format_make(raw_make) if raw_make else None,
+        "model": raw_model or None,
+        "engine_cc": engine_cc,
+        "fuel_type": fuel_type,
+        "state": state_code,
+        "primary_damage": primary_damage,
+        "title_type": title_type,
+    }
 
 
 def _extract_engine_cc(row: dict[str, Any], fuel_type: str | None) -> int | None:
@@ -386,4 +624,149 @@ def decode_vin(
         vehicle_size=vehicle_size,
         body_class=body_class,
         error=None,
+    )
+
+
+def smart_analyze_input(
+    input_text: str,
+    *,
+    copart_client: httpx.Client | None = None,
+    vin_client: httpx.Client | None = None,
+) -> dict[str, Any]:
+    """3-layer smart extractor for Copart/IAAI URLs, VINs, and pasted lot text."""
+    text = (input_text or "").strip()
+    if not text:
+        raise ValueError("შეიყვანეთ 17-სიმბოლოიანი VIN კოდი ან Copart/IAAI ბმული.")
+
+    url_candidate = extract_auction_url_from_text(text)
+    embedded_vin = extract_vin_from_text(text)
+    text_damage = estimate_repair_from_damage(text)
+
+    if url_candidate:
+        parsed = parse_auction_url(url_candidate)
+        fields: dict[str, Any] = parsed.to_dict()
+        hints: list[str] = []
+        source_layer = "url_only"
+        damage_warning: str | None = None
+
+        # Layer 1: Copart public lot JSON (best-effort; never raises on 403/timeout)
+        copart_live: dict[str, Any] | None = None
+        if parsed.auction == "copart" and parsed.lot_id:
+            copart_live = fetch_copart_lot_details(parsed.lot_id, client=copart_client)
+            if copart_live is not None:
+                source_layer = "copart_live"
+                for key, val in copart_live.items():
+                    if val is not None and (fields.get(key) is None or key in ("make", "model", "title_type")):
+                        fields[key] = val
+                hints.append("Copart-ის ლოტიდან მონაცემები ავტომატურად ჩაიტვირთა.")
+
+        # If a VIN was found in Copart JSON or pasted text, enrich technical fields via NHTSA.
+        resolved_vin = fields.get("vin") or embedded_vin
+        if resolved_vin:
+            fields["vin"] = resolved_vin
+            vin_info = decode_vin(resolved_vin, client=vin_client)
+            if vin_info.ok:
+                for key in ("make", "model", "year", "engine_cc", "fuel_type", "vehicle_size"):
+                    val = getattr(vin_info, key)
+                    if val is not None and fields.get(key) is None:
+                        fields[key] = val
+                hints.append("ტექნიკური მონაცემები შეივსო NHTSA VIN ბაზიდან.")
+
+        # Layer 2: Graceful catalog fallback when Copart data wasn't available or specs are missing.
+        catalog_used = False
+        entry = find_catalog_entry(fields.get("make"), fields.get("model"))
+        if entry is not None:
+            if fields.get("engine_cc") is None:
+                fields["engine_cc"] = entry["default_engine_cc"]
+                catalog_used = True
+            if fields.get("fuel_type") is None:
+                fields["fuel_type"] = entry["default_fuel_type"]
+                catalog_used = True
+            if fields.get("vehicle_size") is None:
+                fields["vehicle_size"] = entry["default_vehicle_size"]
+                catalog_used = True
+
+            price_match = find_market_price_range(
+                fields.get("make"), fields.get("model"), fields.get("year")
+            )
+            if price_match is not None:
+                fields["market_price_usd"] = float(price_match[1]["median_usd"])
+                catalog_used = True
+
+        if parsed.auction == "copart" and parsed.lot_id and copart_live is None:
+            source_layer = "catalog_fallback" if catalog_used else "url_only"
+            hints.append(
+                "Copart-ის პირდაპირი მონაცემები ამჯერად მიუწვდომელია — ველები შეივსო ლინკიდან"
+                + (" და მოდელის კატალოგიდან." if catalog_used else ".")
+            )
+        elif parsed.auction == "iaai" and catalog_used:
+            source_layer = "catalog_fallback"
+            hints.append("IAAI ლინკის მონაცემები გამდიდრდა მოდელის კატალოგიდან.")
+
+        # Layer 3: Damage keyword -> suggested repair estimate & warning.
+        damage_source = fields.get("primary_damage") or text
+        assessment = estimate_repair_from_damage(damage_source) or text_damage
+        if assessment is not None:
+            fields["primary_damage"] = fields.get("primary_damage") or assessment.label
+            fields["repair_mid_usd"] = assessment.suggested_repair_usd
+            fields["damage_severity"] = assessment.severity
+            damage_warning = assessment.warning
+            hints.append(f"დაზიანების მიხედვით შემოთავაზებულია რემონტი: ${assessment.suggested_repair_usd:,}.")
+
+        if fields.get("hammer_price_usd") is None:
+            hints.append("გთხოვთ დააზუსტოთ აუქციონის მიმდინარე ფსონი ($).")
+
+        return {
+            "input_type": "url",
+            "ok": True,
+            "source_layer": source_layer,
+            "fields": fields,
+            "hints": hints,
+            "damage_warning": damage_warning,
+            "error": None,
+        }
+
+    if is_vin(text) or embedded_vin:
+        target_vin = normalize_vin(text) if is_vin(text) else embedded_vin
+        assert target_vin is not None
+        decoded = decode_vin(target_vin, client=vin_client)
+        fields = decoded.to_dict()
+        hints = []
+        damage_warning = None
+
+        if text_damage is not None:
+            fields["primary_damage"] = text_damage.label
+            fields["repair_mid_usd"] = text_damage.suggested_repair_usd
+            fields["damage_severity"] = text_damage.severity
+            damage_warning = text_damage.warning
+            hints.append(f"დაზიანების მიხედვით შემოთავაზებულია რემონტი: ${text_damage.suggested_repair_usd:,}.")
+
+        return {
+            "input_type": "vin",
+            "ok": decoded.ok,
+            "source_layer": "nhtsa_vin",
+            "fields": fields,
+            "hints": hints,
+            "damage_warning": damage_warning,
+            "error": decoded.error,
+        }
+
+    if text_damage is not None:
+        return {
+            "input_type": "damage",
+            "ok": True,
+            "source_layer": "text_damage",
+            "fields": {
+                "primary_damage": text_damage.label,
+                "repair_mid_usd": text_damage.suggested_repair_usd,
+                "damage_severity": text_damage.severity,
+            },
+            "hints": [f"დაზიანების მიხედვით შემოთავაზებულია რემონტი: ${text_damage.suggested_repair_usd:,}."],
+            "damage_warning": text_damage.warning,
+            "error": None,
+        }
+
+    raise ValueError(
+        "ტექსტი ვერ ამოიცნო. შეიყვანეთ 17-სიმბოლოიანი VIN კოდი, Copart/IAAI-ის ბმული "
+        "ან დაზიანების აღწერა (მაგ. Front End, Minor Dent, Water/Flood)."
     )

@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AUTO DEAL CHECK — ავტომობილის იმპორტის კალკულატორი</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563EB'/%3E%3Cpath d='M32 12L48 18V31C48 42.2 40.9 50.6 32 54C23.1 50.6 16 42.2 16 31V18L32 12Z' fill='none' stroke='%23FFFFFF' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M25 32.5L30 37.5L40 26.5' fill='none' stroke='%23FFFFFF' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -137,6 +138,73 @@
 
     .fx-dot.fallback {
       background: var(--amber);
+    }
+
+    .fx-refresh-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: inline-grid;
+      place-items: center;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0;
+      margin-left: 2px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .fx-refresh-btn:hover {
+      background: #E2E8F0;
+      color: var(--brand);
+    }
+
+    .fx-refresh-btn.spinning {
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .currency-toggle {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 999px;
+      background: #F1F5F9;
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+
+    .cur-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .cur-btn.active {
+      background: var(--brand);
+      color: #fff;
+      box-shadow: 0 1px 4px rgba(37, 99, 235, 0.25);
+    }
+
+    .hero-top-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     /* Main Layout */
@@ -926,7 +994,12 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <div class="brand-mark">AD</div>
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M32 8L50 15V31C50 43.4 42 52.8 32 56.5C22 52.8 14 43.4 14 31V15L32 8Z" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M23.5 32.5L29.5 38.5L41.5 25.5" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
         <div class="brand-text">
           <h1>AUTO DEAL CHECK</h1>
           <p>Buy smarter. Import smarter.</p>
@@ -936,6 +1009,7 @@
         <div id="nbgBadge" class="fx-badge">
           <span id="nbgDot" class="fx-dot"></span>
           <span id="nbgText">NBG: 1$ = 2.70 ₾</span>
+          <button id="fxRefreshBtn" class="fx-refresh-btn" type="button" title="NBG კურსის განახლება" aria-label="NBG კურსის განახლება">↻</button>
         </div>
       </div>
     </div>
@@ -1128,7 +1202,13 @@
       <section id="heroCard" class="card hero-card">
         <div class="hero-top">
           <span id="verdictBadge" class="verdict-badge no_market_data">ითვლის...</span>
-          <span id="heroVehicle" class="hero-vehicle"></span>
+          <div class="hero-top-right">
+            <span id="heroVehicle" class="hero-vehicle"></span>
+            <div class="currency-toggle" role="group" aria-label="ვალუტის გადამრთველი">
+              <button type="button" class="cur-btn active" data-currency="usd" aria-pressed="true">$ USD</button>
+              <button type="button" class="cur-btn" data-currency="gel" aria-pressed="false">₾ GEL</button>
+            </div>
+          </div>
         </div>
         <p id="verdictText" class="hero-verdict-text">მიმდინარეობს ხარჯების დათვლა...</p>
 
@@ -1253,6 +1333,9 @@
       make: "Toyota",
       model: "Camry",
       fuel_type: "hybrid",
+      displayCurrency: "usd",
+      lastResult: null,
+      damageWarning: null,
       presets: [],
       defaultFx: 2.70,
       debounceTimer: null,
@@ -1265,6 +1348,39 @@
     const fmtUsdExact = (v) => `$${Number(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     const fmtGel = (v) => `${Math.round(Number(v)).toLocaleString("en-US")} ₾`;
     const fmtGelExact = (v) => `${Number(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ₾`;
+
+    function fmtShortDate(iso) {
+      if (!iso) return "";
+      const match = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/);
+      return match ? `${match[3]}.${match[2]}` : "";
+    }
+
+    function updateNbgBadge(rate, source, rateDate) {
+      const dateStr = fmtShortDate(rateDate);
+      const suffix = source === "fallback" ? " (სარეზ.)" : (dateStr ? ` · ${dateStr}` : "");
+      $("nbgText").textContent = `NBG: 1$ = ${Number(rate).toFixed(2)} ₾${suffix}`;
+      $("nbgDot").classList.toggle("fallback", source === "fallback");
+    }
+
+    function setDisplayCurrency(currency) {
+      state.displayCurrency = currency === "gel" ? "gel" : "usd";
+      document.querySelectorAll(".cur-btn").forEach((btn) => {
+        const active = btn.dataset.currency === state.displayCurrency;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-pressed", String(active));
+      });
+      if (state.lastResult) {
+        renderResult(state.lastResult);
+      }
+    }
+
+    function fmtPrimary(usdVal, fx) {
+      return state.displayCurrency === "gel" ? fmtGel(Number(usdVal) * fx) : fmtUsd(usdVal);
+    }
+
+    function fmtSecondary(usdVal, fx) {
+      return state.displayCurrency === "gel" ? fmtUsd(usdVal) : fmtGel(Number(usdVal) * fx);
+    }
 
     function setFuel(fuel) {
       state.fuel_type = fuel;
@@ -1333,6 +1449,7 @@
       $("title_type").value = "salvage";
       $("steering").value = "lhd";
       $("is_inoperable").checked = false;
+      state.damageWarning = null;
       syncRepairPills();
       highlightPresetChip(preset.id);
       updateActiveModelLabel();
@@ -1392,12 +1509,13 @@
     }
 
     function renderResult(data) {
+      state.lastResult = data;
       const fx = Number(data.usd_to_gel_rate);
+      const isGel = state.displayCurrency === "gel";
       const toGel = (usd) => Number(usd) * fx;
       const toUsd = (gel) => Number(gel) / fx;
       const mc = data.market_comparison;
 
-      // Update NBG badge if custom rate differs or keep source synced
       const hero = $("heroCard");
       hero.classList.remove("loading", "verdict-great_deal", "verdict-borderline", "verdict-overpriced");
       if (mc && ["great_deal", "borderline", "overpriced"].includes(mc.verdict)) {
@@ -1417,24 +1535,30 @@
 
       // Concise verdict text
       if (mc && mc.savings_usd !== null && mc.savings_pct !== null) {
+        const savingAbs = Math.abs(mc.savings_usd);
+        const savingText = isGel ? fmtGel(savingAbs * fx) : fmtUsd(savingAbs);
         if (mc.savings_usd > 0) {
-          $("verdictText").textContent = `ზოგავ ~${fmtUsd(mc.savings_usd)}-ს (${mc.savings_pct}%) ქართულ ბაზართან შედარებით`;
+          $("verdictText").textContent = `ზოგავ ~${savingText}-ს (${mc.savings_pct}%) ქართულ ბაზართან შედარებით`;
         } else {
-          $("verdictText").textContent = `ჩამოყვანა ~${fmtUsd(Math.abs(mc.savings_usd))}-ით (${Math.abs(mc.savings_pct)}%) ძვირია ადგილობრივ ფასზე`;
+          $("verdictText").textContent = `ჩამოყვანა ~${savingText}-ით (${Math.abs(mc.savings_pct)}%) ძვირია ადგილობრივ ფასზე`;
         }
       } else if (mc) {
         $("verdictText").textContent = mc.verdict_description;
       }
 
-      // Hero figures
-      $("heroUsd").textContent = fmtUsd(data.all_in_total.mid.usd);
-      $("heroGel").textContent = `≈ ${fmtGel(data.all_in_total.mid.gel)}`;
-      $("heroRange").textContent = `${fmtUsd(data.all_in_total.low.usd)} – ${fmtUsd(data.all_in_total.high.usd)}`;
-      $("heroLanded").textContent = fmtUsd(data.landed_total.mid.usd);
+      // Hero figures (respecting USD | GEL toggle)
+      $("heroUsd").textContent = isGel ? fmtGel(data.all_in_total.mid.gel) : fmtUsd(data.all_in_total.mid.usd);
+      $("heroGel").textContent = isGel ? `≈ ${fmtUsd(data.all_in_total.mid.usd)}` : `≈ ${fmtGel(data.all_in_total.mid.gel)}`;
+      $("heroRange").textContent = isGel
+        ? `${fmtGel(data.all_in_total.low.gel)} – ${fmtGel(data.all_in_total.high.gel)}`
+        : `${fmtUsd(data.all_in_total.low.usd)} – ${fmtUsd(data.all_in_total.high.usd)}`;
+      $("heroLanded").textContent = isGel
+        ? fmtGel(data.landed_total.mid.gel)
+        : fmtUsd(data.landed_total.mid.usd);
 
       // Market hint in left panel
       if (mc && mc.market_source === "catalog" && mc.market_median_usd) {
-        $("marketHint").textContent = `საორიენტ. ${fmtUsd(mc.market_median_usd)} (${mc.matched_year_range})`;
+        $("marketHint").textContent = `საორიენტ. ${fmtPrimary(mc.market_median_usd, fx)} (${mc.matched_year_range})`;
       } else {
         $("marketHint").textContent = "სურვილისამებრ (MyAuto)";
       }
@@ -1447,10 +1571,10 @@
         const mkt = Number(mc.market_median_usd);
         const maxVal = Math.max(imp, mkt, 1);
 
-        $("compareImportLabel").textContent = fmtUsd(imp);
+        $("compareImportLabel").textContent = fmtPrimary(imp, fx);
         $("compareMarketLabel").textContent = mc.market_source === "catalog"
-          ? `${fmtUsd(mkt)} (${fmtUsd(mc.market_low_usd)}–${fmtUsd(mc.market_high_usd)})`
-          : fmtUsd(mkt);
+          ? `${fmtPrimary(mkt, fx)} (${fmtPrimary(mc.market_low_usd, fx)}–${fmtPrimary(mc.market_high_usd, fx)})`
+          : fmtPrimary(mkt, fx);
         $("compareMarketTitle").textContent = mc.market_source === "custom"
           ? "ქართულ ბაზარზე (შენი ფასი)"
           : "ქართულ ბაზარზე (საშ.)";
@@ -1480,26 +1604,29 @@
       $("barCustoms").style.width = `${(customsUsd / sumAll) * 100}%`;
       $("barRepair").style.width = `${(repairUsd / sumAll) * 100}%`;
 
-      $("grpCarUsd").textContent = fmtUsd(carUsd);
-      $("grpCarGel").textContent = fmtGel(carGel);
-      $("grpCarMeta").textContent = `${data.auction_fees.auction.toUpperCase()} საკომისიო: ${fmtUsd(data.auction_fees_total.usd)}`;
+      $("grpCarUsd").textContent = isGel ? fmtGel(carGel) : fmtUsd(carUsd);
+      $("grpCarGel").textContent = isGel ? fmtUsd(carUsd) : fmtGel(carGel);
+      $("grpCarMeta").textContent = `${data.auction_fees.auction.toUpperCase()} საკომისიო: ${fmtPrimary(data.auction_fees_total.usd, fx)}`;
 
-      $("grpShipUsd").textContent = fmtUsd(shipUsd);
-      $("grpShipGel").textContent = fmtGel(shipGel);
+      $("grpShipUsd").textContent = isGel ? fmtGel(shipGel) : fmtUsd(shipUsd);
+      $("grpShipGel").textContent = isGel ? fmtUsd(shipUsd) : fmtGel(shipGel);
       $("grpShipMeta").textContent = `${data.shipping.origin_state} → ${data.shipping.destination_port === "batumi" ? "ბათუმი" : "ფოთი"}`;
 
-      $("grpCustomsUsd").textContent = fmtUsd(customsUsd);
-      $("grpCustomsGel").textContent = fmtGel(customsGel);
+      $("grpCustomsUsd").textContent = isGel ? fmtGel(customsGel) : fmtUsd(customsUsd);
+      $("grpCustomsGel").textContent = isGel ? fmtUsd(customsUsd) : fmtGel(customsGel);
       $("grpCustomsMeta").textContent = `გადასახადი ${fmtGel(data.customs.tax_total_gel)} + ${fmtGel(data.customs.clearance_fees_total_gel)}`;
 
-      $("grpRepairUsd").textContent = fmtUsd(repairUsd);
-      $("grpRepairGel").textContent = fmtGel(repairGel);
+      $("grpRepairUsd").textContent = isGel ? fmtGel(repairGel) : fmtUsd(repairUsd);
+      $("grpRepairGel").textContent = isGel ? fmtUsd(repairUsd) : fmtGel(repairGel);
       $("grpRepairMeta").textContent = repairUsd > 0
-        ? `${fmtUsd(data.repair.low.usd)} – ${fmtUsd(data.repair.high.usd)}`
+        ? `${fmtPrimary(data.repair.low.usd, fx)} – ${fmtPrimary(data.repair.high.usd, fx)}`
         : "რემონტის გარეშე";
 
       // Block 3: Smart Warnings
       const warnings = [];
+      if (state.damageWarning) {
+        warnings.push(`⚠️ ${state.damageWarning}`);
+      }
       const cu = data.customs;
       if (cu.vehicle_age_years > 6 && cu.fuel_type !== "electric") {
         warnings.push(
@@ -1730,10 +1857,24 @@
           }
         }
 
+        if (typeof f.hammer_price_usd === "number" && f.hammer_price_usd > 0) {
+          $("hammer_price_usd").value = Math.round(f.hammer_price_usd);
+          summary.push(fmtUsd(f.hammer_price_usd));
+        }
+        if (typeof f.repair_mid_usd === "number" && f.repair_mid_usd >= 0) {
+          $("repair_mid_usd").value = f.repair_mid_usd;
+          syncRepairPills();
+        }
+        state.damageWarning = data.damage_warning || null;
+
         highlightPresetChip("");
         $("presetSelect").value = "";
         updateActiveModelLabel();
-        showSmartPill(`✓ ამოიცნო: ${summary.join(" · ") || "მონაცემები შეივსო"}`, true);
+
+        const hintTail = Array.isArray(data.hints) && data.hints.length > 0
+          ? ` — ${data.hints.join(" ")}`
+          : "";
+        showSmartPill(`✓ ამოიცნო: ${summary.join(" · ") || "მონაცემები შეივსო"}${hintTail}`, true);
         runCalculation(true);
       } catch (err) {
         showSmartPill("სერვერთან დაკავშირება ვერ მოხერხდა.", false);
@@ -1818,6 +1959,29 @@
         if (picked) applyPreset(picked);
       });
 
+      $("fxRefreshBtn").addEventListener("click", async () => {
+        const btn = $("fxRefreshBtn");
+        btn.classList.add("spinning");
+        btn.disabled = true;
+        try {
+          const res = await fetch("/api/fx/refresh");
+          if (res.ok) {
+            const fxData = await res.json();
+            state.defaultFx = Number(fxData.usd_to_gel_rate || 2.70);
+            $("usd_to_gel_rate").value = state.defaultFx.toFixed(2);
+            updateNbgBadge(state.defaultFx, fxData.rate_source, fxData.rate_date);
+            runCalculation(true);
+          }
+        } finally {
+          btn.classList.remove("spinning");
+          btn.disabled = false;
+        }
+      });
+
+      document.querySelectorAll(".cur-btn").forEach((btn) => {
+        btn.addEventListener("click", () => setDisplayCurrency(btn.dataset.currency));
+      });
+
       // Load options & presets in parallel
       try {
         const [optRes, preRes] = await Promise.all([
@@ -1829,8 +1993,7 @@
 
         state.defaultFx = Number(opts.default_usd_to_gel_rate || 2.70);
         $("usd_to_gel_rate").value = state.defaultFx.toFixed(2);
-        $("nbgText").textContent = `NBG: 1$ = ${state.defaultFx.toFixed(2)} ₾${opts.rate_source === "fallback" ? " (სარეზ.)" : ""}`;
-        $("nbgDot").classList.toggle("fallback", opts.rate_source === "fallback");
+        updateNbgBadge(state.defaultFx, opts.rate_source, opts.rate_date);
 
         const stSelect = $("origin_state");
         stSelect.innerHTML = "";

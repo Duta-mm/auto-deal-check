@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
-from backend.auctions.decoder import decode_vin, is_vin, parse_auction_url
+from backend.auctions.decoder import smart_analyze_input
 from backend.auctions.fees import AuctionHouse
 from backend.calculators.import_calculator import (
     DEFAULT_CALCULATOR_CONFIG,
@@ -19,7 +19,7 @@ from backend.calculators.import_calculator import (
 )
 from backend.customs.georgia import FuelType
 from backend.market.comparison import compare_with_georgian_market, get_vehicle_presets
-from backend.market.fx import get_usd_to_gel_rate
+from backend.market.fx import clear_fx_cache, get_usd_to_gel_rate
 from backend.shipping.rates import (
     DEFAULT_SHIPPING_CONFIG,
     DestinationPort,
@@ -170,44 +170,26 @@ def get_options() -> dict[str, Any]:
     }
 
 
+@app.get("/api/fx/refresh")
+def refresh_fx_rate() -> dict[str, Any]:
+    """Clear the FX cache and fetch a fresh USD/GEL rate from NBG."""
+    clear_fx_cache()
+    fx = get_usd_to_gel_rate(force_refresh=True)
+    return {
+        "usd_to_gel_rate": fx.rate,
+        "rate_source": fx.source,
+        "rate_date": fx.currency_date,
+        "cached": fx.cached,
+    }
+
+
 @app.post("/api/smart-fill")
 def smart_fill(payload: SmartFillPayload) -> dict[str, Any]:
-    """Recognize either a 17-char VIN or a Copart/IAAI URL and extract form fields."""
-    text = payload.input_text.strip()
-    if not text:
-        raise HTTPException(
-            status_code=400,
-            detail="შეიყვანეთ 17-სიმბოლოიანი VIN კოდი ან Copart/IAAI ბმული.",
-        )
-
-    if is_vin(text):
-        decoded = decode_vin(text)
-        return {
-            "input_type": "vin",
-            "ok": decoded.ok,
-            "fields": decoded.to_dict(),
-            "error": decoded.error,
-        }
-
-    if "copart.com" in text.lower() or "iaai.com" in text.lower():
-        try:
-            parsed = parse_auction_url(text)
-        except ValueError as exc:
-            raise HTTPException(status_code=400, detail=str(exc)) from exc
-        return {
-            "input_type": "url",
-            "ok": True,
-            "fields": parsed.to_dict(),
-            "error": None,
-        }
-
-    raise HTTPException(
-        status_code=400,
-        detail=(
-            "ტექსტი ვერ ამოიცნო. შეიყვანეთ სწორი 17-სიმბოლოიანი VIN კოდი "
-            "(I, O, Q-ის გარეშე) ან Copart/IAAI-ის ბმული."
-        ),
-    )
+    """3-layer smart extraction from Copart/IAAI URL, VIN, or pasted lot text."""
+    try:
+        return smart_analyze_input(payload.input_text)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @app.post("/api/calculate")
