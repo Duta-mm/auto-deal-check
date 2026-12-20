@@ -38,14 +38,23 @@ class TestPreferenceParsing:
         assert prefs["family_preferred"] is True
 
     def test_parses_electric_and_explicit_overrides(self) -> None:
+        # Budget written explicitly in query text ALWAYS overrides slider value
         prefs = parse_preferences(
             "ელექტრომობილი 15k",
             total_budget_usd=18000.0,
             body_type="suv",
         )
-        assert prefs["total_budget_usd"] == pytest.approx(18000.0)
+        assert prefs["total_budget_usd"] == pytest.approx(15000.0)
         assert prefs["body_type"] == "suv"
         assert prefs["fuel_type"] == "electric"
+
+        # Without a budget in query text, explicit slider value is respected
+        prefs_slider = parse_preferences(
+            "ელექტრომობილი",
+            total_budget_usd=18000.0,
+            body_type="suv",
+        )
+        assert prefs_slider["total_budget_usd"] == pytest.approx(18000.0)
 
     @pytest.mark.parametrize(
         ("query", "expected_make", "expected_model", "expected_body"),
@@ -283,3 +292,105 @@ class TestRecommendCars:
         assert "mansNModels=41.1089" in first["myauto_search_url"]
         assert "რეალურად ჯდება ბიუჯეტში" in captured_prompt["text"]
         assert "Camry" in captured_prompt["text"]
+
+    @pytest.mark.parametrize(
+        ("query", "expected_usd"),
+        [
+            ("10 000 დოლარამდე", 10000.0),
+            ("10,000$", 10000.0),
+            ("10.000 დოლარი", 10000.0),
+            ("10k სედანი", 10000.0),
+            ("10კ ჰიბრიდი", 10000.0),
+            ("8-10 ათასი", 10000.0),
+            ("25 000 ლარამდე", round(25000.0 / 2.59, 0)),
+            ("25000 ₾", round(25000.0 / 2.59, 0)),
+            ("25 ათას ლარამდე", round(25000.0 / 2.59, 0)),
+        ],
+    )
+    def test_advanced_georgian_budget_parsing_overrides_slider(
+        self, query: str, expected_usd: float
+    ) -> None:
+        prefs = parse_preferences(query, fx_rate=2.59, total_budget_usd=18000.0)
+        assert prefs["total_budget_usd"] == pytest.approx(expected_usd)
+
+    def test_low_budget_returns_closest_alternatives_and_min_budget(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setenv("GEMINI_API_KEY", "")
+        result = recommend_cars(
+            "ელექტრომობილი 4000 დოლარამდე",
+            usd_to_gel_rate=2.59,
+            use_gemini=False,
+        )
+        assert result["parsed_budget_usd"] == pytest.approx(4000.0)
+        assert result["recommendations"] == []
+        alts = result["closest_alternatives"]
+        assert 1 <= len(alts) <= 3
+        assert result["min_realistic_budget_usd"] is not None
+        assert result["min_realistic_budget_usd"] > 4000.0
+        for alt in alts:
+            assert alt["fuel_type"] == "electric"
+            assert alt["over_budget_usd"] > 0
+
+
+class TestModelReliability:
+    def test_reliability_module_profiles_and_fallbacks(self) -> None:
+        from backend.market.reliability import get_model_reliability
+
+        prius = get_model_reliability("Toyota", "Prius")
+        assert prius["matched_scope"] == "model"
+        assert prius["reliability_score"] == "მაღალი"
+        assert any("ბატარე" in x for x in prius["known_issues"])
+
+        nissan = get_model_reliability("Nissan", "Rogue")
+        assert nissan["reliability_score"] == "ყურადღება საჭიროა"
+        assert any("CVT" in x for x in nissan["known_issues"])
+
+        bmw = get_model_reliability("BMW", "328i")
+        assert any("N20" in x for x in bmw["known_issues"])
+
+        brand_fb = get_model_reliability("Hyundai", "SomeNewModel")
+        assert brand_fb["matched_scope"] == "brand"
+        assert brand_fb["pre_buy_check"]
+
+        general_fb = get_model_reliability("UnknownMake", "UnknownModel")
+        assert general_fb["matched_scope"] == "general"
+
+    def test_calculate_and_max_bid_include_reliability(self) -> None:
+        calc_res = client.post(
+            "/api/calculate",
+            json={
+                "make": "Toyota",
+                "model": "Prius",
+                "auction": "copart",
+                "hammer_price_usd": 6500,
+                "origin_state": "GA",
+                "model_year": 2021,
+                "engine_cc": 1800,
+                "fuel_type": "hybrid",
+                "usd_to_gel_rate": 2.59,
+            },
+        )
+        assert calc_res.status_code == 200
+        rel = calc_res.json()["reliability"]
+        assert rel["reliability_score"] == "მაღალი"
+        assert len(rel["known_issues"]) >= 2
+
+        mb_res = client.post(
+            "/api/max-bid",
+            json={
+                "target_total_budget_usd": 14000,
+                "make": "Honda",
+                "model": "Civic",
+                "auction": "copart",
+                "origin_state": "GA",
+                "model_year": 2021,
+                "engine_cc": 1500,
+                "fuel_type": "petrol",
+                "usd_to_gel_rate": 2.59,
+            },
+        )
+        assert mb_res.status_code == 200
+        mb_calc = mb_res.json()["calculation"]
+        assert mb_calc["reliability"]["matched_scope"] == "model"
+        assert any("1.5T" in x for x in mb_calc["reliability"]["known_issues"])

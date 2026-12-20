@@ -57,6 +57,7 @@ from backend.market.fx import (
 )
 from backend.market.live_search import search_live_georgian_listings
 from backend.market.recommender import recommend_cars
+from backend.market.reliability import get_model_reliability
 from backend.shipping.rates import (
     DEFAULT_SHIPPING_CONFIG,
     DestinationPort,
@@ -602,6 +603,7 @@ def _run_calculation_and_comparison(
     response["vehicle_label"] = payload.vehicle_label.strip() if payload.vehicle_label else None
     mc_dict = market_comparison.to_dict()
     response["market_comparison"] = mc_dict
+    response["reliability"] = get_model_reliability(resolved_make, resolved_model)
     return response, mc_dict
 
 

@@ -23,8 +23,17 @@ logger = logging.getLogger(__name__)
 DEFAULT_BUDGET_USD = 12000.0
 MIN_REALISTIC_BID_USD = 1000.0
 
+_BUDGET_RANGE_RE = re.compile(
+    r"(?P<low>\d{1,3}(?:[.,\s]\d{3})+|\d+(?:[.,]\d+)?)\s*[-–—]\s*"
+    r"(?P<prefix>\$|usd\s*)?(?P<high>\d{1,3}(?:[.,\s]\d{3})+|\d+(?:[.,]\d+)?)\s*"
+    r"(?P<k>k|კ|ათას\w*)?\s*(?P<suffix>\$|usd|დოლარ\w*|₾|gel|ლარ\w*)?",
+    re.IGNORECASE,
+)
 _BUDGET_CURRENCY_RE = re.compile(
-    r"(?P<prefix>\$|usd\s*)?(?P<num>\d{1,3}(?:[,\s]\d{3})+|\d+(?:\.\d+)?)\s*(?P<k>k|ათასი|ათას)?\s*(?P<suffix>\$|usd|დოლარ\w*|₾|gel|ლარ\w*)?",
+    r"(?P<prefix>\$|usd\s*|₾\s*)?"
+    r"(?P<num>\d{1,3}(?:[.,\s]\d{3})+|\d+(?:[.,]\d+)?)"
+    r"\s*(?P<k>k|კ|ათას\w*)?"
+    r"\s*(?P<suffix>\$|usd|დოლარ\w*|₾|gel|ლარ\w*)?",
     re.IGNORECASE,
 )
 _YEAR_PLUS_RE = re.compile(r"\b(20[12]\d)\s*(?:\+|წლიდან|-დან)")
@@ -80,9 +89,45 @@ _SLANG_MAKES: tuple[tuple[tuple[str, ...], str], ...] = (
 )
 
 
+def _normalize_number_token(raw: str) -> float | None:
+    cleaned = raw.strip().replace("\u00a0", " ")
+    # Dot/comma/space used as thousands separator (e.g. 10.000, 10,000, 10 000, 1 250 000)
+    if re.fullmatch(r"\d{1,3}(?:[.,\s]\d{3})+", cleaned):
+        cleaned = re.sub(r"[.,\s]", "", cleaned)
+    else:
+        cleaned = cleaned.replace(" ", "").replace(",", ".")
+    try:
+        return float(cleaned)
+    except ValueError:
+        return None
+
+
+def _is_gel_token(prefix: str, suffix: str) -> bool:
+    """Detect GEL currency strictly — must NEVER misclassify Georgian 'დოლარ*' (contains 'ლარ')!"""
+    combined = f"{prefix} {suffix}".lower()
+    if any(usd_tok in combined for usd_tok in ("$", "usd", "დოლარ")):
+        return False
+    return bool(re.search(r"(?:₾|\bgel\b|\bლარ\w*)", combined))
+
+
 def _parse_budget_usd(text: str, fx_rate: float) -> float | None:
     if not text:
         return None
+
+    # 1) Ranges like "8-10 ათასი", "8–10k", "$8,000-$10,000" -> take upper bound
+    for match in _BUDGET_RANGE_RE.finditer(text):
+        prefix = (match.group("prefix") or "").strip().lower()
+        suffix = (match.group("suffix") or "").strip().lower()
+        k_tok = (match.group("k") or "").strip().lower()
+        val = _normalize_number_token(match.group("high"))
+        if val is None:
+            continue
+        if k_tok:
+            val *= 1000.0
+        if not prefix and not suffix and not k_tok and 1990 <= val <= 2030:
+            continue
+        if 1000 <= val <= 250000:
+            return round(val / fx_rate, 0) if _is_gel_token(prefix, suffix) else round(val, 0)
 
     best_with_currency: float | None = None
     best_plain: float | None = None
@@ -91,23 +136,20 @@ def _parse_budget_usd(text: str, fx_rate: float) -> float | None:
         prefix = (match.group("prefix") or "").strip().lower()
         suffix = (match.group("suffix") or "").strip().lower()
         k_tok = (match.group("k") or "").strip().lower()
-        num_str = re.sub(r"[,\s]", "", match.group("num"))
-
-        try:
-            val = float(num_str)
-        except ValueError:
+        val = _normalize_number_token(match.group("num"))
+        if val is None:
             continue
 
         if k_tok:
             val *= 1000.0
 
+        # Skip standalone model years (e.g. 2020, 2021) when no currency/multiplier attached
         if not prefix and not suffix and not k_tok and 1990 <= val <= 2030:
             continue
         if val < 1000 or val > 250000:
             continue
 
-        is_gel = any(tok in suffix for tok in ("₾", "gel", "ლარ"))
-        usd_val = round(val / fx_rate, 0) if is_gel else round(val, 0)
+        usd_val = round(val / fx_rate, 0) if _is_gel_token(prefix, suffix) else round(val, 0)
 
         if prefix or suffix or k_tok:
             best_with_currency = usd_val
@@ -121,7 +163,7 @@ def _parse_budget_usd(text: str, fx_rate: float) -> float | None:
 def parse_preferences(
     query: str = "",
     *,
-    fx_rate: float = 2.70,
+    fx_rate: float = 2.59,
     total_budget_usd: float | None = None,
     body_type: str | None = None,
     fuel_type: str | None = None,
@@ -130,12 +172,13 @@ def parse_preferences(
     text = (query or "").strip()
     lower = text.lower()
 
-    parsed_budget = (
-        round(float(total_budget_usd), 2)
-        if total_budget_usd is not None and total_budget_usd > 0
-        else _parse_budget_usd(text, fx_rate)
-    )
-    if parsed_budget is None:
+    # Priority: a budget written explicitly in free-text query ALWAYS overrides the slider!
+    query_budget = _parse_budget_usd(text, fx_rate)
+    if query_budget is not None:
+        parsed_budget = query_budget
+    elif total_budget_usd is not None and total_budget_usd > 0:
+        parsed_budget = round(float(total_budget_usd), 2)
+    else:
         parsed_budget = DEFAULT_BUDGET_USD
 
     # Detect specific Georgian-slang model requests first (e.g. „ჯი კლასი“)
@@ -598,9 +641,81 @@ def recommend_cars(
     candidates.sort(key=lambda item: (item[0], item[1]), reverse=True)
     top_recs = [rec for _, _, rec in candidates[:top_n]]
 
+    # Zero dead-end guarantee: if exact budget yields 0 cars, compute closest realistic alternatives
+    closest_alternatives: list[dict[str, Any]] = []
+    min_realistic_budget_usd: float | None = None
+    if not top_recs:
+        alt_pool: list[tuple[float, dict[str, Any]]] = []
+        for entry in load_market_catalog():
+            if wanted_body != "any" and entry["default_vehicle_size"] != wanted_body:
+                continue
+            if wanted_fuel != "any" and entry["default_fuel_type"] != wanted_fuel:
+                continue
+            picked = _pick_target_year(entry, min_year)
+            if picked is None:
+                continue
+            year, bracket = picked
+            realistic_bid = max(MIN_REALISTIC_BID_USD, float(entry["default_hammer_price_usd"]) * 0.72)
+            calc_res = calculate_import_cost(
+                ImportCalculationRequest(
+                    auction="copart",
+                    hammer_price_usd=round(realistic_bid, 0),
+                    origin_state="GA",
+                    model_year=year,
+                    engine_cc=int(entry["default_engine_cc"]),
+                    fuel_type=entry["default_fuel_type"],
+                    destination_port="poti",
+                    vehicle_size=entry["default_vehicle_size"],
+                    usd_to_gel_rate=fx_rate,
+                    repair_mid_usd=float(entry["default_repair_mid_usd"]),
+                    declaration_year=2026,
+                )
+            )
+            total_usd = round(calc_res.all_in_total.mid.usd, 2)
+            over_usd = round(max(0.0, total_usd - budget), 2)
+            market_median = float(bracket["median_usd"])
+            alt_pool.append(
+                (
+                    total_usd,
+                    {
+                        "id": entry["id"],
+                        "make": entry["make"],
+                        "model": entry["model"],
+                        "year": year,
+                        "engine_cc": int(entry["default_engine_cc"]),
+                        "fuel_type": entry["default_fuel_type"],
+                        "vehicle_size": entry["default_vehicle_size"],
+                        "origin_state": "GA",
+                        "auction": "copart",
+                        "repair_mid_usd": float(entry["default_repair_mid_usd"]),
+                        "max_auction_bid_usd": round(realistic_bid, 0),
+                        "estimated_total_usd": total_usd,
+                        "estimated_total_gel": round(calc_res.all_in_total.mid.gel, 2),
+                        "georgian_market_median_usd": market_median,
+                        "estimated_savings_usd": round(market_median - total_usd, 2),
+                        "customs_usd": round(calc_res.customs_total.usd, 2),
+                        "over_budget_usd": over_usd,
+                        "copart_search_url": build_copart_search_url(entry["make"], entry["model"], year),
+                        "myauto_search_url": build_myauto_search_url(entry["make"], entry["model"], year),
+                    },
+                )
+            )
+        alt_pool.sort(key=lambda pair: pair[0])
+        closest_alternatives = [item for _, item in alt_pool[:3]]
+        if closest_alternatives:
+            import math
+            raw_min = closest_alternatives[0]["estimated_total_usd"]
+            min_realistic_budget_usd = float(math.ceil(raw_min / 500.0) * 500)
+
     advisor_reply = _build_default_advisor_reply(query, prefs, top_recs)
+    if not top_recs and min_realistic_budget_usd is not None and not (req_model and prefs["requested_min_realistic_usd"]):
+        advisor_reply = (
+            f"${budget:,.0f} ბიუჯეტით ზუსტი ვარიანტი ვერ მოიძებნა, მაგრამ ქვემოთ ნახეთ "
+            f"{len(closest_alternatives)} უახლოესი რეალური ალტერნატივა "
+            f"(მინიმალური რეალური ბიუჯეტი: ~${min_realistic_budget_usd:,.0f})."
+        )
     source = "rule_based"
-    if use_gemini:
+    if use_gemini and top_recs:
         gemini_reply, ok = _refine_with_gemini(query, prefs, top_recs, client=gemini_client)
         if ok:
             source = "gemini"
@@ -611,7 +726,10 @@ def recommend_cars(
         "source": source,
         "advisor_reply_ka": advisor_reply,
         "parsed_preferences": prefs,
+        "parsed_budget_usd": budget,
         "usd_to_gel_rate": fx_rate,
         "rate_source": rate_source,
         "recommendations": top_recs,
+        "closest_alternatives": closest_alternatives,
+        "min_realistic_budget_usd": min_realistic_budget_usd,
     }

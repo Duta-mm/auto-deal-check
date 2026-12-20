@@ -409,6 +409,13 @@ def test_frontend_seo_disclaimer_lead_cta_and_contrast() -> None:
         "შედარება მოცემულია სუფთა/აღდგენილი მანქანების საბაზრო ფასთან",
         "დეტალური რემონტის დასათვლელად ატვირთე 1–3 ფოტო და დააჭირე AI ანალიზს",
         "<strong>AUTO DEAL CHECK</strong> —",
+        'min="5000" max="35000" step="500"',
+        'id="reliabilityCard"',
+        "რას მიაქციო ყურადღება",
+        "გადათვალე 2020 წელზე",
+        "მაქსიმალური გონივრული ფსონი",
+        "closest_alternatives",
+        "recClosestBox",
     ):
         assert feat_marker in html, f"Missing feature marker: {feat_marker}"
     assert "2.70" not in html
