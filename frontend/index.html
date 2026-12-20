@@ -14,12 +14,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f8fafc;
+      --bg: #f3f6fc;
       --surface: #ffffff;
-      --surface-soft: #f8fafc;
-      --border: #e2e8f0;
+      --surface-soft: #f8fbff;
+      --border: rgba(37, 99, 235, 0.12);
       --border-strong: #cbd5e1;
-      --text: #0f172a;
+      --text: #1e293b;
       --text-secondary: #334155;
       --muted: #475569;
       --accent: #2563eb;
@@ -34,10 +34,10 @@
       --red: #b91c1c;
       --red-soft: #fef2f2;
       --red-border: #fecaca;
-      --radius: 16px;
-      --radius-sm: 10px;
-      --shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
-      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+      --radius: 20px;
+      --radius-sm: 12px;
+      --shadow: 0 10px 30px rgba(30, 64, 175, 0.07);
+      --shadow-md: 0 14px 36px rgba(30, 64, 175, 0.14);
     }
 
     * { box-sizing: border-box; }
@@ -70,20 +70,24 @@
       outline-offset: 2px;
     }
 
-    /* ===== Topbar ===== */
+    /* ===== Royal Blue Hero Band + Transparent Topbar ===== */
+    .hero-band {
+      background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #3b82f6 100%);
+      color: #ffffff;
+      padding-bottom: 62px;
+    }
+
     .topbar {
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
+      background: transparent;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      position: static;
       z-index: 30;
     }
 
     .topbar-inner {
       max-width: 1120px;
       margin: 0 auto;
-      padding: 12px 20px;
+      padding: 13px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -95,31 +99,32 @@
       align-items: center;
       gap: 10px;
       text-decoration: none;
-      color: var(--text);
+      color: #ffffff;
       min-width: 0;
     }
 
     .brand-mark {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: var(--text);
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(6px);
       display: grid;
       place-items: center;
       flex-shrink: 0;
     }
 
     .brand-name {
-      font-size: 0.96rem;
+      font-size: 0.98rem;
       font-weight: 800;
-      color: var(--text);
+      color: #ffffff;
       white-space: nowrap;
       letter-spacing: 0.01em;
     }
 
     .brand-sub {
-      font-size: 0.74rem;
-      color: var(--muted);
+      font-size: 0.76rem;
+      color: rgba(255, 255, 255, 0.82);
       white-space: nowrap;
     }
 
@@ -127,11 +132,12 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 5px 8px 5px 11px;
+      padding: 5px 7px 5px 12px;
       border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface-soft);
-      color: var(--text-secondary);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(6px);
+      color: #ffffff;
       font-size: 0.78rem;
       font-weight: 600;
       font-variant-numeric: tabular-nums;
@@ -142,26 +148,26 @@
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: #10b981;
+      background: #4ade80;
       flex-shrink: 0;
     }
 
-    .fx-dot.fallback { background: var(--amber); }
+    .fx-dot.fallback { background: #fbbf24; }
 
     .fx-refresh-btn {
       width: 28px;
       height: 28px;
       border-radius: 50%;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-secondary);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
       display: grid;
       place-items: center;
       cursor: pointer;
       padding: 0;
     }
 
-    .fx-refresh-btn:hover { color: var(--accent); border-color: #93c5fd; }
+    .fx-refresh-btn:hover { background: rgba(255, 255, 255, 0.30); }
     .fx-refresh-btn.spinning svg { animation: spin 0.8s linear infinite; }
 
     @keyframes spin { to { transform: rotate(360deg); } }
@@ -169,51 +175,167 @@
     /* ===== Hero Header ===== */
     .hero-intro {
       max-width: 1120px;
-      margin: 24px auto 18px;
+      margin: 22px auto 0;
       padding: 0 20px;
     }
 
     .hero-intro h1 {
       margin: 0;
-      font-size: 26px;
+      font-size: 28px;
       font-weight: 800;
-      color: var(--text);
+      color: #ffffff;
       line-height: 1.25;
       letter-spacing: normal;
     }
 
     .hero-intro p {
       margin: 6px 0 0;
-      font-size: 14px;
-      color: var(--muted);
+      font-size: 14.5px;
+      color: rgba(255, 255, 255, 0.88);
       line-height: 1.5;
     }
 
-    /* ===== Workspace Grid ===== */
+    /* ===== Workspace Grid (overlaps blue hero band by -36px) ===== */
     .workspace {
       max-width: 1120px;
-      margin: 0 auto;
+      margin: -36px auto 0;
       padding: 0 20px 32px;
       display: grid;
       grid-template-columns: minmax(0, 410px) minmax(0, 1fr);
       gap: 20px;
       align-items: start;
+      position: relative;
+      z-index: 5;
     }
 
     .left-stack,
     .right-stack {
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 16px;
       min-width: 0;
     }
 
     .card {
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 1px solid rgba(37, 99, 235, 0.10);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
-      padding: 20px;
+      padding: 22px;
+    }
+
+    /* Collapsible VIN / Link bar (clean 1-line link) */
+    .vin-toggle-btn {
+      width: 100%;
+      min-height: 40px;
+      margin-top: 10px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px dashed rgba(37, 99, 235, 0.35);
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: background 0.15s;
+    }
+
+    .vin-toggle-btn:hover { background: #dbeafe; }
+
+    .vin-drawer {
+      display: none;
+      margin-top: 8px;
+    }
+
+    .vin-drawer.open { display: block; }
+
+    /* Smooth royal-blue price slider */
+    .price-big-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .price-big-input-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .price-big-prefix {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .price-big-input {
+      width: 100% !important;
+      border: 1.5px solid rgba(37, 99, 235, 0.25) !important;
+      background: var(--accent-soft) !important;
+      color: var(--accent-hover) !important;
+      font-size: 1.48rem !important;
+      font-weight: 800 !important;
+      font-variant-numeric: tabular-nums !important;
+      padding: 6px 12px !important;
+      border-radius: 12px !important;
+    }
+
+    .price-slider {
+      width: 100%;
+      height: 8px;
+      margin: 6px 0 4px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .slider-scale {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 14px;
+    }
+
+    /* Quick 1-tap year chips */
+    .year-chips {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .year-chip {
+      min-height: 40px;
+      padding: 0 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+      transition: all 0.15s;
+    }
+
+    .year-chip:hover { border-color: #93c5fd; color: var(--accent); }
+    .year-chip.active {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .custom-year-wrap {
+      margin-top: 8px;
     }
 
     /* ===== Inputs & Controls ===== */
@@ -730,17 +852,31 @@
     .history-chip-cmp.in-compare { color: var(--cta); background: #ecfdf5; }
     .history-chip-del:hover { color: var(--red); background: var(--red-soft); }
 
-    /* ===== Executive Result Card ===== */
+    /* ===== Airy Result Card (Soft Sky-Blue Top + White Bottom) ===== */
     .hero-card {
-      border-top: 4px solid var(--border-strong);
-      padding: 22px;
-      transition: opacity 0.15s ease, border-color 0.2s ease;
+      padding: 0;
+      overflow: hidden;
+      transition: opacity 0.15s ease;
+    }
+
+    .hero-top-panel {
+      background: #f8fbff;
+      padding: 22px 22px 18px;
+      border-bottom: 1px solid rgba(37, 99, 235, 0.10);
+    }
+
+    .hero-bottom-panel {
+      padding: 18px 22px 22px;
     }
 
     .hero-card.loading { opacity: 0.72; }
-    .hero-card.verdict-great_deal { border-top-color: #059669; }
-    .hero-card.verdict-borderline { border-top-color: #d97706; }
-    .hero-card.verdict-overpriced { border-top-color: #dc2626; }
+    .hero-card.verdict-great_deal .hero-top-panel { background: linear-gradient(180deg, #f0fdf8 0%, #f8fbff 100%); }
+    .hero-card.verdict-borderline .hero-top-panel { background: linear-gradient(180deg, #fffdf5 0%, #f8fbff 100%); }
+    .hero-card.verdict-overpriced .hero-top-panel { background: linear-gradient(180deg, #fef7f7 0%, #f8fbff 100%); }
+
+    .hero-usd {
+      color: #1d4ed8;
+    }
 
     .hero-head {
       display: flex;
@@ -1069,8 +1205,8 @@
     }
 
     .seg { height: 100%; transition: width 0.25s ease; }
-    .seg.car { background: #0f172a; }
-    .seg.ship { background: #2563eb; }
+    .seg.car { background: #2563eb; }
+    .seg.ship { background: #6366f1; }
     .seg.customs { background: #0ea5e9; }
     .seg.repair { background: #f59e0b; }
 
@@ -1706,17 +1842,19 @@
 
     @media (max-width: 768px) {
       body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
-      .topbar { position: static; }
+      .hero-band { padding-bottom: 52px; }
       .topbar-inner { padding: 10px 14px; }
       .brand-sub { display: none; }
-      .hero-intro { margin: 14px auto 12px; padding: 0 14px; }
+      .hero-intro { margin: 14px auto 0; padding: 0 14px; }
       .hero-intro h1 { font-size: 21px; }
-      .workspace { padding: 0 14px 20px; gap: 12px; }
-      .left-stack, .right-stack { gap: 12px; }
-      .card { padding: 15px; }
-      .hero-card { padding: 16px 15px; }
+      .workspace { margin-top: -32px; padding: 0 14px 20px; gap: 14px; }
+      .left-stack, .right-stack { gap: 14px; }
+      .card { padding: 16px; border-radius: 18px; }
+      .hero-card { padding: 0; }
+      .hero-top-panel { padding: 16px 15px 14px; }
+      .hero-bottom-panel { padding: 14px 15px 16px; }
       .hero-usd { font-size: 2rem; }
-      .price-year-grid { grid-template-columns: 1fr; }
+      .year-chips { grid-template-columns: repeat(3, 1fr); }
       .hero-actions-row { grid-template-columns: 1fr 1fr; }
       .ai-two-col { grid-template-columns: 1fr; }
       .ai-controls { flex-direction: column; }
@@ -1758,7 +1896,7 @@
     @media print {
       @page { size: A4; margin: 12mm; }
       body { background: #fff !important; padding: 0 !important; font-size: 11px !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-      .topbar, .hero-intro, .left-stack, .lead-cta-card, #aiAccordion, .hero-actions-row, .currency-toggle, .no-market-actions, .btn-switch-2020, .mobile-sticky-bar, .compare-floating-bar, .compare-toast, .modal-backdrop, .footer-actions, .accordion-trigger, .wakeup-banner, .skeleton-stack { display: none !important; }
+      .topbar, .hero-band, .hero-intro, .left-stack, .lead-cta-card, #aiAccordion, .hero-actions-row, .currency-toggle, .no-market-actions, .btn-switch-2020, .mobile-sticky-bar, .compare-floating-bar, .compare-toast, .modal-backdrop, .footer-actions, .accordion-trigger, .wakeup-banner, .skeleton-stack { display: none !important; }
       .print-report-header { display: flex !important; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid var(--text); padding-bottom: 10px; margin-bottom: 14px; }
       .print-brand-title { font-size: 17px; font-weight: 800; margin: 0; }
       .print-brand-sub { font-size: 10.5px; color: var(--muted); margin: 2px 0 0; }
@@ -1771,84 +1909,110 @@
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a href="/" class="brand" id="brandHomeLink" title="საწყისზე დაბრუნება">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 64 64" width="22" height="22" fill="none">
-            <path d="M32 10L49 17V31C49 43 41.5 51.2 32 55C22.5 51.2 15 43 15 31V17L32 10Z" stroke="#FFFFFF" stroke-width="4.5" stroke-linejoin="round"/>
-            <path d="M24 32.5L29.5 38L40 26.5" stroke="#10B981" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </span>
-        <span>
-          <span class="brand-name">AUTO DEAL CHECK</span>
-          <span class="brand-sub"> · აშშ → საქართველო</span>
-        </span>
-      </a>
+  <div class="hero-band">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="/" class="brand" id="brandHomeLink" title="საწყისზე დაბრუნება">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="22" height="22" fill="none">
+              <path d="M32 10L49 17V31C49 43 41.5 51.2 32 55C22.5 51.2 15 43 15 31V17L32 10Z" stroke="#FFFFFF" stroke-width="4.5" stroke-linejoin="round"/>
+              <path d="M24 32.5L29.5 38L40 26.5" stroke="#4ADE80" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span>
+            <span class="brand-name">AUTO DEAL CHECK</span>
+            <span class="brand-sub"> · აშშ → საქართველო</span>
+          </span>
+        </a>
 
-      <div id="nbgBadge" class="fx-badge">
-        <span id="nbgDot" class="fx-dot"></span>
-        <span id="nbgText">NBG კურსი იტვირთება...</span>
-        <button id="fxRefreshBtn" class="fx-refresh-btn" type="button" title="ეროვნული ბანკის კურსის განახლება" aria-label="ეროვნული ბანკის კურსის განახლება">
-          <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-        </button>
+        <div id="nbgBadge" class="fx-badge">
+          <span id="nbgDot" class="fx-dot"></span>
+          <span id="nbgText">NBG კურსი იტვირთება...</span>
+          <button id="fxRefreshBtn" class="fx-refresh-btn" type="button" title="ეროვნული ბანკის კურსის განახლება" aria-label="ეროვნული ბანკის კურსის განახლება">
+            <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          </button>
+        </div>
       </div>
-    </div>
-  </header>
+    </header>
 
-  <section class="hero-intro">
-    <h1>გაიგე რეალური ფასი, სანამ აუქციონზე ივაჭრებ</h1>
-    <p>2026 წლის განბაჟება, ტრანსპორტირება, აუქციონის საკომისიო და რემონტი — ერთ ეკრანზე.</p>
-  </section>
+    <section class="hero-intro">
+      <h1>გაიგე რეალური ფასი, სანამ აუქციონზე ივაჭრებ</h1>
+      <p>2026 წლის განბაჟება, ტრანსპორტირება, აუქციონის საკომისიო და რემონტი — ერთ ეკრანზე.</p>
+    </section>
+  </div>
 
   <main class="workspace">
-    <!-- Left Panel: 3 Calm Steps -->
+    <!-- Left Panel: 2 Ultra-Simple Actions in First 7 Seconds -->
     <div class="left-stack">
       <section class="card">
-        <!-- Step 1: Vehicle -->
+        <!-- Step 1: Choose Car -->
         <div class="step-block">
           <h2 class="step-label">
-            <span class="step-title-wrap"><span class="step-num">1</span>მანქანა</span>
+            <span class="step-title-wrap"><span class="step-num" style="background:var(--accent);">1</span>აირჩიე მანქანა</span>
             <span id="activeModelLabel" class="label-hint">2022 Toyota Camry</span>
           </h2>
-          <div class="smart-row">
-            <input id="smartInput" type="text" placeholder="Copart / IAAI ლინკი ან VIN" aria-label="Copart / IAAI ლინკი ან VIN" />
-            <button id="smartBtn" class="btn-primary-soft" type="button">
-              <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-              <span>შევსება</span>
-            </button>
-          </div>
-          <div id="smartPill" class="smart-pill" role="status"></div>
-          <div id="smartPhotoGallery" class="smart-photo-gallery hidden" aria-label="ლოტის ფოტოები"></div>
-
-          <div id="presetChips" class="preset-chips"></div>
+          <div id="presetChips" class="preset-chips" style="margin-top:0;"></div>
           <select id="presetSelect" aria-label="სხვა მოდელის არჩევა">
-            <option value="">სხვა მოდელის არჩევა...</option>
+            <option value="">სხვა მოდელი...</option>
           </select>
+
+          <button id="vinToggleBtn" type="button" class="vin-toggle-btn" aria-expanded="false">
+            <span style="display:inline-flex;align-items:center;gap:6px;">
+              <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              <span>გაქვს Copart / IAAI ლინკი ან VIN? ჩასვი აქ</span>
+            </span>
+            <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div id="vinDrawer" class="vin-drawer">
+            <div class="smart-row">
+              <input id="smartInput" type="text" placeholder="Copart / IAAI ლინკი ან VIN" aria-label="Copart / IAAI ლინკი ან VIN" />
+              <button id="smartBtn" class="btn-primary-soft" type="button">
+                <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <span>შევსება</span>
+              </button>
+            </div>
+            <div id="smartPill" class="smart-pill" role="status"></div>
+            <div id="smartPhotoGallery" class="smart-photo-gallery hidden" aria-label="ლოტის ფოტოები"></div>
+          </div>
         </div>
 
-        <!-- Step 2: Price & Year -->
+        <!-- Step 2: Smooth Price Slider + Quick Year Chips -->
         <div class="step-block">
           <h2 class="step-label">
-            <span class="step-title-wrap"><span class="step-num">2</span>ფასი და წელი</span>
+            <span class="step-title-wrap"><span class="step-num" style="background:var(--accent);">2</span><span id="priceFieldLabel">აუქციონის ფასი</span></span>
           </h2>
           <div class="mode-toggle" role="group" aria-label="დათვლის რეჟიმი">
             <button type="button" class="mode-btn active" id="modeBidBtn" data-mode="bid">ფასით დათვლა</button>
             <button type="button" class="mode-btn" id="modeMaxBidBtn" data-mode="max_bid">ბიუჯეტით მაქს. ბიდი</button>
           </div>
 
-          <div class="price-year-grid">
-            <div class="field">
-              <label for="hammer_price_usd"><span id="priceFieldLabel">აუქციონის ფასი ($)</span></label>
-              <div class="price-stepper">
-                <button type="button" class="step-btn" id="bidMinus" aria-label="შემცირება 500 დოლარით">-$500</button>
-                <input id="hammer_price_usd" class="price-input" type="number" min="50" step="100" value="9500" />
-                <button type="button" class="step-btn" id="bidPlus" aria-label="გაზრდა 500 დოლარით">+$500</button>
-              </div>
+          <div class="price-big-row">
+            <div class="price-big-input-wrap">
+              <span class="price-big-prefix">$</span>
+              <input id="hammer_price_usd" class="price-big-input" type="number" min="50" step="250" value="9500" aria-label="აუქციონის ფასი დოლარში" />
             </div>
-            <div class="field">
-              <label for="model_year">გამოშვების წელი</label>
-              <input id="model_year" class="num-tab" type="number" min="1990" max="2027" value="2022" />
+            <button type="button" class="step-btn" id="bidMinus" style="width:44px;" aria-label="შემცირება 500 დოლარით">-500</button>
+            <button type="button" class="step-btn" id="bidPlus" style="width:44px;" aria-label="გაზრდა 500 დოლარით">+500</button>
+          </div>
+
+          <input id="priceRangeSlider" class="price-slider" type="range" min="2000" max="25000" step="250" value="9500" aria-label="ფასის სლაიდერი" />
+          <div class="slider-scale">
+            <span id="sliderMinLbl">$2,000</span>
+            <span id="sliderMaxLbl">$25,000</span>
+          </div>
+
+          <div class="field">
+            <span class="field-label">გამოშვების წელი</span>
+            <div class="year-chips" role="group" aria-label="გამოშვების წელი">
+              <button type="button" class="year-chip" data-year="2019">2019</button>
+              <button type="button" class="year-chip" data-year="2020">2020</button>
+              <button type="button" class="year-chip" data-year="2021">2021</button>
+              <button type="button" class="year-chip active" data-year="2022">2022</button>
+              <button type="button" class="year-chip" data-year="2023">2023</button>
+              <button type="button" class="year-chip" id="yearOtherBtn" data-year="other">სხვა</button>
+            </div>
+            <div id="customYearWrap" class="custom-year-wrap hidden">
+              <input id="model_year" class="num-tab" type="number" min="1990" max="2027" value="2022" aria-label="სხვა გამოშვების წელი" />
             </div>
           </div>
 
@@ -2029,50 +2193,53 @@
 
       <!-- Executive Result Card -->
       <section id="heroCard" class="card hero-card">
-        <div id="calcWakeupBanner" class="wakeup-banner hidden" role="status">
-          <span class="wakeup-spinner" aria-hidden="true"></span>
-          <span>სერვერი იღვიძებს, გთხოვთ დაელოდოთ (15–25 წამი)...</span>
+        <div class="hero-top-panel">
+          <div id="calcWakeupBanner" class="wakeup-banner hidden" role="status">
+            <span class="wakeup-spinner" aria-hidden="true"></span>
+            <span>სერვერი იღვიძებს, გთხოვთ დაელოდოთ (15–25 წამი)...</span>
+          </div>
+
+          <div class="hero-head">
+            <div class="hero-title-group">
+              <span id="heroVehicle" class="hero-vehicle">2022 Toyota Camry · ბენზინი</span>
+              <span id="verdictBadge" class="verdict-badge"><span class="verdict-dot" aria-hidden="true"></span><span>ითვლის...</span></span>
+            </div>
+            <div class="currency-toggle" role="group" aria-label="ვალუტის გადამრთველი">
+              <button type="button" class="cur-btn active" data-currency="usd" aria-pressed="true">$ USD</button>
+              <button type="button" class="cur-btn" data-currency="gel" aria-pressed="false">₾ GEL</button>
+            </div>
+          </div>
+
+          <div id="maxBidBanner" class="max-bid-banner hidden">
+            <div class="mb-lbl">
+              <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+              <span>შენი მაქსიმალური ბიდი აუქციონზე</span>
+            </div>
+            <div id="maxBidValue" class="mb-val">—</div>
+            <div id="maxBidSub" class="mb-sub">—</div>
+          </div>
+
+          <div id="heroSkeleton" class="skeleton-stack hidden" aria-hidden="true">
+            <div class="skeleton-line lg"></div>
+            <div class="skeleton-line md"></div>
+            <div class="skeleton-line bar"></div>
+          </div>
+
+          <div id="heroNumbersWrap">
+            <div class="hero-main-label">სულ საქართველოში (რემონტით)</div>
+            <div class="hero-price-row">
+              <span id="heroUsd" class="hero-usd">—</span>
+              <span id="heroGel" class="hero-gel">—</span>
+            </div>
+            <div class="hero-sub">
+              რემონტის გარეშე: <strong id="heroLanded">—</strong> · დიაპაზონი: <strong id="heroRange">—</strong>
+            </div>
+          </div>
         </div>
 
-        <div class="hero-head">
-          <div class="hero-title-group">
-            <span id="heroVehicle" class="hero-vehicle">2022 Toyota Camry · ბენზინი</span>
-            <span id="verdictBadge" class="verdict-badge"><span class="verdict-dot" aria-hidden="true"></span><span>ითვლის...</span></span>
-          </div>
-          <div class="currency-toggle" role="group" aria-label="ვალუტის გადამრთველი">
-            <button type="button" class="cur-btn active" data-currency="usd" aria-pressed="true">$ USD</button>
-            <button type="button" class="cur-btn" data-currency="gel" aria-pressed="false">₾ GEL</button>
-          </div>
-        </div>
-
-        <div id="maxBidBanner" class="max-bid-banner hidden">
-          <div class="mb-lbl">
-            <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-            <span>შენი მაქსიმალური ბიდი აუქციონზე</span>
-          </div>
-          <div id="maxBidValue" class="mb-val">—</div>
-          <div id="maxBidSub" class="mb-sub">—</div>
-        </div>
-
-        <div id="heroSkeleton" class="skeleton-stack hidden" aria-hidden="true">
-          <div class="skeleton-line lg"></div>
-          <div class="skeleton-line md"></div>
-          <div class="skeleton-line bar"></div>
-        </div>
-
-        <div id="heroNumbersWrap">
-          <div class="hero-main-label">სულ საქართველოში (რემონტით)</div>
-          <div class="hero-price-row">
-            <span id="heroUsd" class="hero-usd">—</span>
-            <span id="heroGel" class="hero-gel">—</span>
-          </div>
-          <div class="hero-sub">
-            დიაპაზონი: <strong id="heroRange">—</strong> · რემონტის გარეშე: <strong id="heroLanded">—</strong>
-          </div>
-        </div>
-
+        <div class="hero-bottom-panel">
         <!-- Compact Market Comparison + Red Line -->
-        <div id="marketBlock" class="market-block">
+        <div id="marketBlock" class="market-block" style="margin-top:0;">
           <div class="market-top-row">
             <span id="verdictText" class="market-verdict-line">მიმდინარეობს ხარჯების დათვლა...</span>
             <span id="marketMedianMeta" class="market-median-meta"></span>
@@ -2117,7 +2284,7 @@
           <div class="cost-rows">
             <div class="cost-row">
               <span class="cost-row-left">
-                <span class="cost-dot" style="background:#0f172a;"></span>
+                <span class="cost-dot" style="background:#2563eb;"></span>
                 <span>მანქანა + აუქციონი</span>
                 <span class="cost-src-badge">ტარიფით</span>
               </span>
@@ -2125,8 +2292,8 @@
             </div>
             <div class="cost-row">
               <span class="cost-row-left">
-                <span class="cost-dot" style="background:#2563eb;"></span>
-                <span>ტრანსპორტირება + პორტი</span>
+                <span class="cost-dot" style="background:#6366f1;"></span>
+                <span>გზა + პორტი</span>
                 <span class="cost-src-badge">შეფასებითი</span>
               </span>
               <span class="cost-row-right"><span id="grpShipUsd" class="cost-row-val">—</span></span>
@@ -2192,6 +2359,7 @@
             <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="18" x="3" y="3" rx="1"/><rect width="7" height="18" x="14" y="3" rx="1"/></svg>
             <span>შედარება</span>
           </button>
+        </div>
         </div>
       </section>
 
@@ -2457,8 +2625,8 @@
 
   <script>
     const POPULAR_CHIP_IDS = [
-      "toyota-camry", "toyota-prius", "toyota-rav4", "honda-civic",
-      "hyundai-elantra", "subaru-crosstrek", "tesla-model-3", "bmw-330i",
+      "toyota-camry", "toyota-prius", "toyota-rav4",
+      "honda-civic", "hyundai-elantra", "tesla-model-3",
     ];
     const FUEL_LABELS = { petrol: "ბენზინი", hybrid: "ჰიბრიდი", diesel: "დიზელი", electric: "ელექტრო" };
     const DAMAGE_SHORT_LABELS = {
@@ -2698,12 +2866,38 @@
       $("advancedSummary").textContent = `${engine} · ${$("origin_state").value || "GA"} · ${DAMAGE_SHORT_LABELS[state.damage_type] || "წინა დაზიანება"} · ${($("auction").value || "copart").toUpperCase()}`;
     }
 
+    function syncYearChips(yearVal) {
+      const y = String(yearVal || "");
+      const presetYears = new Set(["2019", "2020", "2021", "2022", "2023"]);
+      const isPreset = presetYears.has(y);
+      document.querySelectorAll(".year-chip").forEach((c) => {
+        c.classList.toggle("active", isPreset ? c.dataset.year === y : c.dataset.year === "other");
+      });
+      if (!isPreset) $("customYearWrap").classList.remove("hidden");
+    }
+
+    function syncPriceSlider(val) {
+      const slider = $("priceRangeSlider");
+      if (!slider) return;
+      const min = Number(slider.min), max = Number(slider.max);
+      slider.value = Math.min(max, Math.max(min, Math.round(Number(val || min) / 250) * 250));
+    }
+
     function setCalcMode(mode) {
       state.calcMode = mode === "max_bid" ? "max_bid" : "bid";
       $("modeBidBtn").classList.toggle("active", state.calcMode === "bid");
       $("modeMaxBidBtn").classList.toggle("active", state.calcMode === "max_bid");
-      $("priceFieldLabel").textContent = state.calcMode === "max_bid" ? "სრული ბიუჯეტი საქართველოში ($)" : "აუქციონის ფასი ($)";
-      if (state.calcMode === "max_bid" && Number($("hammer_price_usd").value) < 10000) $("hammer_price_usd").value = 14000;
+      $("priceFieldLabel").textContent = state.calcMode === "max_bid" ? "სრული ბიუჯეტი საქართველოში" : "აუქციონის ფასი";
+      const slider = $("priceRangeSlider");
+      if (state.calcMode === "max_bid") {
+        slider.min = "5000"; slider.max = "35000";
+        $("sliderMinLbl").textContent = "$5,000"; $("sliderMaxLbl").textContent = "$35,000";
+        if (Number($("hammer_price_usd").value) < 10000) $("hammer_price_usd").value = 14000;
+      } else {
+        slider.min = "2000"; slider.max = "25000";
+        $("sliderMinLbl").textContent = "$2,000"; $("sliderMaxLbl").textContent = "$25,000";
+      }
+      syncPriceSlider($("hammer_price_usd").value);
       scheduleCalculation();
     }
 
@@ -2768,6 +2962,8 @@
       renderSmartPhotos([]);
       state.damageWarning = null;
       highlightPresetChip(preset.id);
+      syncPriceSlider(preset.hammer_price_usd);
+      syncYearChips(preset.model_year);
       updateActiveModelLabel();
       updateAdvancedSummary();
       runCalculation(true);
@@ -2921,6 +3117,8 @@
       syncBuyerProfileOptions(item.profile);
       $("bid_mode").value = item.bid_mode || "live";
       setDamageType(item.damage || "front_end");
+      syncPriceSlider($("hammer_price_usd").value);
+      syncYearChips(item.year);
       updateActiveModelLabel(); updateAdvancedSummary(); setCalcMode("bid");
       $("compareModal").classList.add("hidden"); $("recModal").classList.add("hidden");
       runCalculation(true); window.scrollTo({ top: 0, behavior: "smooth" });
@@ -3186,7 +3384,7 @@
           txt.textContent = `2020+ ანალოგზე (${(cu.engine_cc / 1000).toFixed(1)}L) განბაჟებაში დაზოგავ ~${fmtGel(saveGel)} (${fmtUsd(saveUsd)}).`;
           const btn20 = document.createElement("button"); btn20.type = "button"; btn20.className = "btn-switch-2020";
           btn20.textContent = `გადათვალე 2020 წელზე (-${fmtUsd(saveUsd)})`;
-          btn20.addEventListener("click", () => { $("model_year").value = 2020; updateActiveModelLabel(); runCalculation(true); });
+          btn20.addEventListener("click", () => { $("model_year").value = 2020; syncYearChips(2020); updateActiveModelLabel(); runCalculation(true); });
           wrap.append(txt, btn20); ins.appendChild(wrap); ins.classList.remove("hidden");
         } else ins.classList.add("hidden");
       } else ins.classList.add("hidden");
@@ -3313,10 +3511,10 @@
       };
     }
 
-    function scheduleCalculation() {
+    function scheduleCalculation(delayMs = 120) {
       updateAdvancedSummary();
       clearTimeout(state.debounceTimer);
-      state.debounceTimer = setTimeout(() => runCalculation(false), 250);
+      state.debounceTimer = setTimeout(() => runCalculation(false), delayMs);
     }
 
     async function runCalculation(immediate = false) {
@@ -3405,6 +3603,8 @@
         state.damageWarning = data.damage_warning || null;
         renderSmartPhotos(data.photo_urls || []);
         highlightPresetChip(""); $("presetSelect").value = "";
+        syncPriceSlider($("hammer_price_usd").value);
+        syncYearChips($("model_year").value);
         updateActiveModelLabel(); updateAdvancedSummary();
         const label = [f.year, f.make, f.model].filter(Boolean).join(" ") || "მონაცემები შეივსო";
         const needsBid = !(typeof f.hammer_price_usd === "number" && f.hammer_price_usd > 0);
@@ -3612,11 +3812,36 @@
 
       $("smartBtn").addEventListener("click", handleSmartFill);
       $("smartInput").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); handleSmartFill(); } });
-      $("bidMinus").addEventListener("click", () => { $("hammer_price_usd").value = Math.max(50, Number($("hammer_price_usd").value || 0) - 500); scheduleCalculation(); });
-      $("bidPlus").addEventListener("click", () => { $("hammer_price_usd").value = Number($("hammer_price_usd").value || 0) + 500; scheduleCalculation(); });
+      $("vinToggleBtn").addEventListener("click", () => {
+        const isOpen = $("vinDrawer").classList.toggle("open");
+        $("vinToggleBtn").setAttribute("aria-expanded", String(isOpen));
+        if (isOpen) $("smartInput").focus();
+      });
+      $("priceRangeSlider").addEventListener("input", () => {
+        $("hammer_price_usd").value = $("priceRangeSlider").value;
+        scheduleCalculation(120);
+      });
+      $("hammer_price_usd").addEventListener("input", () => syncPriceSlider($("hammer_price_usd").value));
+      document.querySelectorAll(".year-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          if (chip.dataset.year === "other") {
+            $("customYearWrap").classList.remove("hidden");
+            syncYearChips("other");
+            $("model_year").focus();
+            return;
+          }
+          $("customYearWrap").classList.add("hidden");
+          $("model_year").value = chip.dataset.year;
+          syncYearChips(chip.dataset.year);
+          updateActiveModelLabel();
+          scheduleCalculation(120);
+        });
+      });
+      $("bidMinus").addEventListener("click", () => { const v = Math.max(50, Number($("hammer_price_usd").value || 0) - 500); $("hammer_price_usd").value = v; syncPriceSlider(v); scheduleCalculation(120); });
+      $("bidPlus").addEventListener("click", () => { const v = Number($("hammer_price_usd").value || 0) + 500; $("hammer_price_usd").value = v; syncPriceSlider(v); scheduleCalculation(120); });
       $("modeBidBtn").addEventListener("click", () => setCalcMode("bid"));
       $("modeMaxBidBtn").addEventListener("click", () => setCalcMode("max_bid"));
-      $("model_year").addEventListener("input", () => { updateActiveModelLabel(); scheduleCalculation(); });
+      $("model_year").addEventListener("input", () => { syncYearChips($("model_year").value); updateActiveModelLabel(); scheduleCalculation(120); });
       $("engine_liters").addEventListener("input", () => { updateEngineCcHint(); scheduleCalculation(); });
       $("repair_mid_usd").addEventListener("input", () => { state.useDamageEstimate = false; scheduleCalculation(); });
       $("airbags_deployed").addEventListener("change", () => { state.useDamageEstimate = true; scheduleCalculation(); });
@@ -3722,7 +3947,7 @@
           state.aiImages.push({ mime_type: file.type, data_base64: String(r.result), preview_url: String(r.result) });
           renderPhotoStrip();
           $("aiAccordion").classList.add("open"); $("aiToggle").setAttribute("aria-expanded", "true");
-          showSmartPill(`ჩასმულია ფოტო (${state.aiImages.length}/3) — AI ანალიზი განახლდება...`, true);
+          showCompareToast(`ჩასმულია ფოტო (${state.aiImages.length}/3) — AI ანალიზი განახლდება...`);
           handleAiReview();
         };
         r.readAsDataURL(file);

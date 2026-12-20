@@ -424,10 +424,17 @@ def test_frontend_seo_disclaimer_lead_cta_and_contrast() -> None:
         'id="smartPhotoGallery"',
         'id="recallsBox"',
         "/api/recalls",
-        'addEventListener("paste"',
+        "addEventListener(\"paste\"",
         "სავარაუდოდ ~",
         "მსუბუქი სცენარი:",
         "buildMyAutoUrl(",
+        "hero-band",
+        "linear-gradient(135deg, #1d4ed8",
+        'id="priceRangeSlider"',
+        'min="2000" max="25000" step="250"',
+        'id="vinToggleBtn"',
+        'class="year-chip"',
+        "hero-top-panel",
     ):
         assert feat_marker in html, f"Missing feature marker: {feat_marker}"
     assert "2.70" not in html
