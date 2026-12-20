@@ -294,7 +294,7 @@ def send_telegram_notification(
     channel_label = CONTACT_CHANNEL_LABELS[channel_key]
 
     lines = [
-        f"ახალი ლიდი #{lead.get('id')} — AUTO DEAL CHECK",
+        f"ახალი ლიდი #{lead.get('id')} — BidCheck",
         f"სახელი: {lead.get('name')}",
         f"ტელეფონი: {lead.get('phone')}",
         f"საკონტაქტო არხი: {channel_label}",

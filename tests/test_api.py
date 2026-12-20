@@ -22,7 +22,7 @@ def test_root_serves_frontend_html() -> None:
     response = client.get("/")
     assert response.status_code == 200
     assert "text/html" in response.headers["content-type"]
-    assert "AUTO DEAL CHECK" in response.text
+    assert "BidCheck" in response.text
     assert 'rel="icon" type="image/svg+xml"' in response.text
     assert 'href="/"' in response.text
     assert "tabBtnRec" in response.text

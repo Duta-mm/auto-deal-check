@@ -531,7 +531,7 @@ def test_frontend_seo_disclaimer_lead_cta_and_contrast() -> None:
         "AI შეფასება საორიენტაციოა და შესაძლოა შეიცავდეს უზუსტობას",
         "ოფიციალური / ცოცხალი",
         "შედარება მოცემულია სუფთა/აღდგენილი მანქანების",
-        "<strong>AUTO DEAL CHECK</strong> ·",
+        "<strong>BidCheck</strong> ·",
         'min="5000" max="35000" step="500"',
         'id="reliabilityCard"',
         "მოდელის სუსტი წერტილები",
@@ -754,17 +754,19 @@ def test_frontend_production_bugfix_markers() -> None:
 
     for extra_marker in (
         'id="awaitingPriceBox"',
+        'id="autoBidNotice"',
         'id="breakdownWrap"',
         "setAwaitingPriceState(",
         "restoreResultVisibility()",
         "result-empty",
         "result-body-hidden",
-        "empty-initial",
         "revealMainWorkspace()",
         "scheduleAutoAi(700)",
         "estimated_retail_usd",
         "normalizeSourceLayer(",
-        "შეიყვანე აუქციონის სავარაუდო ბიდი, რომ დაითვალოს ჯამი და ვერდიქტი",
+        "ჩასვი Copart/IAAI ლინკი ან აირჩიე მოდელი ზემოდან",
+        "ბიდი ჯერ $0-ია — ავტომატურად დავითვალეთ სადამდე ღირს ვაჭრობა",
+        "smartJustFocused",
         "ფასი მოცემულია ავტოდილერის/ბროკერის საკომისიოს გარეშე",
         'trackEvent("smart_fill"',
         'id="leadWhatsappBtn"',
@@ -777,6 +779,8 @@ def test_frontend_production_bugfix_markers() -> None:
         "font-size: 15px",
     ):
         assert extra_marker in html, f"Missing marker: {extra_marker}"
+    assert "AUTO DEAL CHECK" not in html
+    assert "empty-initial" not in html
 
 
 def test_copart_erv_never_used_as_auction_bid() -> None:
