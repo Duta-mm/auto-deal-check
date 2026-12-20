@@ -439,7 +439,20 @@ def test_frontend_seo_disclaimer_lead_cta_and_contrast() -> None:
 
     # 1-input -> 1-answer royal-blue FinTech elements + wide desktop 2-column layout
     for ux_marker in (
-        "გაიგე მანქანის ზუსტი ფასი თბილისამდე",
+        "გაიგე სავარაუდო სრული ღირებულება თბილისამდე",
+        "სავარაუდო სრული ღირებულება თბილისამდე (2026)",
+        'property="og:image" content="/og-image.png"',
+        'id="heroRangeLine"',
+        'id="customsFormulaLine"',
+        'href="https://www.rs.ge"',
+        "რა არ შედის ამ ჯამში:",
+        "5–8 კვირა",
+        'id="staticChecklist"',
+        "ყიდვამდე გადაამოწმე",
+        "TERM_TIPS",
+        "Buyer Fee",
+        "Run &amp; Drive",
+        "საბაზრო შედარება შეფასებითია",
         "ჩასვი Copart / IAAI ლინკი ან აირჩიე მოდელი",
         'class="search-pill"',
         "ბიუჯეტით მაქს. ბიდი",
@@ -833,6 +846,13 @@ def test_lead_lot_url_and_vin_saved_migrated_and_sent_to_telegram(
         assert send_telegram_notification(rows[0], client=c) is True
     assert "VIN: 4T1G11AK0NU123456" in sent_texts[0]
     assert "ლოტის ბმული: https://www.copart.com/lot/12345678/2022-toyota-camry" in sent_texts[0]
+
+
+def test_og_image_png_served() -> None:
+    res = client.get("/og-image.png")
+    assert res.status_code == 200
+    assert res.headers["content-type"].startswith("image/png")
+    assert len(res.content) > 10_000
 
 
 def test_options_exposes_whatsapp_number_when_configured(

@@ -510,6 +510,15 @@ def serve_frontend() -> Any:
     return HTMLResponse(content=html, media_type="text/html; charset=utf-8")
 
 
+@app.get("/og-image.png", include_in_schema=False)
+def serve_og_image() -> Any:
+    """Serve static 1200x630 OpenGraph preview card for WhatsApp/Facebook sharing."""
+    og_path = FRONTEND_INDEX.parent / "og-image.png"
+    if not og_path.is_file():
+        raise HTTPException(status_code=404, detail="og-image.png not found.")
+    return FileResponse(og_path, media_type="image/png")
+
+
 @app.get("/api/health")
 def health_check() -> dict[str, str]:
     """Return service health status."""

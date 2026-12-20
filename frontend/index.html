@@ -4,9 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="description" content="Copart და IAAI აუქციონებიდან საქართველოში ავტომობილის ჩამოყვანის სრული კალკულატორი 2026 წლის განბაჟებით (კანონი №1477), რეალისტური რემონტით და ქართულ ბაზართან შედარებით." />
-  <meta property="og:title" content="AUTO DEAL CHECK — ავტომობილის იმპორტის კალკულატორი (2026)" />
-  <meta property="og:description" content="ჩასვი Copart / IAAI ლინკი ან აირჩიე მოდელი — 10 წამში ნახავ სრულ ხარჯს თბილისამდე." />
+  <meta property="og:title" content="AUTO DEAL CHECK — სავარაუდო სრული ღირებულება თბილისამდე (2026)" />
+  <meta property="og:description" content="Copart & IAAI საკომისიო, ტრანსპორტირება, 2026 წლის განბაჟება (კანონი №1477) და სავარაუდო რემონტი — Low / Mid / High დიაპაზონით." />
   <meta property="og:type" content="website" />
+  <meta property="og:image" content="/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="/og-image.png" />
   <title>AUTO DEAL CHECK — ავტომობილის იმპორტის კალკულატორი</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Cpath d='M32 12L49 18.5V31.5C49 42.8 41.2 50.8 32 54.5C22.8 50.8 15 42.8 15 31.5V18.5L32 12Z' fill='%23ffffff'/%3E%3Cpath d='M25 33L30 38L40 27' fill='none' stroke='%232563eb' stroke-width='4.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -723,6 +728,147 @@
 
     .hero-one-line { margin: 8px 0 0; font-size: 0.88rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; overflow-wrap: break-word; word-break: normal; max-width: 100%; }
     .hero-one-line strong { color: var(--text); font-weight: 700; }
+    .hero-range-line { margin: 4px 0 0; font-size: 13.5px; font-weight: 700; color: var(--accent-hover); font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
+
+    .customs-formula-line {
+      margin-top: 10px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 10px;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: break-word;
+    }
+    .customs-formula-link {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      padding: 0 6px;
+      color: var(--accent-hover);
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .customs-formula-link:hover { color: #1e40af; }
+
+    .static-checklist {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+    .static-checklist-title {
+      margin: 0 0 6px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .static-checklist-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 4px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    .static-checklist-item {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px 6px;
+      line-height: 1.35;
+    }
+    .static-checklist-item::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .term-tip-btn {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 6px;
+      border: none;
+      background: transparent;
+      color: var(--accent-hover);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+    }
+    .term-tip-circle {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1.5px solid #93c5fd;
+      background: #eff6ff;
+      display: inline-grid;
+      place-items: center;
+      font-size: 13px;
+      line-height: 1;
+    }
+    .term-tip-btn:hover .term-tip-circle { background: #dbeafe; }
+
+    .terms-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 2px 6px;
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .term-chip {
+      display: inline-flex;
+      align-items: center;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .term-popover {
+      position: fixed;
+      z-index: 95;
+      max-width: min(320px, calc(100vw - 24px));
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 13.5px;
+      line-height: 1.45;
+      box-shadow: var(--shadow-lg);
+    }
+    .term-popover strong { display: block; margin-bottom: 3px; font-size: 13.5px; color: #93c5fd; }
+
+    .excluded-box {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 11px;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: var(--amber-text);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .excluded-box p { margin: 0 0 4px; }
+    .excluded-box p:last-child { margin-bottom: 0; }
 
     .verdict-sub-line { margin: 4px 0 0; font-size: 0.82rem; font-weight: 600; color: var(--muted); overflow-wrap: break-word; word-break: normal; max-width: 100%; }
     .verdict-sub-line.great_deal { color: #065f46; }
@@ -1128,7 +1274,7 @@
     </header>
 
     <div class="hero-center">
-      <h1>გაიგე მანქანის ზუსტი ფასი თბილისამდე</h1>
+      <h1>გაიგე სავარაუდო სრული ღირებულება თბილისამდე</h1>
       <p>ჩასვი Copart / IAAI ლინკი ან აირჩიე მოდელი — 10 წამში ნახავ სრულ ხარჯს.</p>
 
       <div class="search-pill">
@@ -1342,6 +1488,7 @@
             <span id="heroUsd" class="hero-usd">—</span>
             <span id="heroGel" class="hero-gel">—</span>
           </div>
+          <p id="heroRangeLine" class="hero-range-line hidden"></p>
           <p class="hero-one-line" id="heroSummaryLine">რემონტის გარეშე: <strong id="heroLanded">—</strong> <span id="redLineInline"></span></p>
           <p id="verdictText" class="verdict-sub-line">მიმდინარეობს ხარჯების დათვლა...</p>
           <p id="salvageCompareNote" class="verdict-sub-line hidden" style="font-size:13px;">შედარება მოცემულია სუფთა/აღდგენილი მანქანების ფასთან — Salvage ისტორია გასაყიდ ფასს ამცირებს.</p>
@@ -1372,6 +1519,27 @@
             <div><span class="mini-stat-lbl"><span class="mini-dot" style="background:#6366f1;"></span>გზა</span><div id="grpShipUsd" class="mini-stat-val">—</div></div>
             <div><span class="mini-stat-lbl"><span class="mini-dot" style="background:#0ea5e9;"></span>განბაჟება</span><div id="grpCustomsUsd" class="mini-stat-val">—</div></div>
             <div><span class="mini-stat-lbl"><span class="mini-dot" style="background:#f59e0b;"></span>რემონტი</span><div id="grpRepairUsd" class="mini-stat-val">—</div></div>
+          </div>
+          <div id="customsFormulaLine" class="customs-formula-line hidden">
+            <span id="customsFormulaText"></span>
+            <a class="customs-formula-link" href="https://www.rs.ge" target="_blank" rel="noopener">RS.ge</a>
+          </div>
+        </div>
+
+        <!-- Static 4-point pre-buy checklist (no AI quota) -->
+        <div id="staticChecklist" class="static-checklist">
+          <p class="static-checklist-title">ყიდვამდე გადაამოწმე</p>
+          <ul class="static-checklist-list">
+            <li class="static-checklist-item">1. VIN ისტორია (Carfax / AutoCheck)</li>
+            <li class="static-checklist-item">2. აირბაგები და ჩარჩო ფოტოებზე</li>
+            <li class="static-checklist-item">3. დოკუმენტის ტიპი (Clean Title / Salvage)</li>
+            <li class="static-checklist-item">4. შიდა ტრანსპორტირების ზუსტი ტარიფი აშშ-ის პორტამდე</li>
+          </ul>
+          <div class="terms-row" aria-label="ტერმინების განმარტება">
+            <span class="term-chip">Salvage<button type="button" class="term-tip-btn" data-term="salvage" aria-label="Salvage განმარტება"><span class="term-tip-circle">?</span></button></span>
+            <span class="term-chip">Clean Title<button type="button" class="term-tip-btn" data-term="clean_title" aria-label="Clean Title განმარტება"><span class="term-tip-circle">?</span></button></span>
+            <span class="term-chip">Buyer Fee<button type="button" class="term-tip-btn" data-term="buyer_fee" aria-label="Buyer Fee განმარტება"><span class="term-tip-circle">?</span></button></span>
+            <span class="term-chip">Run &amp; Drive<button type="button" class="term-tip-btn" data-term="run_drive" aria-label="Run and Drive განმარტება"><span class="term-tip-circle">?</span></button></span>
           </div>
         </div>
 
@@ -1405,7 +1573,7 @@
             </div>
             <label class="lead-consent" for="leadConsent">
               <input id="leadConsent" type="checkbox" required />
-              <span>ვეთანხმები, რომ ნომერი და მანქანის პარამეტრები გადაეცეს პარტნიორ ბროკერს ზუსტი ფასის დასათვლელად.</span>
+              <span>ვეთანხმები, რომ ნომერი და მანქანის პარამეტრები გადაეცეს პარტნიორ ბროკერს სავარაუდო სრული ღირებულების დასაზუსტებლად.</span>
             </label>
             <button id="leadSubmitBtn" type="submit" class="btn-lead-submit">გაგზავნა</button>
             <div id="leadError" class="form-error" role="alert"></div>
@@ -1449,6 +1617,10 @@
               <thead><tr><th>ხარჯის პუნქტი</th><th class="num">USD</th><th class="num">GEL</th></tr></thead>
               <tbody id="detailsBody"></tbody>
             </table>
+          </div>
+          <div class="excluded-box">
+            <p><strong>რა არ შედის ამ ჯამში:</strong> რემონტი (ნაჩვენებია ცალკე), ბროკერის საკომისიო, საწყობის/გვიანი აყვანის ჯარიმა, დაზღვევა და ექსპერტიზა/რეგისტრაცია.</p>
+            <p><strong>ჩამოსვლის ვადა:</strong> დაახლოებით 5–8 კვირა (აშშ-ის პორტის და სეზონის მიხედვით).</p>
           </div>
         </div>
       </div>
@@ -1589,6 +1761,7 @@
     <button id="compareClearQuickBtn" type="button" class="cmp-clear-btn" aria-label="გასუფთავება">×</button>
   </div>
 
+  <div id="termPopover" class="term-popover hidden" role="tooltip"></div>
   <div id="compareToast" class="compare-toast hidden" role="status" aria-live="polite"></div>
 
   <!-- Budget Recommender Modal -->
@@ -1820,7 +1993,7 @@
       const carLbl = [d ? d.customs.model_year : $("model_year").value, state.make, state.model].filter(Boolean).join(" ").trim() || "ავტომობილი";
       const bid = state.calcMode === "bid" ? $("hammer_price_usd").value : (state.lastMaxBid ? Math.round(state.lastMaxBid.max_auction_bid_usd) : "");
       const lines = [
-        `გამარჯობა! მინდა ზუსტი ფასი:`,
+        `გამარჯობა! მინდა სავარაუდო სრული ღირებულების გადამოწმება:`,
         `მანქანა: ${carLbl}`,
       ];
       if (bid) lines.push(`ბიდი: $${Number(bid).toLocaleString("en-US")}`);
@@ -1867,6 +2040,8 @@
       const vt = document.createElement("span"); vt.textContent = opts.badgeText || "ფასი საჭიროა";
       badge.append(vd, vt);
       $("heroNumbersWrap").classList.add("hidden");
+      $("heroRangeLine").classList.add("hidden");
+      $("customsFormulaLine").classList.add("hidden");
       $("breakdownWrap").classList.add("hidden");
       $("leadCtaCard").classList.add("hidden");
       $("maxBidBanner").classList.add("hidden");
@@ -1892,6 +2067,8 @@
       state.lastMaxBid = null;
       $("heroUsd").textContent = "—";
       $("heroGel").textContent = "—";
+      $("heroRangeLine").classList.add("hidden");
+      $("customsFormulaLine").classList.add("hidden");
       $("heroLanded").textContent = "—";
       $("redLineInline").innerHTML = "";
       $("verdictText").textContent = "შეასწორეთ ფასი ან ბიუჯეტი გამოსათვლელად.";
@@ -2156,6 +2333,14 @@
 
       $("heroUsd").textContent = isGel ? fmtGel(data.all_in_total.mid.gel) : fmtUsd(data.all_in_total.mid.usd);
       $("heroGel").textContent = isGel ? `≈ ${fmtUsd(data.all_in_total.mid.usd)}` : `≈ ${fmtGel(data.all_in_total.mid.gel)}`;
+      const lowUsd = Number(data.all_in_total.low?.usd || (data.all_in_total.mid.usd * 0.96));
+      const highUsd = Number(data.all_in_total.high?.usd || (data.all_in_total.mid.usd * 1.07));
+      const lowGel = Number(data.all_in_total.low?.gel || (lowUsd * fx));
+      const highGel = Number(data.all_in_total.high?.gel || (highUsd * fx));
+      $("heroRangeLine").textContent = isGel
+        ? `დიაპაზონი: ~${fmtGel(lowGel)} – ${fmtGel(highGel)}`
+        : `დიაპაზონი: ~${fmtUsd(lowUsd)} – ${fmtUsd(highUsd)}`;
+      $("heroRangeLine").classList.remove("hidden");
       $("heroLanded").textContent = isGel ? fmtGel(data.landed_total.mid.gel) : fmtUsd(data.landed_total.mid.usd);
 
       const rLine = $("redLineInline");
@@ -2165,10 +2350,12 @@
       } else rLine.innerHTML = "";
 
       const vSub = $("verdictText"); vSub.className = `verdict-sub-line ${mc ? mc.verdict : ""}`;
+      const honestTail = "საბაზრო შედარება შეფასებითია — გაითვალისწინე დაზიანებისა და რემონტის ხარჯი.";
       if (mc && mc.savings_usd !== null) {
         const s = isGel ? fmtGel(Math.abs(mc.savings_usd) * fx) : fmtUsd(Math.abs(mc.savings_usd));
-        vSub.textContent = mc.savings_usd >= 0 ? `ქართულ ბაზარზე ~${s}-ით იაფია (${mc.savings_pct}%)` : `ქართულ ბაზარზე ~${s}-ით ძვირია`;
-      } else vSub.textContent = mc ? mc.verdict_description : "";
+        const base = mc.savings_usd >= 0 ? `ქართულ ბაზარზე ~${s}-ით იაფია (${mc.savings_pct}%)` : `ქართულ ბაზარზე ~${s}-ით ძვირია`;
+        vSub.textContent = `${base} · ${honestTail}`;
+      } else vSub.textContent = `${mc ? mc.verdict_description : ""} ${honestTail}`.trim();
 
       $("salvageCompareNote").classList.toggle("hidden", !(mc && mc.market_median_usd && $("title_type").value === "salvage"));
 
@@ -2188,6 +2375,22 @@
           ins.append(t, btn); ins.classList.remove("hidden");
         } else ins.classList.add("hidden");
       } else ins.classList.add("hidden");
+
+      // 1-line customs formula + RS.ge link
+      const liters = (Number(cu.engine_cc || 0) / 1000).toFixed(1);
+      const rsFee = Math.round(Number(cu.clearance_fees_total_gel || 480));
+      let formulaStr = "";
+      if (cu.fuel_type === "electric") {
+        formulaStr = (cu.is_right_hand_drive || cu.is_converted_steering)
+          ? `აქციზი (EV RHD): ${Math.round(Number(cu.excise_gel)).toLocaleString("en-US")} ₾ + ${rsFee} ₾ RS.ge`
+          : `აქციზი (EV): 0 ₾ + იმპორტი 0 ₾ + ${rsFee} ₾ RS.ge`;
+      } else {
+        const effRate = (Number(cu.excise_rate_per_cc_gel || 0) * Number(cu.excise_multiplier || 1)).toFixed(2);
+        const impLabel = cu.import_duty_gel > 0 ? `იმპორტი ${Math.round(cu.import_duty_gel).toLocaleString("en-US")} ₾` : "იმპორტი";
+        formulaStr = `აქციზი: ${liters}ლ × ${effRate} ₾ + ${impLabel} + ${rsFee} ₾ RS.ge`;
+      }
+      $("customsFormulaText").textContent = formulaStr;
+      $("customsFormulaLine").classList.remove("hidden");
 
       // 1 bar + 4 compact numbers
       const cU = Number(data.hammer_price.usd) + Number(data.auction_fees_total.usd), sU = Number(data.shipping_total.mid.usd), cuU = Number(data.customs_total.usd), rU = Number(data.repair.mid.usd), sum = Math.max(cU + sU + cuU + rU, 1);
@@ -2621,7 +2824,36 @@
       $("recBudgetSlider").addEventListener("input", () => { $("recBudgetLabel").textContent = fmtUsd($("recBudgetSlider").value); });
       $("recSubmitBtn").addEventListener("click", runRec);
       document.querySelectorAll(".rec-ex").forEach((c) => c.addEventListener("click", () => { $("recQueryInput").value = c.dataset.q; $("recBudgetSlider").value = c.dataset.budget; $("recBudgetLabel").textContent = fmtUsd(c.dataset.budget); $("recBodyFilter").value = c.dataset.body; $("recFuelFilter").value = c.dataset.fuel; runRec(); }));
-      document.addEventListener("keydown", (e) => { if (e.key === "Escape") { $("compareModal").classList.add("hidden"); $("privacyModal").classList.add("hidden"); $("recModal").classList.add("hidden"); } });
+      const TERM_TIPS = {
+        salvage: ["Salvage", "აუქციონზე დაზიანების გამო ჩამოწერილი მანქანის სტატუსი — ფასი დაბალია, თუმცა გადაყიდვის ღირებულებაც მცირდება."],
+        clean_title: ["Clean Title", "სერიოზული ავარიის ან ჩამოწერის ჩანაწერის გარეშე დოკუმენტი — უფრო მარტივი და სანდო გადაყიდვისთვის."],
+        buyer_fee: ["Buyer Fee", "აუქციონის (Copart / IAAI) ოფიციალური მომსახურების საკომისიო, რომელიც ფსონის ოდენობასა და პროფილზეა დამოკიდებული."],
+        run_drive: ["Run & Drive", "აუქციონის ნიშანი, რომ მანქანა იქოქება, ძრავი მუშაობს და თავისი ხოდით მოძრაობს (ფარულ დაზიანებას არ გამორიცხავს)."],
+      };
+      const termPop = $("termPopover");
+      let activeTipBtn = null;
+      const hideTip = () => { termPop.classList.add("hidden"); activeTipBtn = null; };
+      document.querySelectorAll(".term-tip-btn").forEach((btn) => btn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        if (activeTipBtn === btn) { hideTip(); return; }
+        const info = TERM_TIPS[btn.dataset.term];
+        if (!info) return;
+        termPop.innerHTML = "";
+        const stEl = document.createElement("strong"); stEl.textContent = info[0];
+        const txEl = document.createElement("span"); txEl.textContent = info[1];
+        termPop.append(stEl, txEl);
+        termPop.classList.remove("hidden");
+        const rc = btn.getBoundingClientRect();
+        const pw = termPop.offsetWidth || 280, ph = termPop.offsetHeight || 90;
+        const left = Math.min(window.innerWidth - pw - 12, Math.max(12, rc.left + rc.width / 2 - pw / 2));
+        const top = rc.top > ph + 16 ? rc.top - ph - 8 : Math.min(window.innerHeight - ph - 12, rc.bottom + 8);
+        termPop.style.left = `${left}px`;
+        termPop.style.top = `${top}px`;
+        activeTipBtn = btn;
+      }));
+      document.addEventListener("click", (e) => { if (activeTipBtn && !termPop.contains(e.target)) hideTip(); });
+
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") { hideTip(); $("compareModal").classList.add("hidden"); $("privacyModal").classList.add("hidden"); $("recModal").classList.add("hidden"); } });
 
       $("fxRefreshBtn").addEventListener("click", async () => {
         const b = $("fxRefreshBtn"), prev = $("nbgText").textContent; let ok = false; b.classList.add("spinning"); b.disabled = true;
