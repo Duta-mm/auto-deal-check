@@ -371,23 +371,31 @@ def test_frontend_seo_disclaimer_lead_cta_and_contrast() -> None:
     ):
         assert marker in html
 
-    # Lead CTA card must be placed inside/directly below Executive Hero card (above reliability & AI accordions)
+    # Left column: hero -> lead CTA -> details accordion; Right column: open AI card -> open reliability card
     hero_pos = html.index('id="heroCard"')
     lead_pos = html.index('id="leadCtaCard"')
     details_pos = html.index('id="detailsAccordion"')
-    rel_pos = html.index('id="reliabilityAccordion"')
     ai_pos = html.index('id="aiAccordion"')
-    assert hero_pos < lead_pos < details_pos < rel_pos < ai_pos
+    rel_pos = html.index('id="reliabilityAccordion"')
+    assert hero_pos < lead_pos < details_pos < ai_pos < rel_pos
 
-    # 1-input -> 1-answer royal-blue FinTech elements
+    # 1-input -> 1-answer royal-blue FinTech elements + wide desktop 2-column layout
     for ux_marker in (
         "გაიგე მანქანის ზუსტი ფასი თბილისამდე",
         "ჩასვი Copart / IAAI ლინკი ან აირჩიე მოდელი",
         'class="search-pill"',
         "ბიუჯეტით მაქს. ბიდი",
         "მიიღე ზუსტი შეთავაზება ბროკერისგან",
-        "გაქვს ფოტო? დააზუსტე რემონტი AI-ით",
+        "AI დაზიანებისა და გარიგების ანალიზი",
+        "+ დაამატე ფოტო ან აღწერა უფრო ზუსტი რემონტისთვის (ან Ctrl+V)",
         "ბიუჯეტით შერჩევა",
+        "overflow-x: hidden",
+        "max-width: 1180px",
+        "grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr)",
+        "syncModelSelection(",
+        "text-decoration: none",
+        'id="aiExtraToggle"',
+        'id="aiExtraDrawer"',
         'id="mobileStickyBar"',
         'id="mobileStickyCta"',
         'id="calcWakeupBanner"',
@@ -483,6 +491,20 @@ def test_frontend_seo_disclaimer_lead_cta_and_contrast() -> None:
     assert "site:myauto.ge" not in html
     assert "მოძებნე რეალური მანქანები საქართველოში" not in html
     assert html.index('id="heroNumbersWrap"') < html.index('id="verdictText"') < html.index('class="quiet-links-row"')
+
+
+def test_gemini_prompt_forbids_cyrillic_and_russian_words() -> None:
+    from backend.ai.advisor import _build_gemini_prompt
+
+    prompt = _build_gemini_prompt(
+        car_data={"make": "Toyota", "model": "Camry", "year": 2022},
+        calculation_result={},
+        market_comparison={},
+        listing_notes="front end",
+        image_count=0,
+    )
+    assert "წერე მხოლოდ სუფთა ქართულით" in prompt
+    assert "არანაირი რუსული სიტყვები ან კირილიცა" in prompt
 
 
 def test_root_injects_cached_nbg_rate_when_available(

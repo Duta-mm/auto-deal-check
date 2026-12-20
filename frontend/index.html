@@ -40,11 +40,19 @@
       --shadow-lg: 0 18px 42px rgba(15, 37, 87, 0.18);
     }
 
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      overflow-x: hidden;
+      max-width: 100%;
+    }
 
     body {
       margin: 0;
-      background: var(--bg);
+      background:
+        radial-gradient(ellipse 55% 45% at 0% 18%, rgba(37, 99, 235, 0.07), transparent 70%),
+        radial-gradient(ellipse 50% 45% at 100% 12%, rgba(99, 102, 241, 0.06), transparent 70%),
+        #f1f5fb;
       color: var(--text);
       font-family: "Noto Sans Georgian", system-ui, -apple-system, "Segoe UI", sans-serif;
       font-size: 14.5px;
@@ -78,7 +86,9 @@
     }
 
     .topbar {
-      max-width: 960px;
+      max-width: 1180px;
+      width: 100%;
+      min-width: 0;
       margin: 0 auto;
       padding: 14px 20px;
       display: flex;
@@ -173,10 +183,14 @@
       background: #ffffff;
       box-shadow: var(--shadow-lg);
       text-align: left;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
     }
 
     .search-pill input {
       width: 100%;
+      min-width: 0;
       min-height: 48px;
       border: none;
       background: transparent;
@@ -216,6 +230,8 @@
       justify-content: center;
       gap: 7px;
       margin-top: 14px;
+      min-width: 0;
+      max-width: 100%;
     }
 
     .hero-chip {
@@ -252,12 +268,13 @@
     .smart-pill {
       display: none;
       margin: 12px auto 0;
-      max-width: 640px;
+      max-width: 100%;
       padding: 8px 13px;
       border-radius: 10px;
       font-size: 0.81rem;
       font-weight: 600;
       text-align: left;
+      overflow-wrap: break-word;
     }
     .smart-pill.show { display: inline-flex; align-items: center; gap: 7px; }
     .smart-pill.ok { background: rgba(255, 255, 255, 0.96); color: #065f46; }
@@ -272,9 +289,11 @@
     }
     .smart-photo-gallery img { width: 100%; height: 58px; object-fit: cover; border-radius: 9px; border: 2px solid rgba(255, 255, 255, 0.65); display: block; }
 
-    /* ===== Centered Single-Column Main (max-width: 820px) ===== */
+    /* ===== Wide Desktop 2-Column Layout (max-width: 1180px) ===== */
     .main-col {
-      max-width: 820px;
+      max-width: 1180px;
+      width: 100%;
+      min-width: 0;
       margin: -38px auto 0;
       padding: 0 20px 28px;
       display: flex;
@@ -284,12 +303,109 @@
       z-index: 5;
     }
 
+    .desktop-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .layout-left,
+    .layout-right {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    @media (min-width: 1024px) {
+      .desktop-grid {
+        grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+        gap: 24px;
+        align-items: start;
+      }
+      .layout-left,
+      .layout-right { gap: 18px; }
+    }
+
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
+      min-width: 0;
+      max-width: 100%;
     }
+
+    .side-card {
+      padding: 20px 22px;
+    }
+
+    .side-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .side-card-title {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .ai-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .ai-extra-toggle {
+      width: 100%;
+      min-height: 44px;
+      margin-top: 12px;
+      padding: 0 12px;
+      border: 1px dashed var(--border-strong);
+      border-radius: 10px;
+      background: var(--surface-soft);
+      color: var(--accent-hover);
+      font-family: inherit;
+      font-size: 0.81rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      overflow-wrap: break-word;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .ai-extra-toggle:hover { background: var(--accent-soft); border-color: #93c5fd; }
+
+    .ai-extra-drawer {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .ai-extra-drawer.open { display: block; }
 
     /* ===== Card 1: Price & Year Compact Strip ===== */
     .controls-card {
@@ -390,7 +506,7 @@
       border-top: 1px solid var(--border);
     }
 
-    .year-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .year-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; max-width: 100%; }
 
     .year-chip {
       min-height: 36px;
@@ -528,10 +644,10 @@
     .hero-usd { font-size: 2.9rem; font-weight: 800; color: #1d4ed8; line-height: 1.08; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; }
     .hero-gel { font-size: 1.2rem; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
 
-    .hero-one-line { margin: 8px 0 0; font-size: 0.88rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+    .hero-one-line { margin: 8px 0 0; font-size: 0.88rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; overflow-wrap: break-word; word-break: normal; max-width: 100%; }
     .hero-one-line strong { color: var(--text); font-weight: 700; }
 
-    .verdict-sub-line { margin: 4px 0 0; font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+    .verdict-sub-line { margin: 4px 0 0; font-size: 0.82rem; font-weight: 600; color: var(--muted); overflow-wrap: break-word; word-break: normal; max-width: 100%; }
     .verdict-sub-line.great_deal { color: #065f46; }
     .verdict-sub-line.borderline { color: var(--amber-text); }
     .verdict-sub-line.overpriced { color: var(--red); }
@@ -646,6 +762,8 @@
       border-radius: 14px;
       box-shadow: 0 4px 14px rgba(30, 64, 175, 0.04);
       overflow: hidden;
+      min-width: 0;
+      max-width: 100%;
     }
 
     .accordion-trigger {
@@ -709,18 +827,19 @@
     .photo-thumb { position: relative; width: 72px; height: 54px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
     .photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .photo-remove { position: absolute; top: 2px; right: 2px; width: 20px; height: 20px; border-radius: 50%; border: none; background: rgba(15, 23, 42, 0.8); color: #fff; cursor: pointer; display: grid; place-items: center; padding: 0; }
-    .ai-result { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .ai-result { margin-top: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; max-width: 100%; }
     .risk-badge { display: inline-flex; padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
     .risk-badge.low { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
     .risk-badge.medium { background: var(--amber-soft); color: var(--amber-text); border: 1px solid var(--amber-border); }
     .risk-badge.high { background: var(--red-soft); color: var(--red); border: 1px solid var(--red-border); }
-    .ai-headline { margin: 0; font-size: 0.9rem; font-weight: 700; color: var(--text); }
-    .ai-repair-bd { background: var(--surface-soft); border: 1px solid var(--border-strong); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+    .ai-headline { margin: 0; font-size: 0.9rem; font-weight: 700; color: var(--text); overflow-wrap: break-word; word-break: normal; }
+    .ai-repair-bd { background: var(--surface-soft); border: 1px solid var(--border-strong); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 6px; min-width: 0; max-width: 100%; }
     .ai-repair-bd-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
     .ai-repair-bd-head h4 { margin: 0; font-size: 0.82rem; font-weight: 700; }
     .ai-repair-bd-total { font-size: 0.92rem; font-weight: 800; color: var(--amber-text); font-variant-numeric: tabular-nums; }
-    .ai-repair-bd-scenarios { font-size: 0.76rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-    .ai-repair-row { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px dashed var(--border-strong); font-size: 0.8rem; }
+    .ai-repair-bd-scenarios { font-size: 0.76rem; color: var(--muted); font-variant-numeric: tabular-nums; overflow-wrap: break-word; word-break: normal; }
+    .ai-repair-row { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px dashed var(--border-strong); font-size: 0.8rem; min-width: 0; }
+    .ai-repair-row > span:first-child { min-width: 0; overflow-wrap: break-word; word-break: normal; }
     .ai-repair-row:last-child { border-bottom: none; }
     .ai-repair-price { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .ai-hidden-risks { background: var(--amber-soft); border: 1px solid var(--amber-border); border-radius: 9px; padding: 8px 10px; font-size: 0.78rem; color: var(--amber-text); }
@@ -755,7 +874,7 @@
     @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 
     /* Footer */
-    .site-footer { max-width: 820px; margin: 8px auto 0; padding: 16px 20px 30px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; font-size: 0.77rem; color: var(--muted); }
+    .site-footer { max-width: 1180px; width: 100%; margin: 8px auto 0; padding: 16px 20px 30px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; font-size: 0.77rem; color: var(--muted); }
     .sources-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 12px; font-size: 0.74rem; }
     .source-item { display: inline-flex; align-items: center; gap: 5px; }
     .src-dot { width: 7px; height: 7px; border-radius: 50%; }
@@ -763,8 +882,10 @@
     .src-dot.estimated { background: var(--amber); }
     .footer-bottom { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
     .footer-actions { display: flex; flex-wrap: wrap; gap: 6px 14px; }
-    .footer-link { border: none; background: transparent; color: var(--text-secondary); font-family: inherit; font-size: 0.77rem; font-weight: 600; cursor: pointer; padding: 2px 0; text-decoration: underline; text-underline-offset: 3px; }
+    .footer-link { border: none; background: transparent; color: var(--text-secondary); font-family: inherit; font-size: 0.77rem; font-weight: 600; cursor: pointer; padding: 2px 0; text-decoration: none; transition: color 0.15s; }
+    .footer-link:hover { color: var(--accent-hover); }
     .footer-link.accent { color: var(--accent); font-weight: 700; }
+    .footer-link.accent:hover { color: #1e40af; }
 
     /* Floating Compare Bar & Modals */
     .compare-floating-bar { position: fixed; right: 20px; bottom: 20px; z-index: 65; display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 10px; border-radius: 12px; background: var(--text); color: #fff; box-shadow: var(--shadow-lg); }
@@ -821,18 +942,24 @@
     @media (max-width: 768px) {
       body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
       .hero-band { padding-bottom: 56px; }
-      .topbar { padding: 11px 14px; }
-      .hero-center { margin-top: 16px; padding: 0 14px; }
+      .topbar { padding: 11px 14px; flex-wrap: wrap; gap: 8px; }
+      .fx-badge { max-width: 100%; font-size: 0.72rem; }
+      .hero-center { margin-top: 16px; padding: 0 14px; max-width: 100%; }
       .hero-center h1 { font-size: 23px; }
       .hero-center p { font-size: 13.5px; margin-bottom: 16px; }
-      .search-pill { grid-template-columns: 1fr; padding: 6px; }
-      .search-pill button { width: 100%; justify-content: center; }
-      .main-col { margin-top: -34px; padding: 0 14px 20px; gap: 13px; }
+      .search-pill { grid-template-columns: 1fr; padding: 6px; width: 100%; max-width: 100%; }
+      .search-pill button { width: 100%; min-width: 0; justify-content: center; }
+      .main-col { margin-top: -34px; padding: 0 14px 20px; gap: 13px; max-width: 100%; }
+      .desktop-grid { gap: 13px; }
       .controls-card { padding: 15px; }
       .controls-top { grid-template-columns: 1fr; gap: 10px; }
+      .price-head-col { min-width: 0; }
       .price-big-input { width: 100%; }
+      .year-chips { flex-wrap: wrap; width: 100%; }
+      .year-chip { padding: 0 10px; }
       .result-top { padding: 18px 16px 15px; }
       .result-body { padding: 16px; gap: 14px; }
+      .side-card { padding: 16px; }
       .hero-usd { font-size: 2.2rem; }
       .four-nums-line { grid-template-columns: repeat(2, 1fr); gap: 8px 6px; }
       .field-grid { grid-template-columns: 1fr; }
@@ -866,6 +993,7 @@
       @page { size: A4; margin: 12mm; }
       body { background: #fff !important; padding: 0 !important; font-size: 11px !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
       .hero-band, .controls-card, #historyCard, .lead-cta-wrap, .quiet-links-row, #aiAccordion, .currency-toggle, .no-market-actions, .btn-switch-2020, .mobile-sticky-bar, .compare-floating-bar, .compare-toast, .modal-backdrop, .footer-actions, .accordion-trigger, .wakeup-banner, .skeleton-stack { display: none !important; }
+      .desktop-grid { display: block !important; }
       .print-report-header { display: flex !important; justify-content: space-between; border-bottom: 2px solid var(--text); padding-bottom: 10px; margin-bottom: 14px; }
       .print-brand-title { font-size: 17px; font-weight: 800; margin: 0; }
       .print-brand-sub { font-size: 10.5px; color: var(--muted); margin: 2px 0 0; }
@@ -939,8 +1067,12 @@
       </div>
     </div>
 
-    <!-- Card 1: Price & Year Compact Strip -->
-    <section class="card controls-card" aria-label="ფასი და წელი">
+    <!-- Wide Desktop 2-Column Layout -->
+    <div class="desktop-grid">
+      <!-- Left Column: Price & Year + Result Card + Details Accordion + History -->
+      <div class="layout-left">
+        <!-- Card 1: Price & Year Compact Strip -->
+        <section class="card controls-card" aria-label="ფასი და წელი">
       <div class="controls-top">
         <div class="price-head-col">
           <div class="price-lbl-row">
@@ -1182,9 +1314,7 @@
       </div>
     </section>
 
-    <!-- 3 Clean Collapsed 1-Line Accordions -->
-    <div class="accordions-stack">
-      <!-- 1) Detailed Cost Breakdown -->
+      <!-- Collapsed Detailed Cost Breakdown Accordion -->
       <div class="accordion" id="detailsAccordion">
         <button type="button" class="accordion-trigger" id="detailsToggle" aria-expanded="false">
           <span class="acc-left">
@@ -1203,50 +1333,32 @@
         </div>
       </div>
 
-      <!-- 2) Model Reliability & Official NHTSA Recalls -->
-      <div class="accordion" id="reliabilityAccordion">
-        <button type="button" class="accordion-trigger" id="reliabilityToggle" aria-expanded="false">
-          <span class="acc-left">
-            <svg class="ico" style="color:var(--accent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            <span id="reliabilityTitle">მოდელის სუსტი წერტილები და NHTSA Recall-ები</span>
-          </span>
-          <span class="accordion-chevron" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
-        </button>
-        <div class="accordion-body" id="reliabilityCard">
-          <div class="rel-badges">
-            <span id="relScoreBadge" class="rel-badge"></span>
-            <span id="relPartsBadge" class="rel-badge"></span>
-          </div>
-          <ul id="relIssuesList" class="rel-list"></ul>
-          <div id="relPreBuyBox" class="rel-check"></div>
-          <div id="recallsBox" class="recalls-box hidden" role="status"></div>
-        </div>
+      <!-- Subtle Recent History (only shown when >= 2 saved) -->
+      <section id="historyCard" class="card history-card hidden" aria-label="ბოლო გამოთვლები">
+        <div class="history-head"><span>ბოლო გამოთვლები</span><button id="historyClearBtn" type="button" class="history-clear">გასუფთავება</button></div>
+        <div id="historyChips" class="history-chips"></div>
+      </section>
       </div>
 
-      <!-- 3) AI Repair & Photo Check -->
-      <div class="accordion" id="aiAccordion">
-        <button type="button" class="accordion-trigger" id="aiToggle" aria-expanded="false">
-          <span class="acc-left">
-            <svg class="ico" style="color:var(--accent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
-            <span>გაქვს ფოტო? დააზუსტე რემონტი AI-ით (ან ჩასვი Ctrl+V)</span>
-          </span>
-          <span class="accordion-chevron" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
-        </button>
-        <div class="accordion-body">
-          <textarea id="aiNotesInput" class="ai-textarea" maxlength="2000" placeholder="დაზიანების ან ლოტის აღწერა (არასავალდებულო)"></textarea>
-          <div class="ai-controls">
-            <label class="upload-btn" for="aiPhotoInput">
-              <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-              <span>ფოტოების დამატება (1–3)</span>
-              <input id="aiPhotoInput" type="file" accept="image/jpeg,image/png,image/webp" multiple class="hidden" />
-            </label>
-            <button id="aiAnalyzeBtn" class="btn-ai" type="button">
-              <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
-              <span>AI ანალიზის მიღება</span>
-            </button>
+      <!-- Right Column: Open AI Analysis Card + Open Reliability & NHTSA Recalls Card -->
+      <div class="layout-right">
+        <!-- 1) Open AI Damage & Deal Analysis Card -->
+        <section class="card side-card" id="aiAccordion" aria-label="AI დაზიანებისა და გარიგების ანალიზი">
+          <div class="side-card-head">
+            <h2 class="side-card-title">
+              <svg class="ico" style="color:var(--accent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
+              <span>AI დაზიანებისა და გარიგების ანალიზი</span>
+            </h2>
+            <span id="aiStatusPill" class="ai-status-pill">მზადდება...</span>
           </div>
-          <div id="aiPhotoStrip" class="photo-strip hidden"></div>
-          <div id="aiError" class="form-error" style="margin-top: 10px;" role="alert"></div>
+
+          <div id="aiSkeleton" class="skeleton-stack" aria-hidden="true">
+            <div class="skeleton-line md"></div>
+            <div class="skeleton-line"></div>
+            <div class="skeleton-line" style="width:76%;"></div>
+          </div>
+
+          <div id="aiError" class="form-error" style="margin-bottom: 10px;" role="alert"></div>
 
           <div id="aiResult" class="ai-result hidden">
             <div><span id="aiRiskBadge" class="risk-badge low">დაბალი რისკი</span></div>
@@ -1270,16 +1382,49 @@
             <div class="ai-checklist"><h4>ფსონამდე შეამოწმე</h4><ol id="aiChecklist"></ol></div>
             <div id="aiPhotoNotes" class="ai-photo-notes hidden"></div>
           </div>
+
+          <button type="button" id="aiExtraToggle" class="ai-extra-toggle" aria-expanded="false">
+            <span>+ დაამატე ფოტო ან აღწერა უფრო ზუსტი რემონტისთვის (ან Ctrl+V)</span>
+          </button>
+          <div id="aiExtraDrawer" class="ai-extra-drawer">
+            <textarea id="aiNotesInput" class="ai-textarea" maxlength="2000" placeholder="დაზიანების ან ლოტის აღწერა (არასავალდებულო)"></textarea>
+            <div class="ai-controls">
+              <label class="upload-btn" for="aiPhotoInput">
+                <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                <span>ფოტოების დამატება (1–3)</span>
+                <input id="aiPhotoInput" type="file" accept="image/jpeg,image/png,image/webp" multiple class="hidden" />
+              </label>
+              <button id="aiAnalyzeBtn" class="btn-ai" type="button">
+                <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
+                <span>AI ანალიზის მიღება</span>
+              </button>
+            </div>
+            <div id="aiPhotoStrip" class="photo-strip hidden"></div>
+          </div>
+
           <p class="ai-disclaimer">AI შეფასება საორიენტაციოა და შესაძლოა შეიცავდეს უზუსტობას — საბოლოო გადაწყვეტილებამდე გადაამოწმეთ სპეციალისტთან.</p>
-        </div>
+        </section>
+
+        <!-- 2) Open Model Reliability & Official NHTSA Recalls Card -->
+        <section class="card side-card" id="reliabilityAccordion" aria-label="მოდელის სუსტი წერტილები და NHTSA Recall-ები">
+          <div class="side-card-head">
+            <h2 class="side-card-title">
+              <svg class="ico" style="color:var(--accent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span id="reliabilityTitle">მოდელის სუსტი წერტილები და NHTSA Recall-ები</span>
+            </h2>
+          </div>
+          <div id="reliabilityCard">
+            <div class="rel-badges">
+              <span id="relScoreBadge" class="rel-badge"></span>
+              <span id="relPartsBadge" class="rel-badge"></span>
+            </div>
+            <ul id="relIssuesList" class="rel-list"></ul>
+            <div id="relPreBuyBox" class="rel-check"></div>
+            <div id="recallsBox" class="recalls-box hidden" role="status"></div>
+          </div>
+        </section>
       </div>
     </div>
-
-    <!-- Subtle Recent History (only shown when >= 2 saved) -->
-    <section id="historyCard" class="card history-card hidden" aria-label="ბოლო გამოთვლები">
-      <div class="history-head"><span>ბოლო გამოთვლები</span><button id="historyClearBtn" type="button" class="history-clear">გასუფთავება</button></div>
-      <div id="historyChips" class="history-chips"></div>
-    </section>
   </main>
 
   <!-- Mobile Sticky Bottom Bar -->
@@ -1436,7 +1581,7 @@
       damage_type: "front_end", useDamageEstimate: true, displayCurrency: "usd",
       buyerProfilesCatalog: { copart: [], iaai: [] }, lastResult: null, lastMaxBid: null,
       aiImages: [], presets: [], defaultFx: 2.59, defaultFxSource: "nbg",
-      debounceTimer: null, leadCtaInView: false, calcSeq: 0,
+      debounceTimer: null, leadCtaInView: false, calcSeq: 0, aiSeq: 0,
     };
     const recallsCache = new Map();
     let recallsTimer = null, toastTimer = null;
@@ -1545,6 +1690,27 @@
       for (const u of list) { const a = document.createElement("a"); a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer"; const img = document.createElement("img"); img.src = u; img.alt = "ლოტის ფოტო"; img.loading = "lazy"; a.appendChild(img); g.appendChild(a); }
       g.classList.remove("hidden");
     }
+    function syncModelSelection(make, model) {
+      const mk = String(make || "").trim().toLowerCase();
+      const mdl = String(model || "").trim().toLowerCase();
+      const firstWord = mdl.split(/\s+/)[0] || "";
+      const mr = $("presetSelect");
+      const matches = (p) => {
+        const pm = String(p.make || "").trim().toLowerCase();
+        const pmd = String(p.model || "").trim().toLowerCase();
+        if (!mk || !mdl || pm !== mk) return false;
+        return mdl === pmd || mdl.startsWith(`${pmd} `) || firstWord === pmd || pmd.startsWith(`${firstWord} `);
+      };
+      const chipMatch = state.presets.find((p) => POPULAR_CHIP_IDS.includes(p.id) && matches(p));
+      if (chipMatch) {
+        if (mr) mr.value = "";
+        document.querySelectorAll(".hero-chip").forEach((c) => c.classList.toggle("active", c.dataset.id === chipMatch.id));
+        return;
+      }
+      const dropMatch = state.presets.find((p) => !POPULAR_CHIP_IDS.includes(p.id) && matches(p));
+      document.querySelectorAll(".hero-chip").forEach((c) => c.classList.remove("active"));
+      if (mr) mr.value = dropMatch && [...mr.options].some((o) => o.value === dropMatch.id) ? dropMatch.id : "";
+    }
     function applyPreset(p) {
       if (!p) return;
       state.make = p.make; state.model = p.model;
@@ -1555,8 +1721,8 @@
       $("repair_mid_usd").value = p.repair_mid_usd; setDamageType("front_end");
       $("airbags_deployed").checked = false; $("custom_market_price_usd").value = ""; $("title_type").value = "salvage"; $("steering").value = "lhd"; $("is_inoperable").checked = false;
       renderSmartPhotos([]);
-      document.querySelectorAll(".hero-chip").forEach((c) => c.classList.toggle("active", c.dataset.id === p.id));
-      runCalc(true);
+      syncModelSelection(p.make, p.model);
+      return runCalc(true);
     }
     function setupAcc(accId, btnId) {
       $(btnId).addEventListener("click", () => { const open = $(accId).classList.toggle("open"); $(btnId).setAttribute("aria-expanded", String(open)); });
@@ -1621,6 +1787,7 @@
     }
     function loadCar(it) {
       state.make = it.make || ""; state.model = it.model || "";
+      syncModelSelection(state.make, state.model);
       $("model_year").value = it.year; syncYearChips(it.year); setFuel(it.fuel || "petrol");
       if (it.fuel !== "electric") $("engine_liters").value = (Number(it.engine_cc || 2000) / 1000).toFixed(1);
       $("hammer_price_usd").value = Math.round(Number(it.bid_usd || 7000)); syncPriceSlider($("hammer_price_usd").value);
@@ -1866,6 +2033,7 @@
         const d = await r.json(); if (!r.ok || !d.ok) { showSmartPill(d.detail || d.error || "ვერ ამოიცნო.", false); return; }
         const f = d.fields || {};
         if (f.make) state.make = f.make; if (f.model) state.model = f.model;
+        syncModelSelection(state.make, state.model);
         if (f.year) { $("model_year").value = f.year; syncYearChips(f.year); }
         if (f.fuel_type) setFuel(f.fuel_type);
         if (typeof f.engine_cc === "number" && f.fuel_type !== "electric") $("engine_liters").value = (f.engine_cc / 1000).toFixed(1);
@@ -1875,7 +2043,7 @@
         if (f.state && [...$("origin_state").options].some((o) => o.value === f.state)) $("origin_state").value = f.state;
         if (typeof f.hammer_price_usd === "number" && f.hammer_price_usd > 0) { $("hammer_price_usd").value = Math.round(f.hammer_price_usd); syncPriceSlider(f.hammer_price_usd); }
         if (typeof f.repair_mid_usd === "number") { $("repair_mid_usd").value = f.repair_mid_usd; const mp = { light: "minor_cosmetic", medium: "front_end", severe: "heavy_structural" }; if (f.damage_severity && mp[f.damage_severity]) setDamageType(mp[f.damage_severity]); }
-        if (f.primary_damage) $("aiNotesInput").value = f.primary_damage;
+        $("aiNotesInput").value = f.primary_damage || "";
         renderSmartPhotos(d.photo_urls || []);
         const lbl = [f.year, f.make, f.model].filter(Boolean).join(" ") || "მონაცემები შეივსო";
         showSmartPill(`ამოიცნო: ${lbl}${f.state ? ` · ${f.state}` : ""}${!(f.hammer_price_usd > 0) ? " — დააზუსტე აუქციონის ფასი" : ""}`, true);
@@ -1897,11 +2065,19 @@
 
     async function handleAi() {
       const err = $("aiError"); err.classList.remove("show"); const built = buildPayload(); if (built.error) return;
+      const seq = ++state.aiSeq;
+      const pill = $("aiStatusPill"); if (pill) pill.textContent = "ანალიზი...";
+      const skel = $("aiSkeleton"), resBox = $("aiResult");
+      if (skel && resBox && resBox.classList.contains("hidden")) skel.classList.remove("hidden");
       const b = $("aiAnalyzeBtn"); b.disabled = true; b.textContent = "ანალიზი...";
       try {
         const r = await fetch("/api/ai-review", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...built.payload, listing_notes: $("aiNotesInput").value.trim(), images: state.aiImages.map((i) => ({ data_base64: i.data_base64, mime_type: i.mime_type })) }) });
-        const d = await r.json(); if (!r.ok) { err.textContent = d.detail || "AI შეცდომა"; err.classList.add("show"); return; }
-        $("aiResult").classList.remove("hidden");
+        const d = await r.json();
+        if (seq !== state.aiSeq) return;
+        if (!r.ok) { err.textContent = d.detail || "AI შეცდომა"; err.classList.add("show"); if (pill) pill.textContent = "შეცდომა"; return; }
+        if (skel) skel.classList.add("hidden");
+        resBox.classList.remove("hidden");
+        if (pill) pill.textContent = "განახლებულია";
         const lb = { low: "დაბალი რისკი", medium: "საშუალო რისკი", high: "მაღალი რისკი" };
         $("aiRiskBadge").className = `risk-badge ${d.risk_level || "medium"}`; $("aiRiskBadge").textContent = lb[d.risk_level] || "საშუალო რისკი";
         $("aiHeadline").textContent = d.headline || "";
@@ -1926,8 +2102,8 @@
           $("aiRepairBreakdown").classList.remove("hidden");
         } else $("aiRepairBreakdown").classList.add("hidden");
         const pn = $("aiPhotoNotes"); if (d.photo_notes) { setIconText(pn, SVG.camera, d.photo_notes); pn.classList.remove("hidden"); } else pn.classList.add("hidden");
-      } catch (e) { err.textContent = "სერვერთან დაკავშირება ვერ მოხერხდა."; err.classList.add("show"); }
-      finally { b.disabled = false; setIconText(b, SVG.sparkles, "AI ანალიზის მიღება"); }
+      } catch (e) { if (seq === state.aiSeq) { err.textContent = "სერვერთან დაკავშირება ვერ მოხერხდა."; err.classList.add("show"); if (pill) pill.textContent = "ხელმიუწვდ."; } }
+      finally { if (seq === state.aiSeq) { if (skel) skel.classList.add("hidden"); b.disabled = false; setIconText(b, SVG.sparkles, "AI ანალიზის მიღება"); } }
     }
 
     async function runRec() {
@@ -1985,8 +2161,7 @@
 
     async function init() {
       setupAcc("detailsAccordion", "detailsToggle");
-      setupAcc("reliabilityAccordion", "reliabilityToggle");
-      setupAcc("aiAccordion", "aiToggle");
+      $("aiExtraToggle").addEventListener("click", () => { const open = $("aiExtraDrawer").classList.toggle("open"); $("aiExtraToggle").setAttribute("aria-expanded", String(open)); });
       $("advancedToggle").addEventListener("click", () => { const open = $("advancedAccordion").classList.toggle("open"); $("advancedToggle").setAttribute("aria-expanded", String(open)); });
 
       $("smartBtn").addEventListener("click", handleSmartFill);
@@ -2064,7 +2239,7 @@
       document.addEventListener("paste", (ev) => {
         const it = ev.clipboardData && Array.from(ev.clipboardData.items || []).find((x) => x.kind === "file" && ["image/jpeg", "image/png", "image/webp"].includes(x.type));
         if (!it) return; const f = it.getAsFile(); if (!f || f.size > 4 * 1024 * 1024 || state.aiImages.length >= 3) return;
-        const r = new FileReader(); r.onload = () => { state.aiImages.push({ mime_type: f.type, data_base64: String(r.result), preview_url: String(r.result) }); renderStrip(); $("aiAccordion").classList.add("open"); $("aiToggle").setAttribute("aria-expanded", "true"); showToast(`ჩასმულია ფოტო (${state.aiImages.length}/3)`); handleAi(); }; r.readAsDataURL(f);
+        const r = new FileReader(); r.onload = () => { state.aiImages.push({ mime_type: f.type, data_base64: String(r.result), preview_url: String(r.result) }); renderStrip(); $("aiExtraDrawer").classList.add("open"); $("aiExtraToggle").setAttribute("aria-expanded", "true"); showToast(`ჩასმულია ფოტო (${state.aiImages.length}/3)`); handleAi(); }; r.readAsDataURL(f);
       });
 
       $("privacyOpenBtn").addEventListener("click", () => $("privacyModal").classList.remove("hidden"));
@@ -2107,7 +2282,8 @@
         for (const id of POPULAR_CHIP_IDS) { const p = byId.get(id); if (!p) continue; const b = document.createElement("button"); b.type = "button"; b.className = "hero-chip"; b.dataset.id = p.id; b.textContent = p.model; b.addEventListener("click", () => { mr.value = ""; applyPreset(p); }); ch.appendChild(b); }
         for (const p of state.presets) { if (POPULAR_CHIP_IDS.includes(p.id)) continue; const o = document.createElement("option"); o.value = p.id; o.textContent = `${p.label} (${p.model_year})`; mr.appendChild(o); }
         renderHist(); updateCompareUI(); trackEvent("page_view");
-        if (applyQueryParams()) runCalc(true); else { const camry = byId.get("toyota-camry"); if (camry) applyPreset(camry); else runCalc(true); }
+        if (applyQueryParams()) { syncModelSelection(state.make, state.model); await runCalc(true); } else { const camry = byId.get("toyota-camry"); if (camry) await applyPreset(camry); else await runCalc(true); }
+        handleAi();
       } catch (e) { stop(); setCalcWakeup(false); showFormError("სერვერთან დაკავშირება ვერ მოხერხდა."); }
     }
     init();
