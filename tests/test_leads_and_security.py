@@ -331,3 +331,36 @@ def test_frontend_seo_disclaimer_lead_cta_and_contrast() -> None:
     lead_pos = html.index('id="leadCtaCard"')
     groups_pos = html.index("ხარჯების სტრუქტურა")
     assert hero_pos < lead_pos < groups_pos
+
+    # Final UX/UI & Conversion elements
+    for ux_marker in (
+        "ვიცი მანქანა, მინდა ფასი",
+        "დათვალე ჩამოყვანა, განბაჟება და რემონტი",
+        "ვიცი ბიუჯეტი, მირჩიე მანქანა",
+        "AI შეგირჩევს მანქანებს შენს ფასში",
+        "სულ საქართველოში:",
+        'id="mobileStickyBar"',
+        'id="mobileStickyCta"',
+        'id="calcWakeupBanner"',
+        'id="recWakeupBanner"',
+        "სერვერი იღვიძებს, გთხოვთ დაელოდოთ (15–25 წამი)...",
+        "დაზიანებული (Salvage)",
+        "სუფთა ისტორია (Clean)",
+        "წინასწარი ფსონი (Pre-bid)",
+        "ცოცხალი აუქციონი (Live)",
+        "აუქციონის ტარიფი",
+        "font-variant-numeric: tabular-nums",
+        "focus-visible",
+        "min-height: 44px",
+        "font-size: 16px",
+        'id="advancedAccordion"',
+        "legCarPct",
+    ):
+        assert ux_marker in html, f"Missing UX marker: {ux_marker}"
+
+    # Verify no UI emoji remains in rendered HTML/JS
+    import re
+    emoji_pat = re.compile(
+        r"[\U0001F000-\U0001FAFF\U00002600-\U000027BF\U00002B00-\U00002BFF\U00002300-\U000023FF\uFE0F]"
+    )
+    assert not emoji_pat.search(html), "Unexpected emoji found in frontend/index.html"

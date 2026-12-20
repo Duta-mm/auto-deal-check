@@ -2244,6 +2244,542 @@
     }
 
     .hidden { display: none !important; }
+
+    /* ===== UX/UI & Conversion Final Polish ===== */
+
+    /* Unified minimalist inline Lucide-style SVG icons */
+    .ico {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    .ico-lg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+
+    .ico-sm {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    .btn-ico {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .dot-ind {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* Accessible focus-visible ring across all interactive elements */
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    label.channel-pill:focus-within,
+    label.upload-btn:focus-within {
+      outline: 2.5px solid #2563EB;
+      outline-offset: 2px;
+    }
+
+    /* High-contrast (>= 4.5:1) badges & primary CTA */
+    .verdict-badge.great_deal,
+    .risk-badge.low {
+      background: #047857;
+      color: #FFFFFF;
+    }
+
+    .verdict-badge.borderline,
+    .risk-badge.medium {
+      background: #B45309;
+      color: #FFFFFF;
+    }
+
+    .verdict-badge.overpriced,
+    .risk-badge.high {
+      background: #B91C1C;
+      color: #FFFFFF;
+    }
+
+    .verdict-badge.no_market_data {
+      background: #E2E8F0;
+      color: #1E293B;
+    }
+
+    .btn-lead-toggle {
+      background: #047857;
+      color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(4, 120, 87, 0.28);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      font-size: 1rem;
+      letter-spacing: 0.005em;
+    }
+
+    .btn-lead-toggle:hover {
+      background: #065F46;
+    }
+
+    .lead-cta-card {
+      border: 1.5px solid #6EE7B7;
+      background: linear-gradient(180deg, #ECFDF5 0%, #FFFFFF 100%);
+      padding: 14px 16px;
+    }
+
+    .lead-cta-sub {
+      margin: 8px 0 0;
+      text-align: center;
+      font-size: 0.82rem;
+      color: #065F46;
+      font-weight: 600;
+    }
+
+    /* Two clean compact Entry Cards replacing nav tabs */
+    .entry-bar {
+      max-width: 1240px;
+      margin: 18px auto 0;
+      padding: 0 20px;
+    }
+
+    .entry-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .entry-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+      width: 100%;
+      padding: 14px 18px;
+      min-height: 68px;
+      border-radius: var(--radius);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .entry-card:hover {
+      border-color: #93C5FD;
+      background: #F8FBFF;
+    }
+
+    .entry-card.active {
+      border-color: #2563EB;
+      background: linear-gradient(180deg, #EFF6FF 0%, #FFFFFF 100%);
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.12);
+    }
+
+    .entry-card-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: #F1F5F9;
+      color: #334155;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .entry-card.active .entry-card-icon {
+      background: #2563EB;
+      color: #FFFFFF;
+    }
+
+    .entry-card-body {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .entry-card-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .entry-card.active .entry-card-title {
+      color: #1D4ED8;
+    }
+
+    .entry-card-sub {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+
+    @media (max-width: 768px) {
+      .entry-bar {
+        margin-top: 12px;
+        padding: 0 14px;
+      }
+      .entry-cards {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .entry-card {
+        padding: 12px 14px;
+        min-height: 60px;
+      }
+      .entry-card-icon {
+        width: 38px;
+        height: 38px;
+      }
+    }
+
+    /* Slimmer workspace top spacing when below entry-bar */
+    .workspace {
+      margin-top: 18px;
+    }
+
+    .rec-container {
+      margin-top: 18px;
+    }
+
+    /* Accordion trigger subtitle showing active defaults */
+    .acc-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .acc-title-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .acc-summary {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 340px;
+    }
+
+    /* Hero single-number hierarchy + inline stacked bar */
+    .hero-main-total {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      margin-top: 2px;
+    }
+
+    .hero-total-prefix {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .hero-stacked-wrap {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .hero-stacked-bar {
+      display: flex;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #E2E8F0;
+      gap: 2px;
+    }
+
+    .hero-stacked-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      margin-top: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Touch-friendly sizing & iOS anti-zoom (16px inputs, >=44px targets) */
+    input[type="text"],
+    input[type="number"],
+    input[type="tel"],
+    select,
+    textarea,
+    .smart-input,
+    .rec-textarea,
+    .ai-textarea {
+      min-height: 44px;
+      font-size: 16px;
+    }
+
+    .btn-smart,
+    .step-btn,
+    .seg-btn,
+    .mode-btn,
+    .repair-pill,
+    .btn-lead-submit,
+    .btn-open-calc,
+    .btn-rec,
+    .btn-live-search,
+    .btn-ai,
+    .upload-btn,
+    .btn-copart-link,
+    .btn-myauto-link,
+    .btn-live-mini,
+    .btn-share,
+    .btn-myauto,
+    .btn-inline-apply,
+    .channel-pill,
+    .cur-btn {
+      min-height: 44px;
+    }
+
+    .chip,
+    .history-chip {
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .fx-refresh-btn {
+      width: 32px;
+      height: 32px;
+    }
+
+    /* Consistent tabular-nums on all numeric readouts */
+    .hero-usd,
+    .hero-gel,
+    .hero-sub strong,
+    #heroRange,
+    #heroLanded,
+    .group-usd,
+    .group-gel,
+    .rec-stat-val,
+    .rec-budget-val,
+    .rec-savings-pill,
+    .mb-val,
+    .mb-sub,
+    .compare-meta,
+    .fx-badge,
+    .price-input,
+    .mobile-sticky-total,
+    td.num,
+    th.num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Clean icon alignment inside notices and badges */
+    .inline-ico-msg {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .inline-ico-msg .ico-sm,
+    .inline-ico-msg .ico {
+      margin-top: 2px;
+    }
+
+    .verdict-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+      opacity: 0.92;
+    }
+
+    .live-col-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-copart-link,
+    .btn-myauto-link,
+    .btn-live-mini {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* Render Wake-up Banner & Skeleton */
+    .wakeup-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: #EFF6FF;
+      border: 1.5px solid #93C5FD;
+      color: #1E3A8A;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .wakeup-spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid #BFDBFE;
+      border-top-color: #2563EB;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+
+    .skeleton-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 10px 0 6px;
+    }
+
+    .skeleton-line {
+      height: 16px;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #E2E8F0 25%, #F1F5F9 50%, #E2E8F0 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.3s ease-in-out infinite;
+    }
+
+    .skeleton-line.lg { height: 38px; width: 65%; border-radius: 10px; }
+    .skeleton-line.md { height: 18px; width: 48%; }
+    .skeleton-line.bar { height: 12px; width: 100%; border-radius: 999px; }
+
+    .skeleton-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Mobile Sticky Bottom Bar */
+    .mobile-sticky-bar {
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding-bottom: 84px;
+      }
+
+      .mobile-sticky-bar.visible {
+        display: flex;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 60;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(8px);
+        border-top: 1px solid var(--border-strong);
+        box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.1);
+      }
+
+      .mobile-sticky-meta {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+
+      .mobile-sticky-lbl {
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: var(--muted);
+        line-height: 1.1;
+      }
+
+      .mobile-sticky-total {
+        font-size: 1.18rem;
+        font-weight: 800;
+        color: var(--text);
+        line-height: 1.25;
+        white-space: nowrap;
+      }
+
+      .mobile-sticky-cta {
+        min-height: 44px;
+        padding: 0 16px;
+        border: none;
+        border-radius: 12px;
+        background: #047857;
+        color: #FFFFFF;
+        font-family: inherit;
+        font-size: 0.88rem;
+        font-weight: 700;
+        white-space: nowrap;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        box-shadow: 0 3px 10px rgba(4, 120, 87, 0.25);
+      }
+
+      .mobile-sticky-cta:hover {
+        background: #065F46;
+      }
+    }
   </style>
 </head>
 <body>
@@ -2262,27 +2798,49 @@
         </div>
       </a>
 
-      <nav class="nav-tabs" aria-label="მთავარი ნავიგაცია">
-        <button type="button" class="nav-tab active" id="tabBtnCalc" data-tab="calc">🧮 კალკულატორი</button>
-        <button type="button" class="nav-tab" id="tabBtnRec" data-tab="rec">🤖 AI ავტო-შემრჩევი</button>
-      </nav>
-
       <div class="header-badges">
         <div id="nbgBadge" class="fx-badge">
           <span id="nbgDot" class="fx-dot"></span>
           <span id="nbgText">NBG: 1$ = 2.70 ₾</span>
-          <button id="fxRefreshBtn" class="fx-refresh-btn" type="button" title="NBG კურსის განახლება" aria-label="NBG კურსის განახლება">↻</button>
+          <button id="fxRefreshBtn" class="fx-refresh-btn" type="button" title="ეროვნული ბანკის კურსის განახლება" aria-label="ეროვნული ბანკის კურსის განახლება">
+            <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          </button>
         </div>
       </div>
     </div>
   </header>
 
+  <!-- Two clear Entry Cards replacing top navigation tabs -->
+  <nav class="entry-bar" aria-label="მთავარი არჩევანი">
+    <div class="entry-cards">
+      <button type="button" class="entry-card active" id="tabBtnCalc" data-tab="calc" aria-pressed="true">
+        <span class="entry-card-icon" aria-hidden="true">
+          <svg class="ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>
+        </span>
+        <span class="entry-card-body">
+          <span class="entry-card-title">ვიცი მანქანა, მინდა ფასი</span>
+          <span class="entry-card-sub">დათვალე ჩამოყვანა, განბაჟება და რემონტი</span>
+        </span>
+      </button>
+
+      <button type="button" class="entry-card" id="tabBtnRec" data-tab="rec" aria-pressed="false">
+        <span class="entry-card-icon" aria-hidden="true">
+          <svg class="ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/></svg>
+        </span>
+        <span class="entry-card-body">
+          <span class="entry-card-title">ვიცი ბიუჯეტი, მირჩიე მანქანა</span>
+          <span class="entry-card-sub">AI შეგირჩევს მანქანებს შენს ფასში</span>
+        </span>
+      </button>
+    </div>
+  </nav>
+
   <main id="calcView" class="workspace">
-    <!-- Left Column: Simple Input Panel -->
+    <!-- Left Column: Clean First Screen (core fields only) -->
     <div class="left-stack">
       <!-- Smart VIN / URL Bar -->
       <section class="card smart-card">
-        <p class="section-label" style="margin-bottom: 8px; color: #2563EB;">სწრაფი შევსება</p>
+        <p class="section-label" style="margin-bottom: 8px; color: #1D4ED8;">მანქანის ლინკი ან VIN კოდი</p>
         <div class="smart-row">
           <input
             id="smartInput"
@@ -2291,36 +2849,35 @@
             placeholder="ჩასვი VIN ან Copart / IAAI ლინკი"
             aria-label="VIN ან Copart/IAAI ლინკი"
           />
-          <button id="smartBtn" class="btn-smart" type="button">შევსება</button>
+          <button id="smartBtn" class="btn-smart btn-ico" type="button">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span>შევსება</span>
+          </button>
         </div>
         <div id="smartPill" class="smart-pill" role="status"></div>
       </section>
 
-      <!-- 1-Click Presets -->
-      <section class="card">
-        <p class="section-label">პოპულარული მოდელები (1 კლიკით)</p>
-        <div id="presetChips" class="preset-chips"></div>
-        <select id="presetSelect" aria-label="სხვა პოპულარული მოდელები">
-          <option value="">სხვა მოდელის არჩევა...</option>
-        </select>
-      </section>
-
-      <!-- Recent Calculations History -->
-      <section id="historyCard" class="card history-card hidden" aria-label="ბოლო შემოწმებული მანქანები">
-        <div class="history-head">
-          <p class="section-label" style="margin: 0;">🕒 ბოლო შემოწმებული მანქანები</p>
-          <button id="historyClearBtn" type="button" class="history-clear">გასუფთავება</button>
-        </div>
-        <div id="historyChips" class="history-chips"></div>
-      </section>
-
-      <!-- Core Inputs -->
+      <!-- Core Inputs: Only Vehicle/Model, Year, Auction Price or Budget -->
       <section class="card">
         <div class="field-group">
           <div class="field">
+            <p class="section-label" style="margin-bottom: 2px;">ან აირჩიე პოპულარული მოდელი</p>
+            <div id="presetChips" class="preset-chips"></div>
+            <select id="presetSelect" aria-label="სხვა პოპულარული მოდელები">
+              <option value="">სხვა მოდელის არჩევა...</option>
+            </select>
+          </div>
+
+          <div class="field">
             <div class="mode-toggle" role="group" aria-label="დათვლის რეჟიმი">
-              <button type="button" class="mode-btn active" id="modeBidBtn" data-mode="bid">💵 ფსონით დათვლა</button>
-              <button type="button" class="mode-btn" id="modeMaxBidBtn" data-mode="max_bid">🎯 მაქს. ბიდი ბიუჯეტით</button>
+              <button type="button" class="mode-btn active btn-ico" id="modeBidBtn" data-mode="bid">
+                <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                <span>ფსონით დათვლა</span>
+              </button>
+              <button type="button" class="mode-btn btn-ico" id="modeMaxBidBtn" data-mode="max_bid">
+                <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                <span>მაქს. ბიდი ბიუჯეტით</span>
+              </button>
             </div>
             <label for="hammer_price_usd">
               <span id="priceFieldLabel">აუქციონის ფასი ($)</span>
@@ -2343,11 +2900,31 @@
             </div>
           </div>
 
-          <div class="two-col">
-            <div class="field">
-              <label for="model_year">წელი</label>
-              <input id="model_year" type="number" min="1990" max="2027" value="2021" />
-            </div>
+          <div class="field">
+            <label for="model_year">გამოშვების წელი</label>
+            <input id="model_year" type="number" min="1990" max="2027" value="2021" />
+          </div>
+
+          <div id="formError" class="form-error" role="alert"></div>
+        </div>
+      </section>
+
+      <!-- Collapsed Advanced Settings: All technical parameters neatly folded -->
+      <div class="accordion" id="advancedAccordion">
+        <button type="button" class="accordion-trigger" id="advancedToggle" aria-expanded="false">
+          <span class="acc-title-wrap">
+            <span class="acc-title-row">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg>
+              <span>დამატებითი პარამეტრები</span>
+            </span>
+            <span id="advancedSummary" class="acc-summary">2.5L ჰიბრიდი · GA · წინა დაზიანება · Copart</span>
+          </span>
+          <span class="accordion-chevron" aria-hidden="true">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </span>
+        </button>
+        <div class="accordion-body">
+          <div class="field-group">
             <div class="field">
               <label for="engine_liters">
                 <span>ძრავი (ლიტრი)</span>
@@ -2355,70 +2932,57 @@
               </label>
               <input id="engine_liters" type="number" min="0" max="10" step="0.1" value="2.5" />
             </div>
-          </div>
 
-          <div class="field">
-            <label>საწვავის ტიპი</label>
-            <div class="segmented" role="group" aria-label="საწვავის ტიპი">
-              <button type="button" class="seg-btn" data-fuel="petrol">ბენზინი</button>
-              <button type="button" class="seg-btn active" data-fuel="hybrid">ჰიბრიდი</button>
-              <button type="button" class="seg-btn" data-fuel="diesel">დიზელი</button>
-              <button type="button" class="seg-btn" data-fuel="electric">ელექტრო</button>
+            <div class="field">
+              <label>საწვავის ტიპი</label>
+              <div class="segmented" role="group" aria-label="საწვავის ტიპი">
+                <button type="button" class="seg-btn" data-fuel="petrol">ბენზინი</button>
+                <button type="button" class="seg-btn active" data-fuel="hybrid">ჰიბრიდი</button>
+                <button type="button" class="seg-btn" data-fuel="diesel">დიზელი</button>
+                <button type="button" class="seg-btn" data-fuel="electric">ელექტრო</button>
+              </div>
             </div>
-          </div>
 
-          <div class="field">
-            <label for="origin_state">აშშ-ის შტატი</label>
-            <select id="origin_state"></select>
-          </div>
-
-          <div class="field">
-            <label for="repair_mid_usd">
-              <span>სავარაუდო რემონტი ($)</span>
-              <span id="repairTierHint" class="label-hint">ბრენდზე მორგებული</span>
-            </label>
-            <div class="repair-pills">
-              <button type="button" class="repair-pill" data-damage="none">არა<strong>$0</strong></button>
-              <button type="button" class="repair-pill" data-damage="minor_cosmetic">კოსმეტ.<strong>ბამპერი</strong></button>
-              <button type="button" class="repair-pill active" data-damage="front_end">წინა<strong>ფარი/კაპ.</strong></button>
-              <button type="button" class="repair-pill" data-damage="side_impact">გვერდითი<strong>კარი</strong></button>
-              <button type="button" class="repair-pill" data-damage="rear_end">უკანა<strong>ბამპერი</strong></button>
-              <button type="button" class="repair-pill" data-damage="heavy_structural">მძიმე<strong>წყალი/სტრ.</strong></button>
+            <div class="field">
+              <label for="origin_state">აშშ-ის შტატი (საიდანაც მოდის)</label>
+              <select id="origin_state"></select>
             </div>
-            <label class="checkbox-tile" for="airbags_deployed" style="padding: 8px 11px; font-size: 0.82rem;">
-              <input id="airbags_deployed" type="checkbox" />
-              <span>აირბაგი გახსნილია (+$500–$950 ბრენდით)</span>
-            </label>
-            <input id="repair_mid_usd" type="number" min="0" step="50" value="1800" />
-            <div id="repairBreakdownLine" class="repair-breakdown-line hidden"></div>
-          </div>
 
-          <div class="field">
-            <label for="custom_market_price_usd">
-              <span>ქართული ბაზრის ფასი ($)</span>
-              <span id="marketHint" class="label-hint">სურვილისამებრ (MyAuto)</span>
-            </label>
-            <input
-              id="custom_market_price_usd"
-              type="number"
-              min="0"
-              step="100"
-              placeholder="ავტომატური შედარება კატალოგიდან..."
-            />
-          </div>
+            <div class="field">
+              <label for="repair_mid_usd">
+                <span>სავარაუდო რემონტი ($)</span>
+                <span id="repairTierHint" class="label-hint">ბრენდზე მორგებული</span>
+              </label>
+              <div class="repair-pills">
+                <button type="button" class="repair-pill" data-damage="none">არა<strong>$0</strong></button>
+                <button type="button" class="repair-pill" data-damage="minor_cosmetic">კოსმეტ.<strong>ბამპერი</strong></button>
+                <button type="button" class="repair-pill active" data-damage="front_end">წინა<strong>ფარი/კაპ.</strong></button>
+                <button type="button" class="repair-pill" data-damage="side_impact">გვერდითი<strong>კარი</strong></button>
+                <button type="button" class="repair-pill" data-damage="rear_end">უკანა<strong>ბამპერი</strong></button>
+                <button type="button" class="repair-pill" data-damage="heavy_structural">მძიმე<strong>წყალი/სტრ.</strong></button>
+              </div>
+              <label class="checkbox-tile" for="airbags_deployed" style="padding: 8px 11px; font-size: 0.86rem;">
+                <input id="airbags_deployed" type="checkbox" />
+                <span>აირბაგი გახსნილია (+$500–$950 ბრენდით)</span>
+              </label>
+              <input id="repair_mid_usd" type="number" min="0" step="50" value="1800" />
+              <div id="repairBreakdownLine" class="repair-breakdown-line hidden"></div>
+            </div>
 
-          <div id="formError" class="form-error" role="alert"></div>
-        </div>
-      </section>
+            <div class="field">
+              <label for="custom_market_price_usd">
+                <span>ქართული ბაზრის ფასი ($)</span>
+                <span id="marketHint" class="label-hint">სურვილისამებრ (MyAuto)</span>
+              </label>
+              <input
+                id="custom_market_price_usd"
+                type="number"
+                min="0"
+                step="100"
+                placeholder="ავტომატური შედარება კატალოგიდან..."
+              />
+            </div>
 
-      <!-- Collapsed Advanced Settings -->
-      <div class="accordion" id="advancedAccordion">
-        <button type="button" class="accordion-trigger" id="advancedToggle" aria-expanded="false">
-          <span>⚙️ დამატებითი პარამეტრები</span>
-          <span class="accordion-chevron">▼</span>
-        </button>
-        <div class="accordion-body">
-          <div class="field-group">
             <div class="two-col">
               <div class="field">
                 <label for="auction">აუქციონი</label>
@@ -2428,31 +2992,31 @@
                 </select>
               </div>
               <div class="field">
-                <label for="title_type">Title</label>
+                <label for="title_type">დოკუმენტის ტიპი (Title)</label>
                 <select id="title_type">
-                  <option value="salvage">Salvage</option>
-                  <option value="clean">Clean</option>
+                  <option value="salvage">დაზიანებული (Salvage)</option>
+                  <option value="clean">სუფთა ისტორია (Clean)</option>
                 </select>
               </div>
             </div>
 
             <div class="two-col">
               <div class="field">
-                <label for="buyer_profile">მყიდველის პროფილი</label>
+                <label for="buyer_profile">აუქციონის ტარიფი</label>
                 <select id="buyer_profile"></select>
               </div>
               <div class="field">
-                <label for="bid_mode">ბიდის რეჟიმი</label>
+                <label for="bid_mode">ფსონის ტიპი</label>
                 <select id="bid_mode">
-                  <option value="live">Live Bid</option>
-                  <option value="pre_bid">Pre-bid</option>
+                  <option value="live">ცოცხალი აუქციონი (Live)</option>
+                  <option value="pre_bid">წინასწარი ფსონი (Pre-bid)</option>
                 </select>
               </div>
             </div>
 
             <div class="two-col">
               <div class="field">
-                <label for="steering">საჭე</label>
+                <label for="steering">საჭის მდებარეობა</label>
                 <select id="steering">
                   <option value="lhd">მარცხენა (LHD)</option>
                   <option value="rhd">მარჯვენა (RHD)</option>
@@ -2460,18 +3024,18 @@
                 </select>
               </div>
               <div class="field">
-                <label for="vehicle_size">ზომა</label>
+                <label for="vehicle_size">ავტომობილის ზომა</label>
                 <select id="vehicle_size">
-                  <option value="sedan">Sedan</option>
-                  <option value="suv">SUV</option>
-                  <option value="pickup">Pickup</option>
+                  <option value="sedan">სედანი</option>
+                  <option value="suv">SUV / კროსოვერი</option>
+                  <option value="pickup">პიკაპი</option>
                 </select>
               </div>
             </div>
 
             <div class="two-col">
               <div class="field">
-                <label for="destination_port">პორტი</label>
+                <label for="destination_port">ჩასვლის პორტი</label>
                 <select id="destination_port">
                   <option value="poti">ფოთი</option>
                   <option value="batumi">ბათუმი</option>
@@ -2485,50 +3049,99 @@
 
             <label class="checkbox-tile" for="is_inoperable">
               <input id="is_inoperable" type="checkbox" />
-              <span>არამუშა / არ დადის (Inoperable +$150)</span>
+              <span>არამუშა / არ დადის (+$150 ჩატვირთვა)</span>
             </label>
           </div>
         </div>
       </div>
+
+      <!-- Recent Calculations History -->
+      <section id="historyCard" class="card history-card hidden" aria-label="ბოლო შემოწმებული მანქანები">
+        <div class="history-head">
+          <p class="section-label btn-ico" style="margin: 0;">
+            <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span>ბოლო შემოწმებული მანქანები</span>
+          </p>
+          <button id="historyClearBtn" type="button" class="history-clear">გასუფთავება</button>
+        </div>
+        <div id="historyChips" class="history-chips"></div>
+      </section>
     </div>
 
-    <!-- Right Column: Sticky Calm Results Panel -->
+    <!-- Right Column: Clear Result Hierarchy -->
     <div class="sticky-panel">
       <!-- Block 1: Hero Verdict Card -->
       <section id="heroCard" class="card hero-card">
+        <div id="calcWakeupBanner" class="wakeup-banner hidden" role="status">
+          <span class="wakeup-spinner" aria-hidden="true"></span>
+          <span>სერვერი იღვიძებს, გთხოვთ დაელოდოთ (15–25 წამი)...</span>
+        </div>
+
         <div class="hero-top">
           <span id="verdictBadge" class="verdict-badge no_market_data">ითვლის...</span>
           <div class="hero-top-right">
             <span id="heroVehicle" class="hero-vehicle"></span>
-            <button id="shareBtn" type="button" class="btn-share" title="შედეგის ლინკის კოპირება">🔗 შედეგის გაზიარება</button>
+            <button id="shareBtn" type="button" class="btn-share btn-ico" title="შედეგის ლინკის კოპირება">
+              <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              <span>გაზიარება</span>
+            </button>
             <div class="currency-toggle" role="group" aria-label="ვალუტის გადამრთველი">
               <button type="button" class="cur-btn active" data-currency="usd" aria-pressed="true">$ USD</button>
               <button type="button" class="cur-btn" data-currency="gel" aria-pressed="false">₾ GEL</button>
             </div>
           </div>
         </div>
+
         <div id="maxBidBanner" class="max-bid-banner hidden">
-          <div class="mb-lbl">🎯 შენი მაქსიმალური ბიდი აუქციონზე</div>
+          <div class="mb-lbl btn-ico">
+            <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+            <span>შენი მაქსიმალური ბიდი აუქციონზე</span>
+          </div>
           <div id="maxBidValue" class="mb-val">—</div>
           <div id="maxBidSub" class="mb-sub">—</div>
         </div>
-        <p id="verdictText" class="hero-verdict-text">მიმდინარეობს ხარჯების დათვლა...</p>
 
-        <div class="hero-price-label">სავარაუდო სრული ჯამი საქართველოში (რემონტით)</div>
-        <div class="hero-price-row">
-          <span id="heroUsd" class="hero-usd">—</span>
-          <span id="heroGel" class="hero-gel">—</span>
+        <div id="heroSkeleton" class="skeleton-stack hidden" aria-hidden="true">
+          <div class="skeleton-line lg"></div>
+          <div class="skeleton-line md"></div>
+          <div class="skeleton-line bar"></div>
         </div>
-        <div class="hero-sub">
-          <span>დიაპაზონი: <strong id="heroRange">—</strong></span>
-          <span>რემონტის გარეშე: <strong id="heroLanded">—</strong></span>
+
+        <div id="heroNumbersWrap">
+          <div class="hero-main-total">
+            <span class="hero-total-prefix">სულ საქართველოში:</span>
+            <span id="heroUsd" class="hero-usd">—</span>
+            <span id="heroGel" class="hero-gel">—</span>
+          </div>
+          <div class="hero-sub">
+            <span>დიაპაზონი: <strong id="heroRange">—</strong></span>
+            <span>რემონტის გარეშე: <strong id="heroLanded">—</strong></span>
+          </div>
+
+          <div class="hero-stacked-wrap">
+            <div class="hero-stacked-bar" aria-label="ხარჯების განაწილება">
+              <div id="barCar" class="seg car" style="width: 50%;" title="მანქანა + აუქციონი"></div>
+              <div id="barShip" class="seg ship" style="width: 20%;" title="გზა + პორტი"></div>
+              <div id="barCustoms" class="seg customs" style="width: 15%;" title="განბაჟება + გაფორმება"></div>
+              <div id="barRepair" class="seg repair" style="width: 15%;" title="რემონტი"></div>
+            </div>
+            <div class="hero-stacked-legend">
+              <span class="legend-item"><span class="legend-dot" style="background:#2563EB;"></span>მანქანა+აუქციონი <span id="legCarPct"></span></span>
+              <span class="legend-item"><span class="legend-dot" style="background:#6366F1;"></span>გზა <span id="legShipPct"></span></span>
+              <span class="legend-item"><span class="legend-dot" style="background:#0EA5E9;"></span>განბაჟება <span id="legCustomsPct"></span></span>
+              <span class="legend-item"><span class="legend-dot" style="background:#F59E0B;"></span>რემონტი <span id="legRepairPct"></span></span>
+            </div>
+          </div>
         </div>
+
+        <p id="verdictText" class="hero-verdict-text" style="margin: 14px 0 0;">მიმდინარეობს ხარჯების დათვლა...</p>
 
         <div id="heroInsight" class="hero-insight hidden"></div>
 
         <div id="noMarketActions" class="no-market-actions hidden">
-          <a id="myAutoSearchLink" class="btn-myauto" href="https://www.myauto.ge" target="_blank" rel="noopener noreferrer">
-            🔎 ნახე ფასი MyAuto-ზე
+          <a id="myAutoSearchLink" class="btn-myauto btn-ico" href="https://www.myauto.ge" target="_blank" rel="noopener noreferrer">
+            <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span>ნახე ფასი MyAuto-ზე</span>
           </a>
           <div class="inline-market-form">
             <input id="inlineMarketInput" type="number" min="100" step="100" placeholder="ჩაწერე MyAuto ფასი ($)" />
@@ -2539,7 +3152,7 @@
         <div id="compareBox" class="compare-box hidden">
           <div class="compare-row">
             <div class="compare-meta">
-              <span>ჩამოყვანით (All-In)</span>
+              <span>ჩამოყვანით (სულ რემონტით)</span>
               <span id="compareImportLabel">—</span>
             </div>
             <div class="compare-track">
@@ -2560,21 +3173,30 @@
 
         <div class="live-search-wrap">
           <div class="direct-action-row">
-            <a id="heroCopartLink" class="btn-copart-link" href="https://www.copart.com/lotSearchResults" target="_blank" rel="noopener noreferrer">🔵 Copart ლოტები</a>
-            <a id="heroMyAutoLink" class="btn-myauto-link" href="https://www.myauto.ge/ka/s/" target="_blank" rel="noopener noreferrer">🟠 MyAuto განცხადებები</a>
+            <a id="heroCopartLink" class="btn-copart-link" href="https://www.copart.com/lotSearchResults" target="_blank" rel="noopener noreferrer">
+              <span class="dot-ind" style="background:#2563EB;"></span>
+              <span>Copart ლოტები</span>
+            </a>
+            <a id="heroMyAutoLink" class="btn-myauto-link" href="https://www.myauto.ge/ka/s/" target="_blank" rel="noopener noreferrer">
+              <span class="dot-ind" style="background:#EA580C;"></span>
+              <span>MyAuto განცხადებები</span>
+            </a>
           </div>
-          <button id="liveSearchBtn" type="button" class="btn-live-search">
-            🔎 მოძებნე რეალური მანქანები საქართველოში და Copart-ზე
+          <button id="liveSearchBtn" type="button" class="btn-live-search btn-ico">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span>მოძებნე რეალური მანქანები საქართველოში და Copart-ზე</span>
           </button>
           <div id="liveResultsBox" class="live-results-box hidden"></div>
         </div>
       </section>
 
-      <!-- Broker Lead Capture CTA Card (directly below Hero Verdict Card for immediate conversion) -->
+      <!-- Broker Lead Capture CTA Card (single crisp accent directly below Hero Verdict) -->
       <section id="leadCtaCard" class="card lead-cta-card" aria-label="ბროკერისგან ზუსტი ფასის მოთხოვნა">
         <button id="leadToggleBtn" type="button" class="btn-lead-toggle" aria-expanded="false">
-          📞 მინდა ბროკერისგან ზუსტი ფასი
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <span>მინდა ბროკერისგან ზუსტი ფასი</span>
         </button>
+        <p class="lead-cta-sub">უფასო კონსულტაცია · პასუხი არჩეული არხით (WhatsApp / ზარი / Telegram)</p>
         <form id="leadForm" class="lead-form hidden" novalidate>
           <div class="two-col">
             <div class="field">
@@ -2621,15 +3243,9 @@
         <div id="leadSuccess" class="lead-success hidden" role="status"></div>
       </section>
 
-      <!-- Block 2: 4 Simple Cost Groups + Stacked Bar -->
+      <!-- Block 2: 4 Simple Cost Groups -->
       <section class="card">
-        <p class="section-label" style="margin-bottom: 4px;">ხარჯების სტრუქტურა</p>
-        <div class="stacked-bar" aria-label="ხარჯების პროპორციული ზოლი">
-          <div id="barCar" class="seg car" style="width: 50%;" title="მანქანა + აუქციონი"></div>
-          <div id="barShip" class="seg ship" style="width: 20%;" title="ტრანსპორტირება + პორტი"></div>
-          <div id="barCustoms" class="seg customs" style="width: 15%;" title="განბაჟება + გაფორმება"></div>
-          <div id="barRepair" class="seg repair" style="width: 15%;" title="რემონტი"></div>
-        </div>
+        <p class="section-label" style="margin-bottom: 12px;">ხარჯების სტრუქტურა</p>
 
         <div class="groups-grid">
           <div class="group-tile">
@@ -2651,7 +3267,7 @@
             <div id="grpCustomsMeta" class="group-meta">მოიცავს 480 ₾ RS.ge</div>
           </div>
           <div class="group-tile repair-tile">
-            <div class="group-top" style="color:#B45309;"><span class="group-dot" style="background:#F59E0B;"></span>4. რემონტი (ცალკე)</div>
+            <div class="group-top" style="color:#92400E;"><span class="group-dot" style="background:#F59E0B;"></span>4. რემონტი (ცალკე)</div>
             <div id="grpRepairUsd" class="group-usd">—</div>
             <div id="grpRepairGel" class="group-gel">—</div>
             <div id="grpRepairMeta" class="group-meta">±20% დიაპაზონი</div>
@@ -2665,7 +3281,10 @@
       <!-- AI Advisor Card -->
       <section class="card ai-card" aria-label="AI მრჩეველი">
         <div class="ai-header">
-          <h3 class="ai-title">✨ AI მრჩეველი</h3>
+          <h3 class="ai-title">
+            <svg class="ico" style="color:#4F46E5;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
+            <span>AI მრჩეველი</span>
+          </h3>
           <span id="aiSourceBadge" class="ai-source-badge hidden"></span>
         </div>
 
@@ -2673,15 +3292,19 @@
           id="aiNotesInput"
           class="ai-textarea"
           maxlength="2000"
-          placeholder="ლოტის აღწერა ან დაზიანების დეტალები (არასავალდებულო) — მაგ: Front End, აირბაგი გახსნილია, Run & Drive..."
+          placeholder="ლოტის აღწერა ან დაზიანების დეტალები (არასავალდებულო) — მაგ: წინა დაზიანება, აირბაგი გახსნილია, იქოქება და დადის..."
         ></textarea>
 
         <div class="ai-controls">
           <label class="upload-btn" for="aiPhotoInput">
-            <span>📷 ფოტოების დამატება (1–3)</span>
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+            <span>ფოტოების დამატება (1–3)</span>
             <input id="aiPhotoInput" type="file" accept="image/jpeg,image/png,image/webp" multiple class="hidden" />
           </label>
-          <button id="aiAnalyzeBtn" class="btn-ai" type="button">✨ AI ანალიზის მიღება</button>
+          <button id="aiAnalyzeBtn" class="btn-ai btn-ico" type="button">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
+            <span>AI ანალიზის მიღება</span>
+          </button>
         </div>
 
         <div id="aiPhotoStrip" class="photo-strip hidden"></div>
@@ -2703,7 +3326,7 @@
             </div>
           </div>
           <div class="ai-checklist">
-            <h4>ბიდამდე შეამოწმე</h4>
+            <h4>ფსონამდე შეამოწმე</h4>
             <ol id="aiChecklist"></ol>
           </div>
           <div id="aiPhotoNotes" class="ai-photo-notes hidden"></div>
@@ -2714,7 +3337,9 @@
       <div class="accordion" id="detailsAccordion">
         <button type="button" class="accordion-trigger" id="detailsToggle" aria-expanded="false">
           <span>დეტალური ხარჯთაღრიცხვა (ყველა მოსაკრებელი)</span>
-          <span class="accordion-chevron">▼</span>
+          <span class="accordion-chevron" aria-hidden="true">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </span>
         </button>
         <div class="accordion-body">
           <div class="table-scroll">
@@ -2740,8 +3365,11 @@
   <!-- Tab 2: AI Car Recommender View -->
   <section id="recView" class="rec-container hidden" aria-label="AI ავტო-შემრჩევი">
     <div class="card rec-hero">
-      <h2>🤖 AI ავტო-შემრჩევი ბიუჯეტით</h2>
-      <p>დაწერე რა თანხა გაქვს სულ საქართველოში (განბაჟებითა და რემონტით) — ჩვენ უკუთვლით გეტყვით მაქსიმალურ ბიდს Copart-ზე და საუკეთესო ვარიანტებს.</p>
+      <h2 class="btn-ico" style="justify-content:flex-start;">
+        <svg class="ico-lg" style="color:#2563EB;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
+        <span>AI ავტო-შემრჩევი ბიუჯეტით</span>
+      </h2>
+      <p>დაწერე რა თანხა გაქვს სულ საქართველოში (განბაჟებითა და რემონტით) — ჩვენ უკუთვლით გეტყვით მაქსიმალურ ფსონს Copart-ზე და საუკეთესო ვარიანტებს.</p>
 
       <div class="rec-search-row">
         <textarea
@@ -2750,7 +3378,10 @@
           maxlength="500"
           placeholder="მაგ: მინდა ჰიბრიდი ან სედანი 10,000$-მდე სულ განბაჟებიანად და რემონტიანად"
         ></textarea>
-        <button id="recSubmitBtn" type="button" class="btn-rec">🔍 მანქანების შერჩევა</button>
+        <button id="recSubmitBtn" type="button" class="btn-rec btn-ico">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span>მანქანების შერჩევა</span>
+        </button>
       </div>
 
       <div class="rec-examples">
@@ -2792,8 +3423,21 @@
       <div id="recError" class="form-error" style="margin-top: 12px;" role="alert"></div>
     </div>
 
+    <div id="recWakeupBanner" class="wakeup-banner hidden" role="status">
+      <span class="wakeup-spinner" aria-hidden="true"></span>
+      <span>სერვერი იღვიძებს, გთხოვთ დაელოდოთ (15–25 წამი)...</span>
+    </div>
+
+    <div id="recSkeletonGrid" class="rec-grid hidden" aria-hidden="true">
+      <div class="skeleton-card"><div class="skeleton-line md"></div><div class="skeleton-line lg"></div><div class="skeleton-line bar"></div></div>
+      <div class="skeleton-card"><div class="skeleton-line md"></div><div class="skeleton-line lg"></div><div class="skeleton-line bar"></div></div>
+    </div>
+
     <div id="recAdvisorBanner" class="rec-advisor-banner hidden">
-      <strong>🤖 AI მრჩევლის პასუხი</strong>
+      <strong class="btn-ico" style="justify-content:flex-start;">
+        <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
+        <span>AI მრჩევლის პასუხი</span>
+      </strong>
       <span id="recAdvisorText"></span>
     </div>
     <div id="recSummaryPill" class="rec-summary-pill hidden"></div>
@@ -2803,11 +3447,22 @@
     </div>
   </section>
 
+  <!-- Mobile Sticky Bottom Bar -->
+  <div id="mobileStickyBar" class="mobile-sticky-bar" aria-label="სწრაფი ჯამი და კონსულტაცია">
+    <div class="mobile-sticky-meta">
+      <span class="mobile-sticky-lbl">სულ საქართველოში</span>
+      <span id="mobileStickyTotal" class="mobile-sticky-total">სულ: —</span>
+    </div>
+    <button id="mobileStickyCta" type="button" class="mobile-sticky-cta">
+      <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      <span>მინდა ზუსტი ფასი</span>
+    </button>
+  </div>
+
   <footer class="site-footer">
     <div class="footer-trust">
-      <strong>AUTO DEAL CHECK — აშშ აუქციონიდან ავტომობილის ჩამოყვანის დამოუკიდებელი კალკულატორი და საბროკერო კონსულტაცია (თბილისი, საქართველო)</strong>
-      <span>განბაჟებისა და აუქციონის ტარიფები განახლებულია: 2026 წლის დეკემბერი</span>
-      <span>გამოთვლები საინფორმაციო და საორიენტაციო ხასიათისაა; აუქციონზე ბიდამდე გადაამოწმეთ ზუსტი ტარიფები RS.ge-სა და გადამზიდავთან.</span>
+      <strong>AUTO DEAL CHECK — აშშ აუქციონიდან ავტომობილის ჩამოყვანის დამოუკიდებელი კალკულატორი და საბროკერო კონსულტაცია (თბილისი, საქართველო) · ტარიფები განახლებულია: 2026 წლის დეკემბერი</strong>
+      <span>გამოთვლები საინფორმაციო და საორიენტაციო ხასიათისაა; აუქციონზე ფსონის განთავსებამდე გადაამოწმეთ ზუსტი ტარიფები RS.ge-სა და გადამზიდავთან.</span>
     </div>
     <div class="footer-actions">
       <button id="footerContactBtn" type="button" class="btn-privacy-link">დაგვიკავშირდი</button>
@@ -2848,6 +3503,117 @@
       electric: "ელექტრო",
     };
 
+    const DAMAGE_SHORT_LABELS = {
+      none: "დაზიანების გარეშე",
+      minor_cosmetic: "კოსმეტ. დაზიანება",
+      front_end: "წინა დაზიანება",
+      side_impact: "გვერდითი დაზიანება",
+      rear_end: "უკანა დაზიანება",
+      heavy_structural: "მძიმე დაზიანება",
+    };
+
+    const BUYER_PROFILE_LABELS_KA = {
+      "Standard (Secured Funds)": "სტანდარტული — დაცული ბალანსი (Secured)",
+      "Standard (Unsecured Funds)": "სტანდარტული — არადაცული (Unsecured)",
+      "Standard Volume": "სტანდარტული მოცულობა (Standard)",
+      "High Volume": "დიდი მოცულობა (High Volume)",
+    };
+
+    const SVG_ICONS = {
+      search: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',
+      searchSm: '<svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',
+      sparkles: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>',
+      checkSm: '<svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>',
+      alertSm: '<svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>',
+      lightbulbSm: '<svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>',
+      cameraSm: '<svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>',
+      linkSm: '<svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+    };
+
+    function setIconText(el, iconHtml, text) {
+      el.innerHTML = iconHtml;
+      const span = document.createElement("span");
+      span.textContent = text;
+      el.appendChild(span);
+    }
+
+    function setDotText(el, color, text) {
+      el.innerHTML = "";
+      const dot = document.createElement("span");
+      dot.className = "dot-ind";
+      dot.style.background = color;
+      const span = document.createElement("span");
+      span.textContent = text;
+      el.append(dot, span);
+    }
+
+    function stripLeadingEmoji(str) {
+      return String(str || "")
+        .replace(/^[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\uFE0F\s]+/u, "")
+        .trim();
+    }
+
+    function formatBuyerProfileLabel(label) {
+      return BUYER_PROFILE_LABELS_KA[label] || label;
+    }
+
+    function updateAdvancedSummary() {
+      const el = $("advancedSummary");
+      if (!el) return;
+      const enginePart = state.fuel_type === "electric"
+        ? "ელექტრო"
+        : `${Number($("engine_liters").value || 2.0).toFixed(1)}L ${FUEL_LABELS[state.fuel_type] || state.fuel_type}`;
+      const st = $("origin_state").value || "GA";
+      const dmg = DAMAGE_SHORT_LABELS[state.damage_type] || "წინა დაზიანება";
+      const auc = ($("auction").value || "copart").toUpperCase();
+      el.textContent = `${enginePart} · ${st} · ${dmg} · ${auc}`;
+    }
+
+    function updateMobileStickyBar() {
+      const bar = $("mobileStickyBar");
+      const totalEl = $("mobileStickyTotal");
+      if (!bar || !totalEl) return;
+      const onCalc = !$("calcView").classList.contains("hidden");
+      if (!onCalc || !state.lastResult) {
+        bar.classList.remove("visible");
+        return;
+      }
+      const isGel = state.displayCurrency === "gel";
+      const val = isGel
+        ? fmtGel(state.lastResult.all_in_total.mid.gel)
+        : fmtUsd(state.lastResult.all_in_total.mid.usd);
+      totalEl.textContent = `სულ: ${val}`;
+      bar.classList.add("visible");
+    }
+
+    function setCalcWakeupVisible(visible) {
+      const banner = $("calcWakeupBanner");
+      const skel = $("heroSkeleton");
+      const nums = $("heroNumbersWrap");
+      if (banner) banner.classList.toggle("hidden", !visible);
+      if (skel) skel.classList.toggle("hidden", !visible);
+      if (nums) nums.classList.toggle("hidden", visible);
+    }
+
+    function setRecWakeupVisible(visible) {
+      const banner = $("recWakeupBanner");
+      const skel = $("recSkeletonGrid");
+      if (banner) banner.classList.toggle("hidden", !visible);
+      if (skel) skel.classList.toggle("hidden", !visible);
+    }
+
+    function startWakeupTimer(onWake, delayMs = 2500) {
+      let fired = false;
+      const id = setTimeout(() => {
+        fired = true;
+        onWake(true);
+      }, delayMs);
+      return () => {
+        clearTimeout(id);
+        if (fired) onWake(false);
+      };
+    }
+
     const HISTORY_KEY = "adc_recent_calculations_v1";
 
     const state = {
@@ -2879,7 +3645,7 @@
       for (const p of list) {
         const opt = document.createElement("option");
         opt.value = p.value;
-        opt.textContent = p.label;
+        opt.textContent = formatBuyerProfileLabel(p.label);
         select.appendChild(opt);
       }
       if (list.some((p) => p.value === current)) {
@@ -3174,8 +3940,13 @@
 
     function showSmartPill(text, isOk) {
       const pill = $("smartPill");
-      pill.textContent = text;
-      pill.className = `smart-pill show ${isOk ? "ok" : "err"}`;
+      if (isOk) {
+        pill.className = "smart-pill show ok inline-ico-msg";
+        setIconText(pill, SVG_ICONS.checkSm, text);
+      } else {
+        pill.className = "smart-pill show err";
+        pill.textContent = text;
+      }
     }
 
     function showFormError(msg) {
@@ -3239,8 +4010,15 @@
       }
 
       const badge = $("verdictBadge");
-      badge.textContent = mc ? mc.verdict_label : "⚪ შედეგი მზადაა";
+      const rawLabel = mc ? mc.verdict_label : "შედეგი მზადაა";
       badge.className = `verdict-badge ${mc ? mc.verdict : "no_market_data"}`;
+      badge.innerHTML = "";
+      const vDot = document.createElement("span");
+      vDot.className = "verdict-dot";
+      vDot.setAttribute("aria-hidden", "true");
+      const vTxt = document.createElement("span");
+      vTxt.textContent = stripLeadingEmoji(rawLabel) || "შედეგი მზადაა";
+      badge.append(vDot, vTxt);
 
       const vehicleTitle = [
         data.customs.model_year,
@@ -3312,7 +4090,12 @@
         const saveGel = Math.max(0, (cuHero.excise_gel - youngExcise) + (cuHero.import_duty_gel - youngDuty));
         if (saveGel > 0) {
           const saveUsd = saveGel / fx;
-          insightEl.textContent = `💡 2020+ ანალოგზე (${(cuHero.engine_cc / 1000).toFixed(1)}L) განბაჟებაში დაზოგავ ~${fmtGel(saveGel)} (${fmtUsd(saveUsd)}) — 3× აქციზის ნაცვლად საბაზისო ტარიფით.`;
+          insightEl.className = "hero-insight inline-ico-msg";
+          setIconText(
+            insightEl,
+            SVG_ICONS.lightbulbSm,
+            `2020+ ანალოგზე (${(cuHero.engine_cc / 1000).toFixed(1)}L) განბაჟებაში დაზოგავ ~${fmtGel(saveGel)} (${fmtUsd(saveUsd)}) — 3× აქციზის ნაცვლად საბაზისო ტარიფით.`
+          );
           insightEl.classList.remove("hidden");
         } else {
           insightEl.classList.add("hidden");
@@ -3357,10 +4140,23 @@
       const repairGel = Number(data.repair.mid.gel);
       const sumAll = Math.max(carUsd + shipUsd + customsUsd + repairUsd, 1);
 
-      $("barCar").style.width = `${(carUsd / sumAll) * 100}%`;
-      $("barShip").style.width = `${(shipUsd / sumAll) * 100}%`;
-      $("barCustoms").style.width = `${(customsUsd / sumAll) * 100}%`;
-      $("barRepair").style.width = `${(repairUsd / sumAll) * 100}%`;
+      const pctCar = (carUsd / sumAll) * 100;
+      const pctShip = (shipUsd / sumAll) * 100;
+      const pctCustoms = (customsUsd / sumAll) * 100;
+      const pctRepair = (repairUsd / sumAll) * 100;
+
+      $("barCar").style.width = `${pctCar}%`;
+      $("barShip").style.width = `${pctShip}%`;
+      $("barCustoms").style.width = `${pctCustoms}%`;
+      $("barRepair").style.width = `${pctRepair}%`;
+
+      $("legCarPct").textContent = `${Math.round(pctCar)}%`;
+      $("legShipPct").textContent = `${Math.round(pctShip)}%`;
+      $("legCustomsPct").textContent = `${Math.round(pctCustoms)}%`;
+      $("legRepairPct").textContent = `${Math.round(pctRepair)}%`;
+
+      updateAdvancedSummary();
+      updateMobileStickyBar();
 
       $("grpCarUsd").textContent = isGel ? fmtGel(carGel) : fmtUsd(carUsd);
       $("grpCarGel").textContent = isGel ? fmtUsd(carUsd) : fmtGel(carGel);
@@ -3409,22 +4205,22 @@
       // Block 3: Smart Warnings
       const warnings = [];
       if (state.damageWarning) {
-        warnings.push(`⚠️ ${state.damageWarning}`);
+        warnings.push(state.damageWarning);
       }
       const cu = data.customs;
       if (cu.vehicle_age_years > 6 && cu.fuel_type !== "electric") {
         warnings.push(
-          `⚠️ 2026 წლის კანონი №1477: მანქანა ${cu.vehicle_age_years} წლისაა (> 6 წ.) — მოქმედებს 3× გაზრდილი აქციზი (${cu.excise_rate_per_cc_gel.toFixed(2)} ₾/სმ³). 6 წლამდე მოდელის შეძენამ შეიძლება მნიშვნელოვნად დაგიზოგოს განბაჟება.`
+          `2026 წლის კანონი №1477: მანქანა ${cu.vehicle_age_years} წლისაა (> 6 წ.) — მოქმედებს 3× გაზრდილი აქციზი (${cu.excise_rate_per_cc_gel.toFixed(2)} ₾/სმ³). 6 წლამდე მოდელის შეძენამ შეიძლება მნიშვნელოვნად დაგიზოგოს განბაჟება.`
         );
       }
       if (cu.is_right_hand_drive || cu.is_converted_steering) {
         const msg = cu.fuel_type === "electric"
-          ? "⚠️ მარჯვენა/გადატანილ საჭეზე ელექტრომობილს ემატება ფიქსირებული 3,000 ₾ აქციზი."
-          : "⚠️ მარჯვენა ან გადატანილი საჭე იბეგრება სტანდარტული აქციზის 3× განაკვეთით (ჰიბრიდის შეღავათის გარეშე).";
+          ? "მარჯვენა/გადატანილ საჭეზე ელექტრომობილს ემატება ფიქსირებული 3,000 ₾ აქციზი."
+          : "მარჯვენა ან გადატანილი საჭე იბეგრება სტანდარტული აქციზის 3× განაკვეთით (ჰიბრიდის შეღავათის გარეშე).";
         warnings.push(msg);
       }
       if (data.warnings && data.warnings.length > 0) {
-        for (const w of data.warnings) warnings.push(`⚠️ ${w}`);
+        for (const w of data.warnings) warnings.push(w);
       }
 
       const wStack = $("warningsStack");
@@ -3432,8 +4228,8 @@
       if (warnings.length > 0) {
         for (const text of warnings) {
           const div = document.createElement("div");
-          div.className = "warning-item";
-          div.textContent = text;
+          div.className = "warning-item inline-ico-msg";
+          setIconText(div, SVG_ICONS.alertSm, text);
           wStack.appendChild(div);
         }
         wStack.classList.remove("hidden");
@@ -3449,11 +4245,11 @@
 
       addDetailGroup(tbody, `აუქციონი (${af.auction.toUpperCase()})`);
       addDetailRow(tbody, "აუქციონის ფსონი (Hammer)", fmtUsdExact(af.hammer_price_usd), fmtGelExact(data.hammer_price.gel));
-      addDetailRow(tbody, "Buyer Fee", fmtUsdExact(af.buyer_fee_usd), fmtGelExact(toGel(af.buyer_fee_usd)), "tbl-sub");
-      addDetailRow(tbody, "Internet / Virtual Bid", fmtUsdExact(af.internet_bid_fee_usd), fmtGelExact(toGel(af.internet_bid_fee_usd)), "tbl-sub");
-      addDetailRow(tbody, "Gate / Service Fee", fmtUsdExact(af.gate_fee_usd), fmtGelExact(toGel(af.gate_fee_usd)), "tbl-sub");
-      addDetailRow(tbody, "Environmental Fee", fmtUsdExact(af.environmental_fee_usd), fmtGelExact(toGel(af.environmental_fee_usd)), "tbl-sub");
-      addDetailRow(tbody, "Title Handling Fee", fmtUsdExact(af.title_handling_fee_usd), fmtGelExact(toGel(af.title_handling_fee_usd)), "tbl-sub");
+      addDetailRow(tbody, "მყიდველის საკომისიო (Buyer Fee)", fmtUsdExact(af.buyer_fee_usd), fmtGelExact(toGel(af.buyer_fee_usd)), "tbl-sub");
+      addDetailRow(tbody, "ონლაინ ფსონის საკომისიო (Virtual Bid)", fmtUsdExact(af.internet_bid_fee_usd), fmtGelExact(toGel(af.internet_bid_fee_usd)), "tbl-sub");
+      addDetailRow(tbody, "გატანის საკომისიო (Gate Fee)", fmtUsdExact(af.gate_fee_usd), fmtGelExact(toGel(af.gate_fee_usd)), "tbl-sub");
+      addDetailRow(tbody, "გარემოსდაცვითი მოსაკრებელი", fmtUsdExact(af.environmental_fee_usd), fmtGelExact(toGel(af.environmental_fee_usd)), "tbl-sub");
+      addDetailRow(tbody, "დოკუმენტის გაფორმება (Title Fee)", fmtUsdExact(af.title_handling_fee_usd), fmtGelExact(toGel(af.title_handling_fee_usd)), "tbl-sub");
       addDetailRow(tbody, "აუქციონის საკომისიო სულ", fmtUsdExact(af.total_usd), fmtGelExact(data.auction_fees_total.gel), "tbl-total");
 
       addDetailGroup(tbody, `ტრანსპორტირება (${sh.origin_state} → ${sh.us_exit_port.toUpperCase()} → ${sh.destination_port.toUpperCase()})`);
@@ -3463,12 +4259,12 @@
         addDetailRow(tbody, `ზომის დანამატი (${sh.vehicle_size.toUpperCase()})`, fmtUsdExact(sh.size_surcharge_usd), fmtGelExact(toGel(sh.size_surcharge_usd)), "tbl-sub");
       }
       if (sh.inoperable_surcharge_usd > 0) {
-        addDetailRow(tbody, "არამუშა (Inoperable)", fmtUsdExact(sh.inoperable_surcharge_usd), fmtGelExact(toGel(sh.inoperable_surcharge_usd)), "tbl-sub");
+        addDetailRow(tbody, "არამუშა / არ დადის (+$150)", fmtUsdExact(sh.inoperable_surcharge_usd), fmtGelExact(toGel(sh.inoperable_surcharge_usd)), "tbl-sub");
       }
       addDetailRow(tbody, "საექსპორტო დოკუმენტები", fmtUsdExact(sh.export_docs_usd), fmtGelExact(toGel(sh.export_docs_usd)), "tbl-sub");
       addDetailRow(tbody, "პორტის ხარჯი (საქართველო)", fmtUsdExact(sh.destination_port_fees_usd), fmtGelExact(toGel(sh.destination_port_fees_usd)), "tbl-sub");
       addDetailRow(tbody, "საბაჟო ბროკერი", fmtUsdExact(sh.customs_broker_usd), fmtGelExact(toGel(sh.customs_broker_usd)), "tbl-sub");
-      addDetailRow(tbody, `ტრანსპორტი სულ (Mid)`, fmtUsdExact(sh.total_mid_usd), fmtGelExact(data.shipping_total.mid.gel), "tbl-total");
+      addDetailRow(tbody, "ტრანსპორტი სულ (საშ.)", fmtUsdExact(sh.total_mid_usd), fmtGelExact(data.shipping_total.mid.gel), "tbl-total");
 
       addDetailGroup(tbody, `განბაჟება და RS.ge (კანონი №1477 · ასაკი ${cu.vehicle_age_years} წ.)`);
       addDetailRow(tbody, "აქციზი", fmtUsdExact(toUsd(cu.excise_gel)), fmtGelExact(cu.excise_gel));
@@ -3477,7 +4273,7 @@
       addDetailRow(tbody, "RS.ge გაფორმება (150+50+20+30+50+100+80)", fmtUsdExact(toUsd(cu.clearance_fees_total_gel)), fmtGelExact(cu.clearance_fees_total_gel), "tbl-sub");
       addDetailRow(tbody, "განბაჟება სულ", fmtUsdExact(data.customs_total.usd), fmtGelExact(data.customs_total.gel), "tbl-total");
 
-      addDetailGroup(tbody, "შეჯამება (Low / Mid / High)");
+      addDetailGroup(tbody, "შეჯამება (დაბალი / საშუალო / მაღალი)");
       addDetailRow(
         tbody,
         `ჩამოყვანა რემონტის გარეშე (${fmtUsd(data.landed_total.low.usd)} – ${fmtUsd(data.landed_total.high.usd)})`,
@@ -3494,7 +4290,7 @@
       );
       addDetailRow(
         tbody,
-        `All-In ჯამი (${fmtUsd(data.all_in_total.low.usd)} – ${fmtUsd(data.all_in_total.high.usd)})`,
+        `სულ რემონტით (${fmtUsd(data.all_in_total.low.usd)} – ${fmtUsd(data.all_in_total.high.usd)})`,
         fmtUsdExact(data.all_in_total.mid.usd),
         fmtGelExact(data.all_in_total.mid.gel),
         "tbl-grand"
@@ -3502,6 +4298,7 @@
     }
 
     function scheduleCalculation() {
+      updateAdvancedSummary();
       clearTimeout(state.debounceTimer);
       state.debounceTimer = setTimeout(() => runCalculation(false), 250);
     }
@@ -3569,6 +4366,9 @@
 
       const seq = ++state.calcSeq;
       $("heroCard").classList.add("loading");
+      const stopWakeup = startWakeupTimer((show) => {
+        if (seq === state.calcSeq) setCalcWakeupVisible(show);
+      }, 2500);
 
       try {
         if (state.calcMode === "max_bid") {
@@ -3639,6 +4439,9 @@
         if (seq !== state.calcSeq) return;
         $("heroCard").classList.remove("loading");
         showFormError("სერვერთან დაკავშირება ვერ მოხერხდა.");
+      } finally {
+        stopWakeup();
+        if (seq === state.calcSeq) setCalcWakeupVisible(false);
       }
     }
 
@@ -3726,13 +4529,13 @@
         const hintTail = Array.isArray(data.hints) && data.hints.length > 0
           ? ` — ${data.hints.join(" ")}`
           : "";
-        showSmartPill(`✓ ამოიცნო: ${summary.join(" · ") || "მონაცემები შეივსო"}${hintTail}`, true);
+        showSmartPill(`ამოიცნო: ${summary.join(" · ") || "მონაცემები შეივსო"}${hintTail}`, true);
         runCalculation(true);
       } catch (err) {
         showSmartPill("სერვერთან დაკავშირება ვერ მოხერხდა.", false);
       } finally {
         btn.disabled = false;
-        btn.textContent = "შევსება";
+        setIconText(btn, SVG_ICONS.search, "შევსება");
       }
     }
 
@@ -3861,7 +4664,8 @@
 
       const photoEl = $("aiPhotoNotes");
       if (data.photo_notes) {
-        photoEl.textContent = `📷 ${data.photo_notes}`;
+        photoEl.className = "ai-photo-notes inline-ico-msg";
+        setIconText(photoEl, SVG_ICONS.cameraSm, data.photo_notes);
         photoEl.classList.remove("hidden");
       } else {
         photoEl.textContent = "";
@@ -3909,7 +4713,7 @@
         showAiError("სერვერთან დაკავშირება ვერ მოხერხდა.");
       } finally {
         btn.disabled = false;
-        btn.textContent = "✨ AI ანალიზის მიღება";
+        setIconText(btn, SVG_ICONS.sparkles, "AI ანალიზის მიღება");
       }
     }
 
@@ -3919,6 +4723,9 @@
       $("recView").classList.toggle("hidden", !isRec);
       $("tabBtnCalc").classList.toggle("active", !isRec);
       $("tabBtnRec").classList.toggle("active", isRec);
+      $("tabBtnCalc").setAttribute("aria-pressed", String(!isRec));
+      $("tabBtnRec").setAttribute("aria-pressed", String(isRec));
+      updateMobileStickyBar();
     }
 
     function openRecommendationInCalculator(rec) {
@@ -3965,11 +4772,11 @@
         const cols = document.createElement("div");
         cols.className = "live-columns";
 
-        const makeCol = (titleText, items, fallbackUrl, fallbackLabel) => {
+        const makeCol = (dotColor, titleText, items, fallbackUrl, fallbackLabel) => {
           const col = document.createElement("div");
           const h = document.createElement("div");
           h.className = "live-col-title";
-          h.textContent = titleText;
+          setDotText(h, dotColor, titleText);
           col.appendChild(h);
 
           if (items.length > 0) {
@@ -4002,8 +4809,8 @@
           return col;
         };
 
-        cols.appendChild(makeCol("🔵 Copart ლოტები", copartItems, data.copart_search_url, "ყველა Copart ლოტი ↗"));
-        cols.appendChild(makeCol("🟠 საქართველოს ბაზარი", geoItems, data.myauto_search_url, "ყველა MyAuto განცხადება ↗"));
+        cols.appendChild(makeCol("#2563EB", "Copart ლოტები", copartItems, data.copart_search_url, "ყველა Copart ლოტი ↗"));
+        cols.appendChild(makeCol("#EA580C", "საქართველოს ბაზარი", geoItems, data.myauto_search_url, "ყველა MyAuto განცხადება ↗"));
         container.appendChild(cols);
       }
 
@@ -4012,11 +4819,11 @@
         chips.className = "direct-site-chips";
         for (const dl of data.direct_search_links) {
           const a = document.createElement("a");
-          a.className = "btn-myauto";
+          a.className = "btn-myauto btn-ico";
           a.href = dl.url;
           a.target = "_blank";
           a.rel = "noopener noreferrer";
-          a.textContent = `🔎 ${dl.site} ↗`;
+          setIconText(a, SVG_ICONS.searchSm, `${dl.site} ↗`);
           chips.appendChild(a);
         }
         container.appendChild(chips);
@@ -4135,19 +4942,19 @@
         copartBtn.href = rec.copart_search_url || `https://www.copart.com/lotSearchResults?free=true&query=${encodeURIComponent(`${rec.year} ${rec.make} ${rec.model}`)}`;
         copartBtn.target = "_blank";
         copartBtn.rel = "noopener noreferrer";
-        copartBtn.textContent = "🔵 Copart-ზე ნახვა";
+        setDotText(copartBtn, "#2563EB", "Copart-ზე ნახვა");
 
         const myautoBtn = document.createElement("a");
         myautoBtn.className = "btn-myauto-link";
         myautoBtn.href = rec.myauto_search_url || `https://www.google.com/search?q=${encodeURIComponent(`site:myauto.ge ${rec.year} ${rec.make} ${rec.model}`)}`;
         myautoBtn.target = "_blank";
         myautoBtn.rel = "noopener noreferrer";
-        myautoBtn.textContent = "🟠 MyAuto-ზე ნახვა";
+        setDotText(myautoBtn, "#EA580C", "MyAuto-ზე ნახვა");
 
         const liveMiniBtn = document.createElement("button");
         liveMiniBtn.type = "button";
         liveMiniBtn.className = "btn-live-mini";
-        liveMiniBtn.textContent = "🔎 კონკრეტული ლინკები";
+        setIconText(liveMiniBtn, SVG_ICONS.searchSm, "კონკრეტული ლინკები");
 
         const liveInlineBox = document.createElement("div");
         liveInlineBox.className = "rec-live-inline hidden";
@@ -4164,7 +4971,7 @@
             liveInlineBox.classList.remove("hidden");
           } finally {
             liveMiniBtn.disabled = false;
-            liveMiniBtn.textContent = "🔎 კონკრეტული ლინკები";
+            setIconText(liveMiniBtn, SVG_ICONS.searchSm, "კონკრეტული ლინკები");
           }
         });
 
@@ -4187,6 +4994,7 @@
       const btn = $("recSubmitBtn");
       btn.disabled = true;
       btn.textContent = "ეძებს...";
+      const stopWakeup = startWakeupTimer((show) => setRecWakeupVisible(show), 2500);
 
       const query = $("recQueryInput").value.trim();
       const bodyType = $("recBodyFilter").value;
@@ -4230,8 +5038,10 @@
         errBox.textContent = "სერვერთან დაკავშირება ვერ მოხერხდა.";
         errBox.classList.add("show");
       } finally {
+        stopWakeup();
+        setRecWakeupVisible(false);
         btn.disabled = false;
-        btn.textContent = "🔍 მანქანების შერჩევა";
+        setIconText(btn, SVG_ICONS.search, "მანქანების შერჩევა");
       }
     }
 
@@ -4313,6 +5123,7 @@
       });
 
       $("footerContactBtn").addEventListener("click", () => openLeadForm({ scroll: true }));
+      $("mobileStickyCta").addEventListener("click", () => openLeadForm({ scroll: true }));
 
       $("leadForm").addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -4364,7 +5175,12 @@
             errEl.classList.add("show");
             return;
           }
-          okEl.textContent = `✓ ${data.message || `მოთხოვნა მიღებულია — დაგიკავშირდებით არჩეული არხით (${channelLabels[contactChannel] || "WhatsApp"}).`}`;
+          okEl.className = "lead-success inline-ico-msg";
+          setIconText(
+            okEl,
+            SVG_ICONS.checkSm,
+            data.message || `მოთხოვნა მიღებულია — დაგიკავშირდებით არჩეული არხით (${channelLabels[contactChannel] || "WhatsApp"}).`
+          );
           okEl.classList.remove("hidden");
           $("leadForm").reset();
           document.querySelectorAll(".channel-pill").forEach((pill) => {
@@ -4469,7 +5285,7 @@
           box.classList.remove("hidden");
         } finally {
           btn.disabled = false;
-          btn.textContent = "🔎 მოძებნე რეალური მანქანები საქართველოში და Copart-ზე";
+          setIconText(btn, SVG_ICONS.search, "მოძებნე რეალური მანქანები საქართველოში და Copart-ზე");
         }
       });
 
@@ -4497,9 +5313,8 @@
           document.body.removeChild(ta);
         }
         const btn = $("shareBtn");
-        const old = btn.textContent;
-        btn.textContent = "✓ ლინკი დაკოპირდა";
-        setTimeout(() => { btn.textContent = old; }, 1800);
+        setIconText(btn, SVG_ICONS.checkSm, "ლინკი დაკოპირდა");
+        setTimeout(() => { setIconText(btn, SVG_ICONS.linkSm, "გაზიარება"); }, 1800);
       });
       $("auction").addEventListener("change", () => {
         syncBuyerProfileOptions();
@@ -4530,8 +5345,14 @@
 
       $("fxRefreshBtn").addEventListener("click", async () => {
         const btn = $("fxRefreshBtn");
+        const prevNbgText = $("nbgText").textContent;
+        let updated = false;
         btn.classList.add("spinning");
         btn.disabled = true;
+        const stopWakeup = startWakeupTimer((show) => {
+          setCalcWakeupVisible(show);
+          if (show) $("nbgText").textContent = "NBG: სერვერი იღვიძებს...";
+        }, 2500);
         try {
           const res = await fetch("/api/fx/refresh");
           if (res.ok) {
@@ -4539,9 +5360,13 @@
             state.defaultFx = Number(fxData.usd_to_gel_rate || 2.70);
             $("usd_to_gel_rate").value = state.defaultFx.toFixed(2);
             updateNbgBadge(state.defaultFx, fxData.rate_source, fxData.rate_date);
+            updated = true;
             runCalculation(true);
           }
         } finally {
+          stopWakeup();
+          setCalcWakeupVisible(false);
+          if (!updated) $("nbgText").textContent = prevNbgText;
           btn.classList.remove("spinning");
           btn.disabled = false;
         }
@@ -4551,12 +5376,15 @@
         btn.addEventListener("click", () => setDisplayCurrency(btn.dataset.currency));
       });
 
-      // Load options & presets in parallel
+      // Load options & presets in parallel (with Render wake-up indicator after 2.5s)
+      const stopInitWakeup = startWakeupTimer((show) => setCalcWakeupVisible(show), 2500);
       try {
         const [optRes, preRes] = await Promise.all([
           fetch("/api/options"),
           fetch("/api/presets"),
         ]);
+        stopInitWakeup();
+        setCalcWakeupVisible(false);
         const opts = await optRes.json();
         const preData = await preRes.json();
 
@@ -4621,6 +5449,8 @@
           }
         }
       } catch (err) {
+        stopInitWakeup();
+        setCalcWakeupVisible(false);
         showFormError("სერვერთან დაკავშირება ვერ მოხერხდა.");
       }
     }
