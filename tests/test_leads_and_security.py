@@ -323,26 +323,31 @@ def test_frontend_seo_disclaimer_lead_cta_and_contrast() -> None:
         'tabindex="-1"',
         'autocomplete="off"',
         "თბილისი, საქართველო",
-        "2026 წლის დეკემბერი",
+        "2026 დეკემბერი",
         "footerContactBtn",
         "privacyModal",
         "RS.ge-სა და გადამზიდავთან",
     ):
         assert marker in html
 
-    # Lead CTA card must be placed directly below Hero Verdict card (above Block 2)
+    # Lead CTA card must be placed directly below Executive Hero card (above reliability & AI accordion)
     hero_pos = html.index('id="heroCard"')
     lead_pos = html.index('id="leadCtaCard"')
-    groups_pos = html.index("ხარჯების სტრუქტურა")
-    assert hero_pos < lead_pos < groups_pos
+    rel_pos = html.index('id="reliabilityCard"')
+    ai_pos = html.index('id="aiAccordion"')
+    assert hero_pos < lead_pos < rel_pos < ai_pos
 
-    # Final UX/UI & Conversion elements
+    # AUTO DEAL CHECK 2.0 Automotive FinTech elements
     for ux_marker in (
-        "ვიცი მანქანა, მინდა ფასი",
-        "დათვალე ჩამოყვანა, განბაჟება და რემონტი",
-        "ვიცი ბიუჯეტი, მირჩიე მანქანა",
-        "AI შეგირჩევს მანქანებს შენს ფასში",
-        "სულ საქართველოში:",
+        "გაიგე რეალური ფასი, სანამ აუქციონზე ივაჭრებ",
+        "2026 წლის განბაჟება, ტრანსპორტირება, აუქციონის საკომისიო და რემონტი",
+        "ფასით დათვლა",
+        "ბიუჯეტით მაქს. ბიდი",
+        "სულ საქართველოში (რემონტით)",
+        "მიიღე ზუსტი შეთავაზება",
+        "გინდა ზუსტი ფასი და უსაფრთხო ჩამოყვანა?",
+        "გაქვს ლოტის ფოტო? დააზუსტე რემონტი AI-ით",
+        "ჯერ არ აგირჩევია მანქანა? ბიუჯეტით შერჩევა",
         'id="mobileStickyBar"',
         'id="mobileStickyCta"',
         'id="calcWakeupBanner"',
@@ -358,18 +363,19 @@ def test_frontend_seo_disclaimer_lead_cta_and_contrast() -> None:
         "min-height: 44px",
         "font-size: 16px",
         'id="advancedAccordion"',
-        "legCarPct",
+        'id="recModal"',
     ):
         assert ux_marker in html, f"Missing UX marker: {ux_marker}"
 
-    # Verify no UI emoji remains in rendered HTML/JS
+    # Verify no UI emoji and no uppercase transform remains in rendered HTML/JS
     import re
     emoji_pat = re.compile(
         r"[\U0001F000-\U0001FAFF\U00002600-\U000027BF\U00002B00-\U00002BFF\U00002300-\U000023FF\uFE0F]"
     )
     assert not emoji_pat.search(html), "Unexpected emoji found in frontend/index.html"
+    assert not re.search(r"text-transform\s*:\s*uppercase", html, re.I)
 
-    # Compare modal, WhatsApp share, PDF print report, and funnel tracking markers
+    # Compare modal, WhatsApp share, PDF print report, recalls, and funnel tracking markers
     for feat_marker in (
         "trackEvent(",
         "/api/events",
@@ -407,12 +413,12 @@ def test_frontend_seo_disclaimer_lead_cta_and_contrast() -> None:
         "AI შეფასება საორიენტაციოა და შესაძლოა შეიცავდეს უზუსტობას",
         "ოფიციალური / ცოცხალი",
         "შედარება მოცემულია სუფთა/აღდგენილი მანქანების საბაზრო ფასთან",
-        "<strong>AUTO DEAL CHECK</strong> —",
+        "<strong>AUTO DEAL CHECK</strong> ·",
         'min="5000" max="35000" step="500"',
         'id="reliabilityCard"',
         "რას მიაქციო ყურადღება",
         "გადათვალე 2020 წელზე",
-        "მაქსიმალური გონივრული ფსონი",
+        "მაქს. გონივრული ბიდი",
         "closest_alternatives",
         "recClosestBox",
         'id="smartPhotoGallery"',
@@ -426,9 +432,9 @@ def test_frontend_seo_disclaimer_lead_cta_and_contrast() -> None:
         assert feat_marker in html, f"Missing feature marker: {feat_marker}"
     assert "2.70" not in html
     assert "სულ: $" not in html
-    assert "text-transform: uppercase" not in html
     assert "overrideCamryHybrid: true" not in html
     assert "site:myauto.ge" not in html
+    assert "მოძებნე რეალური მანქანები საქართველოში" not in html
     assert html.index('id="heroNumbersWrap"') < html.index('id="verdictText"') < html.index('class="hero-actions-row"')
 
 
