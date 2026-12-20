@@ -13,6 +13,7 @@ import httpx
 NBG_USD_URL = "https://nbg.gov.ge/gw/api/ct/monetarypolicy/currencies/ka/json/?currencies=USD"
 DEFAULT_FALLBACK_RATE = 2.59
 CACHE_TTL_SECONDS = 6 * 3600  # 6 hours
+FALLBACK_CACHE_TTL_SECONDS = 5 * 60  # 5 minutes negative cache
 DEFAULT_TIMEOUT_SECONDS = 5.0
 
 
@@ -38,6 +39,10 @@ def clear_fx_cache() -> None:
         _cached_rate = None
 
 
+def _cache_ttl_for(entry: ExchangeRateResult) -> float:
+    return FALLBACK_CACHE_TTL_SECONDS if entry.source == "fallback" else CACHE_TTL_SECONDS
+
+
 def get_cached_usd_to_gel_rate(*, now: float | None = None) -> ExchangeRateResult | None:
     """Return the in-memory cached NBG rate without making any network call."""
     current_time = time.time() if now is None else now
@@ -45,7 +50,7 @@ def get_cached_usd_to_gel_rate(*, now: float | None = None) -> ExchangeRateResul
         if (
             _cached_rate is not None
             and _cached_rate.fetched_at is not None
-            and (current_time - _cached_rate.fetched_at) < CACHE_TTL_SECONDS
+            and (current_time - _cached_rate.fetched_at) < _cache_ttl_for(_cached_rate)
         ):
             return ExchangeRateResult(
                 rate=_cached_rate.rate,
@@ -103,7 +108,7 @@ def get_usd_to_gel_rate(
             not force_refresh
             and _cached_rate is not None
             and _cached_rate.fetched_at is not None
-            and (current_time - _cached_rate.fetched_at) < CACHE_TTL_SECONDS
+            and (current_time - _cached_rate.fetched_at) < _cache_ttl_for(_cached_rate)
         ):
             return ExchangeRateResult(
                 rate=_cached_rate.rate,
@@ -122,13 +127,16 @@ def get_usd_to_gel_rate(
         response.raise_for_status()
         rate, currency_date = _parse_nbg_payload(response.json())
     except (httpx.HTTPError, ValueError, KeyError, TypeError):
-        return ExchangeRateResult(
+        fallback_result = ExchangeRateResult(
             rate=DEFAULT_FALLBACK_RATE,
             source="fallback",
             cached=False,
             currency_date=None,
-            fetched_at=None,
+            fetched_at=current_time,
         )
+        with _cache_lock:
+            _cached_rate = fallback_result
+        return fallback_result
 
     result = ExchangeRateResult(
         rate=rate,

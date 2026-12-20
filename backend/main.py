@@ -235,6 +235,12 @@ def _enforce_rate_limit(request: Request) -> None:
         )
 
 
+MIN_BID_USD = 500.0
+MAX_BID_USD = 150_000.0
+MIN_BUDGET_USD = 3_000.0
+MAX_BUDGET_USD = 200_000.0
+
+
 class CalculatePayload(BaseModel):
     """Validated HTTP request body for ``POST /api/calculate``."""
 
@@ -242,8 +248,15 @@ class CalculatePayload(BaseModel):
     make: str | None = Field(default=None, max_length=60)
     model: str | None = Field(default=None, max_length=80)
     auction: AuctionHouse
-    hammer_price_usd: float = Field(gt=0)
+    hammer_price_usd: float
     origin_state: str = Field(min_length=1, max_length=16)
+
+    @field_validator("hammer_price_usd")
+    @classmethod
+    def validate_hammer_price(cls, value: float) -> float:
+        if value < MIN_BID_USD or value > MAX_BID_USD:
+            raise ValueError("აუქციონის ფსონი უნდა იყოს $500-დან $150,000-მდე.")
+        return value
     model_year: int = Field(ge=1900, le=2100)
     engine_cc: int = Field(ge=0, le=15000)
     fuel_type: FuelType
@@ -372,8 +385,15 @@ class EventPayload(BaseModel):
 class MaxBidPayload(BaseModel):
     """Request body for ``POST /api/max-bid`` (reverse calculator from total budget)."""
 
-    target_total_budget_usd: float = Field(gt=0, le=500000)
+    target_total_budget_usd: float = Field(gt=0, le=MAX_BUDGET_USD)
     vehicle_label: str | None = Field(default=None, max_length=120)
+
+    @field_validator("target_total_budget_usd")
+    @classmethod
+    def validate_target_budget(cls, value: float) -> float:
+        if value <= 0 or value > MAX_BUDGET_USD:
+            raise ValueError("სრული ბიუჯეტი უნდა იყოს $3,000-დან $200,000-მდე.")
+        return value
     make: str | None = Field(default=None, max_length=60)
     model: str | None = Field(default=None, max_length=80)
     auction: AuctionHouse = AuctionHouse.COPART
@@ -430,7 +450,7 @@ def serve_frontend() -> Any:
         return FileResponse(FRONTEND_INDEX, media_type="text/html; charset=utf-8")
 
     html = FRONTEND_INDEX.read_text(encoding="utf-8")
-    if cached_fx is not None:
+    if cached_fx is not None and cached_fx.source == "nbg":
         tbilisi_date = datetime.now(timezone(timedelta(hours=4))).strftime("%d.%m.%Y")
         nbg_label = f"{tbilisi_date} · NBG: 1$ = {cached_fx.rate:.2f} ₾"
         html = html.replace(
@@ -560,9 +580,14 @@ def smart_fill(payload: SmartFillPayload) -> dict[str, Any]:
 
 
 def _run_calculation_and_comparison(
-    payload: CalculatePayload,
+    payload: CalculatePayload | MaxBidPayload,
+    *,
+    hammer_price_override: float | None = None,
+    fx_override: tuple[float, str] | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
-    if payload.usd_to_gel_rate is not None:
+    if fx_override is not None:
+        fx_rate, rate_source = fx_override
+    elif payload.usd_to_gel_rate is not None:
         fx_rate = payload.usd_to_gel_rate
         rate_source = "custom"
     else:
@@ -570,12 +595,18 @@ def _run_calculation_and_comparison(
         fx_rate = fx.rate
         rate_source = fx.source
 
+    hammer_price_usd = (
+        float(hammer_price_override)
+        if hammer_price_override is not None
+        else float(getattr(payload, "hammer_price_usd"))
+    )
+
     resolved_make, resolved_model = _extract_make_model(
         payload.make, payload.model, payload.vehicle_label
     )
     calc_request = ImportCalculationRequest(
         auction=payload.auction,
-        hammer_price_usd=payload.hammer_price_usd,
+        hammer_price_usd=hammer_price_usd,
         origin_state=payload.origin_state,
         model_year=payload.model_year,
         engine_cc=payload.engine_cc,
@@ -637,16 +668,23 @@ def calculate_max_bid(payload: MaxBidPayload) -> dict[str, Any]:
     """Calculate the maximum auction bid that fits inside ``target_total_budget_usd``."""
     target = round(float(payload.target_total_budget_usd), 2)
 
+    # Fetch exchange rate ONCE before binary search (instead of ~28 lookups).
+    if payload.usd_to_gel_rate is not None:
+        fx_pair = (float(payload.usd_to_gel_rate), "custom")
+    else:
+        fx = get_usd_to_gel_rate()
+        fx_pair = (fx.rate, fx.source)
+
     def eval_bid(bid: float) -> tuple[dict[str, Any], dict[str, Any]]:
-        calc_payload = CalculatePayload(
-            hammer_price_usd=bid,
-            **payload.model_dump(exclude={"target_total_budget_usd"}),
+        return _run_calculation_and_comparison(
+            payload,
+            hammer_price_override=bid,
+            fx_override=fx_pair,
         )
-        return _run_calculation_and_comparison(calc_payload)
 
     try:
         min_calc, _ = eval_bid(50.0)
-        if min_calc["all_in_total"]["mid"]["usd"] > target:
+        if target < MIN_BUDGET_USD or min_calc["all_in_total"]["mid"]["usd"] > target:
             return {
                 "target_total_budget_usd": target,
                 "fits_budget": False,
@@ -660,7 +698,7 @@ def calculate_max_bid(payload: MaxBidPayload) -> dict[str, Any]:
             }
 
         low = 50.0
-        high = max(target, 50.0)
+        high = max(min(target, MAX_BID_USD), 50.0)
         best_bid = low
         for _ in range(28):
             mid = (low + high) / 2.0

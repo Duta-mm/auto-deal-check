@@ -15,7 +15,7 @@ from backend.market.comparison import find_catalog_entry, find_market_price_rang
 NHTSA_DECODE_URL = "https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/{vin}?format=json"
 COPART_LOT_DETAILS_URL = "https://www.copart.com/public/data/lotdetails/solr/{lot_id}"
 ALLOWED_AUCTION_HOSTS: frozenset[str] = frozenset(
-    {"copart.com", "www.copart.com", "iaai.com", "www.iaai.com"}
+    {"copart.com", "www.copart.com", "m.copart.com", "iaai.com", "www.iaai.com"}
 )
 DEFAULT_VIN_TIMEOUT_SECONDS = 6.0
 DEFAULT_COPART_TIMEOUT_SECONDS = 4.0
@@ -31,7 +31,7 @@ _STANDARD_HEADERS = {
 _VIN_PATTERN = re.compile(r"^[A-HJ-NPR-Z0-9]{17}$")
 _VIN_SEARCH_PATTERN = re.compile(r"\b([A-HJ-NPR-Z0-9]{17})\b")
 _URL_SEARCH_PATTERN = re.compile(
-    r"(https?://[^\s]*?(?:copart|iaai)\.com[^\s]*|(?:www\.)?(?:copart|iaai)\.com/[^\s]+)",
+    r"(https?://[^\s]*?(?:copart|iaai)\.com[^\s]*|(?:www\.|m\.)?(?:copart|iaai)\.com/[^\s]+)",
     re.IGNORECASE,
 )
 _YEAR_PATTERN = re.compile(r"^(19[89]\d|20[0-3]\d)$")

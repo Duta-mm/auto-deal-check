@@ -37,10 +37,35 @@ class TestLeadsAndAdminApi:
     def test_phone_normalization(self) -> None:
         assert normalize_georgian_phone("599123456") == "+995599123456"
         assert normalize_georgian_phone("+995 599-12-34-56") == "+995599123456"
+        assert normalize_georgian_phone("+1 555 123 4567") == "+15551234567"
+        assert normalize_georgian_phone("+4915123456789") == "+4915123456789"
         with pytest.raises(ValueError):
             normalize_georgian_phone("12345")
         with pytest.raises(ValueError):
-            normalize_georgian_phone("+1234567890")
+            normalize_georgian_phone("1234567890")
+        with pytest.raises(ValueError):
+            normalize_georgian_phone("+123456")
+
+    def test_create_lead_accepts_international_e164_phone(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        db_path = tmp_path / "intl_leads.db"
+        monkeypatch.setattr(main_module, "LEADS_DB_PATH", db_path)
+        monkeypatch.setattr(main_module, "send_telegram_notification", lambda lead: False)
+
+        res = client.post(
+            "/api/leads",
+            json={
+                "name": "ნინო",
+                "phone": "+1 (555) 234-5678",
+                "contact_channel": "whatsapp",
+                "consent_accepted": True,
+            },
+        )
+        assert res.status_code == 201
+        rows = list_leads(db_path=db_path)
+        assert len(rows) == 1
+        assert rows[0]["phone"] == "+15552345678"
 
     def test_contact_channel_normalization_and_sqlite_migration(self, tmp_path: Path) -> None:
         assert normalize_contact_channel(None) == "whatsapp"
@@ -505,6 +530,175 @@ def test_gemini_prompt_forbids_cyrillic_and_russian_words() -> None:
     )
     assert "წერე მხოლოდ სუფთა ქართულით" in prompt
     assert "არანაირი რუსული სიტყვები ან კირილიცა" in prompt
+
+
+def test_m_copart_com_allowed_and_parsed() -> None:
+    from backend.auctions.decoder import parse_auction_url, validate_allowed_auction_url
+
+    url = "https://m.copart.com/lot/12345678/2021-toyota-camry-se-ga-atlanta"
+    auction, safe_url = validate_allowed_auction_url(url)
+    assert auction == "copart"
+    assert safe_url == url
+    parsed = parse_auction_url(url)
+    assert parsed.auction == "copart"
+    assert parsed.lot_id == "12345678"
+    assert parsed.year == 2021
+    assert parsed.make == "Toyota"
+
+
+@pytest.mark.parametrize("bad_price", [0, -500, 100, 99_999_999])
+def test_calculate_rejects_extreme_hammer_prices(bad_price: float) -> None:
+    res = client.post(
+        "/api/calculate",
+        json={
+            "make": "Toyota",
+            "model": "Camry",
+            "auction": "copart",
+            "hammer_price_usd": bad_price,
+            "origin_state": "GA",
+            "model_year": 2022,
+            "engine_cc": 2500,
+            "fuel_type": "petrol",
+        },
+    )
+    assert res.status_code == 422
+
+
+@pytest.mark.parametrize("bad_budget", [0, -1000, 99_999_999])
+def test_max_bid_rejects_extreme_budgets(bad_budget: float) -> None:
+    res = client.post(
+        "/api/max-bid",
+        json={
+            "target_total_budget_usd": bad_budget,
+            "make": "Toyota",
+            "model": "Camry",
+            "auction": "copart",
+            "origin_state": "GA",
+            "model_year": 2022,
+            "engine_cc": 2500,
+            "fuel_type": "petrol",
+        },
+    )
+    assert res.status_code == 422
+
+
+def test_max_bid_fetches_fx_rate_only_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    from backend.market.fx import ExchangeRateResult
+
+    fx_calls = 0
+
+    def fake_fx() -> ExchangeRateResult:
+        nonlocal fx_calls
+        fx_calls += 1
+        return ExchangeRateResult(rate=2.62, source="nbg", cached=True)
+
+    monkeypatch.setattr(main_module, "get_usd_to_gel_rate", fake_fx)
+    res = client.post(
+        "/api/max-bid",
+        json={
+            "target_total_budget_usd": 14000,
+            "make": "Toyota",
+            "model": "Camry",
+            "auction": "copart",
+            "origin_state": "GA",
+            "model_year": 2022,
+            "engine_cc": 2500,
+            "fuel_type": "hybrid",
+        },
+    )
+    assert res.status_code == 200
+    assert res.json()["fits_budget"] is True
+    assert fx_calls == 1
+
+
+def test_fx_negative_cache_caches_fallback_for_five_minutes() -> None:
+    from backend.market.fx import (
+        DEFAULT_FALLBACK_RATE,
+        FALLBACK_CACHE_TTL_SECONDS,
+        clear_fx_cache,
+        get_usd_to_gel_rate,
+    )
+
+    clear_fx_cache()
+    calls = 0
+
+    def fail_handler(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        raise httpx.ConnectTimeout("timeout")
+
+    try:
+        with httpx.Client(transport=httpx.MockTransport(fail_handler)) as c:
+            r1 = get_usd_to_gel_rate(client=c, now=2000.0)
+            r2 = get_usd_to_gel_rate(client=c, now=2000.0 + FALLBACK_CACHE_TTL_SECONDS - 10)
+            r3 = get_usd_to_gel_rate(client=c, now=2000.0 + FALLBACK_CACHE_TTL_SECONDS + 10)
+        assert r1.source == "fallback"
+        assert r1.rate == pytest.approx(DEFAULT_FALLBACK_RATE)
+        assert r2.source == "fallback"
+        assert r2.cached is True
+        assert r3.cached is False
+        assert calls == 2
+    finally:
+        clear_fx_cache()
+
+
+def test_ai_advisor_caches_photoless_requests_for_one_hour(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from backend.ai.advisor import AI_CACHE_TTL_SECONDS, analyze_deal, clear_ai_cache
+
+    clear_ai_cache()
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key-cache")
+    calls = 0
+
+    def fake_gemini(**kwargs):
+        nonlocal calls
+        calls += 1
+        return {
+            "source": "gemini",
+            "risk_level": "low",
+            "headline": f"შედეგი #{calls}",
+            "pros": ["ა", "ბ"],
+            "risks": ["გ", "დ"],
+            "checklist": ["1", "2", "3"],
+            "photo_notes": None,
+            "repair_breakdown": None,
+        }
+
+    monkeypatch.setattr("backend.ai.advisor._call_gemini_api", fake_gemini)
+    car = {"make": "Toyota", "model": "Camry", "model_year": 2022, "damage_type": "front_end"}
+    calc = {"hammer_price": {"usd": 9500}, "customs": {"vehicle_age_years": 4, "fuel_type": "petrol"}}
+    mc = {"verdict": "great_deal"}
+    try:
+        r1 = analyze_deal(car, calc, mc, listing_notes="Front End", now=5000.0)
+        r2 = analyze_deal(car, calc, mc, listing_notes="front end", now=5000.0 + AI_CACHE_TTL_SECONDS - 10)
+        r3 = analyze_deal(car, calc, mc, listing_notes="Front End", now=5000.0 + AI_CACHE_TTL_SECONDS + 10)
+        assert calls == 2
+        assert r1["headline"] == "შედეგი #1"
+        assert r2["headline"] == "შედეგი #1"
+        assert r3["headline"] == "შედეგი #2"
+    finally:
+        clear_ai_cache()
+
+
+def test_frontend_production_bugfix_markers() -> None:
+    res = client.get("/")
+    assert res.status_code == 200
+    html = res.text
+    for marker in (
+        "savedBidUsd",
+        "savedBudgetUsd",
+        "ბმულიდან მანქანა ვერ ამოიცნო",
+        'id="aiInitialBtn"',
+        "clearAiResult()",
+        "clearStaleResult()",
+        "500-დან $150,000-მდე",
+        "3,000-დან $200,000-მდე",
+    ):
+        assert marker in html, f"Missing marker: {marker}"
+    # Initial init() must not auto-call handleAi()
+    init_tail = html[html.index("async function init()"):]
+    assert "handleAi();" not in init_tail[init_tail.index("applyQueryParams()"):]
 
 
 def test_root_injects_cached_nbg_rate_when_available(

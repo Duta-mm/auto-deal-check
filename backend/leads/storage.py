@@ -23,6 +23,8 @@ DEFAULT_DB_PATH = PROJECT_ROOT / "database" / "leads.db"
 
 _NON_DIGIT_RE = re.compile(r"\D+")
 _GE_MOBILE_RE = re.compile(r"^(?:995)?(5\d{8})$")
+_E164_CLEAN_RE = re.compile(r"[\s\-().]+")
+_E164_INTL_RE = re.compile(r"^\+([1-9]\d{7,14})$")
 
 CONTACT_CHANNEL_LABELS: dict[str, str] = {
     "whatsapp": "WhatsApp",
@@ -95,14 +97,19 @@ def normalize_contact_channel(channel: str | None) -> str:
 
 
 def normalize_georgian_phone(phone: str) -> str:
-    """Validate and normalize a Georgian mobile phone number to ``+9955XXXXXXXX``."""
-    digits = _NON_DIGIT_RE.sub("", str(phone or ""))
-    match = _GE_MOBILE_RE.match(digits)
-    if not match:
-        raise ValueError(
-            "მიუთითეთ სწორი ქართული მობილური ნომერი (მაგ: +995599123456 ან 599123456)."
-        )
-    return f"+995{match.group(1)}"
+    """Validate and normalize a Georgian mobile or international E.164 phone number."""
+    raw = str(phone or "").strip()
+    digits = _NON_DIGIT_RE.sub("", raw)
+    ge_match = _GE_MOBILE_RE.match(digits)
+    if ge_match:
+        return f"+995{ge_match.group(1)}"
+    compact = _E164_CLEAN_RE.sub("", raw)
+    intl_match = _E164_INTL_RE.match(compact)
+    if intl_match:
+        return f"+{intl_match.group(1)}"
+    raise ValueError(
+        "მიუთითეთ სწორი ნომერი (მაგ: 599123456, +995599123456 ან საერთაშორისო +15551234567)."
+    )
 
 
 def _resolve_db_path(db_path: Path | str | None = None) -> Path:

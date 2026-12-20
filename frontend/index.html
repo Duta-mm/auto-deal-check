@@ -1081,7 +1081,7 @@
           </div>
           <div class="price-num-wrap">
             <span class="price-sign">$</span>
-            <input id="hammer_price_usd" class="price-big-input" type="number" min="50" step="250" value="9500" aria-label="აუქციონის ფასი" />
+            <input id="hammer_price_usd" class="price-big-input" type="number" min="500" max="150000" step="250" value="9500" aria-label="აუქციონის ფასი" />
           </div>
         </div>
 
@@ -1349,10 +1349,18 @@
               <svg class="ico" style="color:var(--accent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
               <span>AI დაზიანებისა და გარიგების ანალიზი</span>
             </h2>
-            <span id="aiStatusPill" class="ai-status-pill">მზადდება...</span>
+            <span id="aiStatusPill" class="ai-status-pill">მზადაა</span>
           </div>
 
-          <div id="aiSkeleton" class="skeleton-stack" aria-hidden="true">
+          <div id="aiEmptyState" style="padding: 12px 0 4px;">
+            <p style="margin: 0 0 12px; font-size: 0.85rem; color: var(--muted);">მიიღე გარიგების რისკის შეფასება, დაზიანების დეტალური რემონტი და ბიდამდე შემოწმების სია.</p>
+            <button id="aiInitialBtn" class="btn-ai" type="button" style="width: 100%;">
+              <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
+              <span>AI ანალიზის მიღება</span>
+            </button>
+          </div>
+
+          <div id="aiSkeleton" class="skeleton-stack hidden" aria-hidden="true">
             <div class="skeleton-line md"></div>
             <div class="skeleton-line"></div>
             <div class="skeleton-line" style="width:76%;"></div>
@@ -1580,6 +1588,7 @@
       make: "Toyota", model: "Camry", fuel_type: "petrol", calcMode: "bid",
       damage_type: "front_end", useDamageEstimate: true, displayCurrency: "usd",
       buyerProfilesCatalog: { copart: [], iaai: [] }, lastResult: null, lastMaxBid: null,
+      savedBidUsd: 9500, savedBudgetUsd: 14000,
       aiImages: [], presets: [], defaultFx: 2.59, defaultFxSource: "nbg",
       debounceTimer: null, leadCtaInView: false, calcSeq: 0, aiSeq: 0,
     };
@@ -1672,16 +1681,36 @@
       state.damage_type = dt; state.useDamageEstimate = true;
       document.querySelectorAll(".repair-pill").forEach((b) => b.classList.toggle("active", b.dataset.damage === dt));
     }
+    function clearStaleResult() {
+      state.lastResult = null;
+      state.lastMaxBid = null;
+      $("heroUsd").textContent = "—";
+      $("heroGel").textContent = "—";
+      $("heroLanded").textContent = "—";
+      $("redLineInline").innerHTML = "";
+      $("verdictText").textContent = "შეასწორეთ ფასი ან ბიუჯეტი გამოსათვლელად.";
+      $("verdictText").className = "verdict-sub-line";
+      $("maxBidBanner").classList.add("hidden");
+      updateMobileSticky();
+      updateCompareUI();
+    }
     function toggleMaxBidMode() {
+      const curVal = Number($("hammer_price_usd").value);
+      if (Number.isFinite(curVal) && curVal > 0) {
+        if (state.calcMode === "max_bid") state.savedBudgetUsd = curVal;
+        else state.savedBidUsd = curVal;
+      }
       state.calcMode = state.calcMode === "max_bid" ? "bid" : "max_bid";
       const isMb = state.calcMode === "max_bid";
       $("modeMaxBidBtn").classList.toggle("active", isMb);
       $("priceFieldLabel").textContent = isMb ? "სრული ბიუჯეტი" : "აუქციონის ფასი";
-      const sl = $("priceRangeSlider");
+      const sl = $("priceRangeSlider"), inp = $("hammer_price_usd");
       sl.min = isMb ? "5000" : "2000"; sl.max = isMb ? "35000" : "25000";
+      inp.min = isMb ? "3000" : "500"; inp.max = isMb ? "200000" : "150000";
       $("sliderMinLbl").textContent = isMb ? "$5,000" : "$2,000"; $("sliderMaxLbl").textContent = isMb ? "$35,000" : "$25,000";
-      if (isMb && Number($("hammer_price_usd").value) < 10000) $("hammer_price_usd").value = 14000;
-      syncPriceSlider($("hammer_price_usd").value); scheduleCalc(120);
+      const restored = isMb ? state.savedBudgetUsd : state.savedBidUsd;
+      inp.value = Math.round(Number(restored || (isMb ? 14000 : 9500)));
+      syncPriceSlider(inp.value); scheduleCalc(120);
     }
     function renderSmartPhotos(urls) {
       const g = $("smartPhotoGallery"); g.innerHTML = "";
@@ -1717,7 +1746,9 @@
       $("model_year").value = p.model_year; syncYearChips(p.model_year);
       setFuel(p.fuel_type); if (p.fuel_type !== "electric") { $("engine_liters").value = (p.engine_cc / 1000).toFixed(1); $("engineCcHint").textContent = `${p.engine_cc} სმ³`; }
       $("vehicle_size").value = p.vehicle_size; $("auction").value = p.auction; syncBuyerProfileOptions();
-      $("origin_state").value = p.origin_state; $("hammer_price_usd").value = p.hammer_price_usd; syncPriceSlider(p.hammer_price_usd);
+      $("origin_state").value = p.origin_state;
+      state.savedBidUsd = Number(p.hammer_price_usd);
+      if (state.calcMode === "bid") { $("hammer_price_usd").value = p.hammer_price_usd; syncPriceSlider(p.hammer_price_usd); }
       $("repair_mid_usd").value = p.repair_mid_usd; setDamageType("front_end");
       $("airbags_deployed").checked = false; $("custom_market_price_usd").value = ""; $("title_type").value = "salvage"; $("steering").value = "lhd"; $("is_inoperable").checked = false;
       renderSmartPhotos([]);
@@ -1745,7 +1776,7 @@
       if (p.get("year")) { $("model_year").value = p.get("year"); syncYearChips(p.get("year")); }
       if (p.get("fuel")) setFuel(p.get("fuel"));
       if (p.get("engine") && state.fuel_type !== "electric") $("engine_liters").value = p.get("engine");
-      if (p.get("bid")) { $("hammer_price_usd").value = p.get("bid"); syncPriceSlider(p.get("bid")); }
+      if (p.get("bid")) { state.savedBidUsd = Number(p.get("bid")); $("hammer_price_usd").value = p.get("bid"); syncPriceSlider(p.get("bid")); }
       if (p.get("state")) $("origin_state").value = p.get("state");
       if (p.get("auction")) { $("auction").value = p.get("auction"); syncBuyerProfileOptions(p.get("profile")); }
       if (p.get("bid_mode")) $("bid_mode").value = p.get("bid_mode"); if (p.get("port")) $("destination_port").value = p.get("port");
@@ -1790,7 +1821,17 @@
       syncModelSelection(state.make, state.model);
       $("model_year").value = it.year; syncYearChips(it.year); setFuel(it.fuel || "petrol");
       if (it.fuel !== "electric") $("engine_liters").value = (Number(it.engine_cc || 2000) / 1000).toFixed(1);
-      $("hammer_price_usd").value = Math.round(Number(it.bid_usd || 7000)); syncPriceSlider($("hammer_price_usd").value);
+      const bidVal = Math.round(Number(it.bid_usd || 7000));
+      state.savedBidUsd = bidVal;
+      if (state.calcMode === "max_bid") {
+        state.calcMode = "bid";
+        $("modeMaxBidBtn").classList.remove("active");
+        $("priceFieldLabel").textContent = "აუქციონის ფასი";
+        const sl = $("priceRangeSlider"), inp = $("hammer_price_usd");
+        sl.min = "2000"; sl.max = "25000"; inp.min = "500"; inp.max = "150000";
+        $("sliderMinLbl").textContent = "$2,000"; $("sliderMaxLbl").textContent = "$25,000";
+      }
+      $("hammer_price_usd").value = bidVal; syncPriceSlider($("hammer_price_usd").value);
       $("origin_state").value = it.origin_state || "GA"; $("auction").value = it.auction || "copart"; syncBuyerProfileOptions(it.profile);
       setDamageType(it.damage || "front_end"); $("compareModal").classList.add("hidden"); $("recModal").classList.add("hidden");
       runCalc(true); window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1972,12 +2013,18 @@
       updateMobileSticky(); updateCompareUI();
     }
 
-    function buildPayload() {
-      const hammer = Number($("hammer_price_usd").value), year = Number($("model_year").value);
+    function buildPayload(opts = {}) {
+      const mode = opts.forceBidMode ? "bid" : state.calcMode;
+      const rawVal = opts.forceBidMode ? state.savedBidUsd : Number($("hammer_price_usd").value);
+      const hammer = Number(rawVal), year = Number($("model_year").value);
       const cc = state.fuel_type === "electric" ? 0 : Math.round((Number($("engine_liters").value) || 0) * 1000);
       const fxRaw = $("usd_to_gel_rate").value.trim(), mktRaw = $("custom_market_price_usd").value.trim(), st = $("steering").value;
-      if (!hammer || hammer <= 0) return { error: "ფასი უნდა იყოს 0-ზე მეტი." };
-      if (!year || year < 1900 || year > 2027) return { error: "მიუთითეთ სწორი წელი." };
+      if (mode === "max_bid") {
+        if (!Number.isFinite(hammer) || hammer < 3000 || hammer > 200000) return { error: "სრული ბიუჯეტი უნდა იყოს $3,000-დან $200,000-მდე." };
+      } else {
+        if (!Number.isFinite(hammer) || hammer < 500 || hammer > 150000) return { error: "აუქციონის ფსონი უნდა იყოს $500-დან $150,000-მდე." };
+      }
+      if (!year || year < 1900 || year > 2027) return { error: "მიუთითეთ სწორი წელი (1900–2027)." };
       return {
         payload: {
           vehicle_label: [state.make, state.model].filter(Boolean).join(" ").trim() || null,
@@ -1999,7 +2046,7 @@
 
     async function runCalc(imm = false) {
       if (imm) clearTimeout(state.debounceTimer);
-      clearFormError(); const built = buildPayload(); if (built.error) { showFormError(built.error); return; }
+      clearFormError(); const built = buildPayload(); if (built.error) { showFormError(built.error); clearStaleResult(); return; }
       const p = built.payload, seq = ++state.calcSeq; $("heroCard").classList.add("loading");
       const stop = startWakeup((v) => { if (seq === state.calcSeq) setCalcWakeup(v); }, 2500);
       try {
@@ -2007,16 +2054,16 @@
           const mp = { ...p, target_total_budget_usd: p.hammer_price_usd }; delete mp.hammer_price_usd;
           const res = await fetch("/api/max-bid", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(mp) });
           if (seq !== state.calcSeq) return; const mb = await res.json();
-          if (!res.ok) { showFormError(mb.detail || "შეცდომა"); return; }
+          if (!res.ok) { showFormError(Array.isArray(mb.detail) ? (mb.detail[0]?.msg || "შეცდომა") : (mb.detail || "შეცდომა")); clearStaleResult(); return; }
           const b = $("maxBidBanner"); b.classList.remove("hidden", "fail");
-          if (!mb.fits_budget || !mb.calculation) { b.classList.add("fail"); $("maxBidValue").textContent = "ბიუჯეტი არასაკმარისია"; $("maxBidSub").textContent = mb.message || ""; return; }
+          if (!mb.fits_budget || !mb.calculation) { clearStaleResult(); b.classList.remove("hidden"); b.classList.add("fail"); $("maxBidValue").textContent = "ბიუჯეტი არასაკმარისია"; $("maxBidSub").textContent = mb.message || ""; return; }
           state.lastMaxBid = mb; $("maxBidValue").textContent = fmtUsd(mb.max_auction_bid_usd); $("maxBidSub").textContent = `რეზერვი: ${fmtUsd(mb.remaining_reserve_usd)}`;
           renderResult(mb.calculation); renderSources(mb.calculation.data_sources); trackEvent("max_bid_success"); return;
         }
         $("maxBidBanner").classList.add("hidden");
         const res = await fetch("/api/calculate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(p) });
         if (seq !== state.calcSeq) return; const d = await res.json();
-        if (!res.ok) { showFormError(d.detail || "შეცდომა"); return; }
+        if (!res.ok) { showFormError(Array.isArray(d.detail) ? (d.detail[0]?.msg || "შეცდომა") : (d.detail || "შეცდომა")); clearStaleResult(); return; }
         renderResult(d); renderSources(d.data_sources); trackEvent("calculate_success", { make: p.make, model: p.model });
         const h = loadHist().filter((x) => x.key !== `${p.model_year}-${p.make}-${p.model}-${p.hammer_price_usd}-${p.auction}`);
         h.unshift({ key: `${p.model_year}-${p.make}-${p.model}-${p.hammer_price_usd}-${p.auction}`, make: p.make || "", model: p.model || "", year: p.model_year, fuel: p.fuel_type, engine_cc: p.engine_cc, bid: p.hammer_price_usd, state: p.origin_state, auction: p.auction, profile: p.buyer_profile, damage: state.damage_type, total_usd: d.all_in_total.mid.usd, total_gel: d.all_in_total.mid.gel, customs_usd: d.customs_total.usd, customs_gel: d.customs_total.gel, repair_usd: d.repair.mid.usd });
@@ -2032,6 +2079,13 @@
         const r = await fetch("/api/smart-fill", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ input_text: inp }) });
         const d = await r.json(); if (!r.ok || !d.ok) { showSmartPill(d.detail || d.error || "ვერ ამოიცნო.", false); return; }
         const f = d.fields || {};
+        const hasVehicle = Boolean(f.make || f.model);
+        if (!hasVehicle) {
+          renderSmartPhotos([]);
+          showSmartPill("ბმულიდან მანქანა ვერ ამოიცნო — აირჩიე მოდელი ქვემოდან ან ჩასვი VIN კოდი", false);
+          if ($("presetSelect")) $("presetSelect").focus();
+          return;
+        }
         if (f.make) state.make = f.make; if (f.model) state.model = f.model;
         syncModelSelection(state.make, state.model);
         if (f.year) { $("model_year").value = f.year; syncYearChips(f.year); }
@@ -2041,12 +2095,15 @@
         if (f.auction) { $("auction").value = f.auction; syncBuyerProfileOptions(); }
         if (f.title_type) $("title_type").value = f.title_type;
         if (f.state && [...$("origin_state").options].some((o) => o.value === f.state)) $("origin_state").value = f.state;
-        if (typeof f.hammer_price_usd === "number" && f.hammer_price_usd > 0) { $("hammer_price_usd").value = Math.round(f.hammer_price_usd); syncPriceSlider(f.hammer_price_usd); }
+        if (typeof f.hammer_price_usd === "number" && f.hammer_price_usd >= 500) {
+          state.savedBidUsd = Math.round(f.hammer_price_usd);
+          if (state.calcMode === "bid") { $("hammer_price_usd").value = state.savedBidUsd; syncPriceSlider(f.hammer_price_usd); }
+        }
         if (typeof f.repair_mid_usd === "number") { $("repair_mid_usd").value = f.repair_mid_usd; const mp = { light: "minor_cosmetic", medium: "front_end", severe: "heavy_structural" }; if (f.damage_severity && mp[f.damage_severity]) setDamageType(mp[f.damage_severity]); }
         $("aiNotesInput").value = f.primary_damage || "";
         renderSmartPhotos(d.photo_urls || []);
-        const lbl = [f.year, f.make, f.model].filter(Boolean).join(" ") || "მონაცემები შეივსო";
-        showSmartPill(`ამოიცნო: ${lbl}${f.state ? ` · ${f.state}` : ""}${!(f.hammer_price_usd > 0) ? " — დააზუსტე აუქციონის ფასი" : ""}`, true);
+        const lbl = [f.year, f.make, f.model].filter(Boolean).join(" ");
+        showSmartPill(`ამოიცნო: ${lbl}${f.state ? ` · ${f.state}` : ""}${!(f.hammer_price_usd >= 500) ? " — დააზუსტე აუქციონის ფასი" : ""}`, true);
         await runCalc(true); handleAi();
       } catch (e) { showSmartPill("სერვერთან დაკავშირება ვერ მოხერხდა.", false); }
       finally { b.disabled = false; setIconText(b, SVG.search, "შემოწმება"); }
@@ -2063,18 +2120,41 @@
       });
     }
 
+    function clearAiResult() {
+      $("aiResult").classList.add("hidden");
+      $("aiHeadline").textContent = "";
+      $("aiRepairBreakdown").classList.add("hidden");
+      $("aiRepairBdItems").innerHTML = "";
+      $("aiProsList").innerHTML = "";
+      $("aiRisksList").innerHTML = "";
+      $("aiChecklist").innerHTML = "";
+      $("aiPhotoNotes").classList.add("hidden");
+    }
+
     async function handleAi() {
-      const err = $("aiError"); err.classList.remove("show"); const built = buildPayload(); if (built.error) return;
+      const err = $("aiError"); err.classList.remove("show");
+      const built = buildPayload({ forceBidMode: state.calcMode === "max_bid" });
+      if (built.error) { err.textContent = built.error; err.classList.add("show"); clearAiResult(); return; }
       const seq = ++state.aiSeq;
       const pill = $("aiStatusPill"); if (pill) pill.textContent = "ანალიზი...";
+      const emptyBox = $("aiEmptyState"); if (emptyBox) emptyBox.classList.add("hidden");
       const skel = $("aiSkeleton"), resBox = $("aiResult");
       if (skel && resBox && resBox.classList.contains("hidden")) skel.classList.remove("hidden");
-      const b = $("aiAnalyzeBtn"); b.disabled = true; b.textContent = "ანალიზი...";
+      const b = $("aiAnalyzeBtn"), initBtn = $("aiInitialBtn");
+      b.disabled = true; b.textContent = "ანალიზი...";
+      if (initBtn) initBtn.disabled = true;
       try {
         const r = await fetch("/api/ai-review", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...built.payload, listing_notes: $("aiNotesInput").value.trim(), images: state.aiImages.map((i) => ({ data_base64: i.data_base64, mime_type: i.mime_type })) }) });
         const d = await r.json();
         if (seq !== state.aiSeq) return;
-        if (!r.ok) { err.textContent = d.detail || "AI შეცდომა"; err.classList.add("show"); if (pill) pill.textContent = "შეცდომა"; return; }
+        if (!r.ok) {
+          clearAiResult();
+          if (emptyBox) emptyBox.classList.remove("hidden");
+          err.textContent = Array.isArray(d.detail) ? (d.detail[0]?.msg || "AI შეცდომა") : (d.detail || "AI შეცდომა");
+          err.classList.add("show");
+          if (pill) pill.textContent = "შეცდომა";
+          return;
+        }
         if (skel) skel.classList.add("hidden");
         resBox.classList.remove("hidden");
         if (pill) pill.textContent = "განახლებულია";
@@ -2102,8 +2182,8 @@
           $("aiRepairBreakdown").classList.remove("hidden");
         } else $("aiRepairBreakdown").classList.add("hidden");
         const pn = $("aiPhotoNotes"); if (d.photo_notes) { setIconText(pn, SVG.camera, d.photo_notes); pn.classList.remove("hidden"); } else pn.classList.add("hidden");
-      } catch (e) { if (seq === state.aiSeq) { err.textContent = "სერვერთან დაკავშირება ვერ მოხერხდა."; err.classList.add("show"); if (pill) pill.textContent = "ხელმიუწვდ."; } }
-      finally { if (seq === state.aiSeq) { if (skel) skel.classList.add("hidden"); b.disabled = false; setIconText(b, SVG.sparkles, "AI ანალიზის მიღება"); } }
+      } catch (e) { if (seq === state.aiSeq) { clearAiResult(); if (emptyBox) emptyBox.classList.remove("hidden"); err.textContent = "სერვერთან დაკავშირება ვერ მოხერხდა."; err.classList.add("show"); if (pill) pill.textContent = "ხელმიუწვდ."; } }
+      finally { if (seq === state.aiSeq) { if (skel) skel.classList.add("hidden"); b.disabled = false; setIconText(b, SVG.sparkles, "AI ანალიზის მიღება"); if (initBtn) initBtn.disabled = false; } }
     }
 
     async function runRec() {
@@ -2167,8 +2247,19 @@
       $("smartBtn").addEventListener("click", handleSmartFill);
       $("smartInput").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); handleSmartFill(); } });
       $("modeMaxBidBtn").addEventListener("click", toggleMaxBidMode);
-      $("priceRangeSlider").addEventListener("input", () => { $("hammer_price_usd").value = $("priceRangeSlider").value; scheduleCalc(120); });
-      $("hammer_price_usd").addEventListener("input", () => { syncPriceSlider($("hammer_price_usd").value); scheduleCalc(120); });
+      $("priceRangeSlider").addEventListener("input", () => {
+        const v = Number($("priceRangeSlider").value);
+        $("hammer_price_usd").value = v;
+        if (state.calcMode === "max_bid") state.savedBudgetUsd = v; else state.savedBidUsd = v;
+        scheduleCalc(120);
+      });
+      $("hammer_price_usd").addEventListener("input", () => {
+        const v = Number($("hammer_price_usd").value);
+        if (Number.isFinite(v) && v > 0) {
+          if (state.calcMode === "max_bid") state.savedBudgetUsd = v; else state.savedBidUsd = v;
+        }
+        syncPriceSlider($("hammer_price_usd").value); scheduleCalc(120);
+      });
       document.querySelectorAll(".year-chip").forEach((c) => c.addEventListener("click", () => {
         if (c.dataset.year === "other") { syncYearChips("other"); $("model_year").focus(); return; }
         $("model_year").value = c.dataset.year; syncYearChips(c.dataset.year); scheduleCalc(120);
@@ -2217,11 +2308,17 @@
       document.querySelectorAll('input[name="leadChannel"]').forEach((r) => r.addEventListener("change", () => document.querySelectorAll(".channel-pill").forEach((p) => p.classList.toggle("active", Boolean(p.querySelector("input:checked"))))));
       $("leadForm").addEventListener("submit", async (e) => {
         e.preventDefault(); const err = $("leadError"), ok = $("leadSuccess"); err.classList.remove("show"); ok.classList.add("hidden");
+        const nm = $("leadName").value.trim(), ph = $("leadPhone").value.trim(), cons = $("leadConsent").checked;
+        if (nm.length < 2) { err.textContent = "გთხოვთ მიუთითოთ სახელი (მინიმუმ 2 სიმბოლო)."; err.classList.add("show"); $("leadName").focus(); return; }
+        const phDigits = ph.replace(/\D+/g, ""), phCompact = ph.replace(/[\s\-().]+/g, "");
+        const validPhone = /^(?:995)?5\d{8}$/.test(phDigits) || /^\+[1-9]\d{7,14}$/.test(phCompact);
+        if (!validPhone) { err.textContent = "მიუთითეთ სწორი ნომერი (მაგ: 599 12 34 56 ან +1 555 123 4567)."; err.classList.add("show"); $("leadPhone").focus(); return; }
+        if (!cons) { err.textContent = "გთხოვთ მონიშნოთ თანხმობა მონაცემთა გადაცემაზე."; err.classList.add("show"); $("leadConsent").focus(); return; }
         const b = $("leadSubmitBtn"); b.disabled = true; b.textContent = "იგზავნება...";
         const ch = (document.querySelector('input[name="leadChannel"]:checked') || {}).value || "whatsapp", lr = state.lastResult;
         try {
-          const r = await fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: $("leadName").value.trim(), phone: $("leadPhone").value.trim(), contact_channel: ch, website: $("leadWebsite").value, consent_accepted: $("leadConsent").checked, make: state.make, model: state.model, year: Number($("model_year").value) || null, engine_cc: state.fuel_type === "electric" ? 0 : Math.round(Number($("engine_liters").value) * 1000), fuel_type: state.fuel_type, auction: $("auction").value, bid_usd: state.calcMode === "bid" ? Number($("hammer_price_usd").value) : (state.lastMaxBid ? state.lastMaxBid.max_auction_bid_usd : null), estimated_total_usd: lr ? lr.all_in_total.mid.usd : null, us_state: $("origin_state").value }) });
-          const d = await r.json(); if (!r.ok) { err.textContent = Array.isArray(d.detail) ? d.detail.map((x) => x.msg).join("; ") : (d.detail || "შეამოწმეთ მონაცემები"); err.classList.add("show"); return; }
+          const r = await fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: nm, phone: ph, contact_channel: ch, website: $("leadWebsite").value, consent_accepted: cons, make: state.make, model: state.model, year: Number($("model_year").value) || null, engine_cc: state.fuel_type === "electric" ? 0 : Math.round(Number($("engine_liters").value) * 1000), fuel_type: state.fuel_type, auction: $("auction").value, bid_usd: state.calcMode === "bid" ? Number(state.savedBidUsd) : (state.lastMaxBid ? state.lastMaxBid.max_auction_bid_usd : null), target_budget_usd: state.calcMode === "max_bid" ? Number(state.savedBudgetUsd) : null, estimated_total_usd: lr ? lr.all_in_total.mid.usd : null, us_state: $("origin_state").value }) });
+          const d = await r.json(); if (!r.ok) { err.textContent = Array.isArray(d.detail) ? "შეამოწმეთ სახელი, ტელეფონის ნომერი და თანხმობა." : (d.detail || "შეამოწმეთ მონაცემები"); err.classList.add("show"); return; }
           setIconText(ok, SVG.check, d.message || "მოთხოვნა მიღებულია."); ok.classList.remove("hidden"); trackEvent("lead_submitted", { contact_channel: ch });
           $("leadForm").reset(); $("leadForm").classList.add("hidden"); $("leadToggleBtn").setAttribute("aria-expanded", "false");
         } catch (ex) { err.textContent = "სერვერთან დაკავშირება ვერ მოხერხდა."; err.classList.add("show"); }
@@ -2236,6 +2333,7 @@
         ev.target.value = "";
       });
       $("aiAnalyzeBtn").addEventListener("click", handleAi);
+      $("aiInitialBtn").addEventListener("click", handleAi);
       document.addEventListener("paste", (ev) => {
         const it = ev.clipboardData && Array.from(ev.clipboardData.items || []).find((x) => x.kind === "file" && ["image/jpeg", "image/png", "image/webp"].includes(x.type));
         if (!it) return; const f = it.getAsFile(); if (!f || f.size > 4 * 1024 * 1024 || state.aiImages.length >= 3) return;
@@ -2283,7 +2381,6 @@
         for (const p of state.presets) { if (POPULAR_CHIP_IDS.includes(p.id)) continue; const o = document.createElement("option"); o.value = p.id; o.textContent = `${p.label} (${p.model_year})`; mr.appendChild(o); }
         renderHist(); updateCompareUI(); trackEvent("page_view");
         if (applyQueryParams()) { syncModelSelection(state.make, state.model); await runCalc(true); } else { const camry = byId.get("toyota-camry"); if (camry) await applyPreset(camry); else await runCalc(true); }
-        handleAi();
       } catch (e) { stop(); setCalcWakeup(false); showFormError("სერვერთან დაკავშირება ვერ მოხერხდა."); }
     }
     init();

@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import copy
 import json
 import logging
 import os
 import re
+import threading
+import time
 from pathlib import Path
 from typing import Any
 
@@ -31,6 +34,56 @@ MAX_IMAGE_BASE64_LEN = 6_000_000  # ~4.5 MB decoded image
 ALLOWED_IMAGE_MIME_TYPES: frozenset[str] = frozenset(
     {"image/jpeg", "image/jpg", "image/png", "image/webp"}
 )
+
+AI_CACHE_TTL_SECONDS = 3600.0  # 1 hour
+_ai_cache_lock = threading.Lock()
+_ai_cache: dict[tuple[Any, ...], tuple[float, dict[str, Any]]] = {}
+
+
+def clear_ai_cache() -> None:
+    """Clear the in-memory AI review cache."""
+    with _ai_cache_lock:
+        _ai_cache.clear()
+
+
+def _build_ai_cache_key(
+    car_data: dict[str, Any],
+    calculation_result: dict[str, Any],
+    listing_notes: str,
+    has_api_key: bool,
+) -> tuple[Any, ...]:
+    customs = calculation_result.get("customs") or {}
+    make = str(car_data.get("make") or "").strip().lower()
+    model = str(car_data.get("model") or "").strip().lower()
+    year = int(car_data.get("model_year") or customs.get("model_year") or 0)
+    age = int(customs.get("vehicle_age_years") or 0)
+    fuel = str(customs.get("fuel_type") or car_data.get("fuel_type") or "").strip().lower()
+    hammer = float(((calculation_result.get("hammer_price") or {}).get("usd")) or 0.0)
+    customs_usd = float(((calculation_result.get("customs_total") or {}).get("usd")) or 0.0)
+    landed_usd = float((((calculation_result.get("landed_total") or {}).get("mid") or {}).get("usd")) or 0.0)
+    damage_type = str(car_data.get("damage_type") or "").strip().lower()
+    notes = str(listing_notes or "").strip().lower()
+    flags = (
+        bool(car_data.get("is_clean_title")),
+        bool(car_data.get("is_operable", True)),
+        bool(customs.get("is_right_hand_drive") or car_data.get("is_right_hand_drive")),
+        bool(customs.get("is_converted_steering") or car_data.get("is_converted_steering")),
+        bool(car_data.get("airbags_deployed")),
+    )
+    return (
+        make,
+        model,
+        year,
+        age,
+        fuel,
+        round(hammer),
+        round(customs_usd),
+        round(landed_usd),
+        damage_type,
+        flags,
+        notes,
+        has_api_key,
+    )
 
 _RISK_LEVELS = frozenset({"low", "medium", "high"})
 _DATA_URL_RE = re.compile(r"^data:([^;]+);base64,(.+)$", re.DOTALL | re.IGNORECASE)
@@ -812,10 +865,30 @@ def analyze_deal(
     *,
     client: httpx.Client | None = None,
     timeout: float = GEMINI_TIMEOUT_SECONDS,
+    now: float | None = None,
 ) -> dict[str, Any]:
-    """Analyze a vehicle import deal using Gemini AI or a smart rule-based fallback."""
+    """Analyze a vehicle import deal using Gemini AI or a smart rule-based fallback.
+
+    Caches photo-less responses in memory for 1 hour to conserve AI quota.
+    """
     normalized_images = normalize_images(images)
     api_key, model = _get_gemini_config()
+    current_time = time.time() if now is None else now
+    use_cache = not normalized_images
+    cache_key = (
+        _build_ai_cache_key(car_data, calculation_result, listing_notes, bool(api_key))
+        if use_cache
+        else None
+    )
+
+    if use_cache and cache_key is not None:
+        with _ai_cache_lock:
+            cached = _ai_cache.get(cache_key)
+            if cached is not None:
+                cached_at, cached_payload = cached
+                if (current_time - cached_at) < AI_CACHE_TTL_SECONDS:
+                    return copy.deepcopy(cached_payload)
+                _ai_cache.pop(cache_key, None)
 
     if api_key:
         prompt = _build_gemini_prompt(
@@ -827,7 +900,7 @@ def analyze_deal(
         )
         try:
             fallback_bd = _build_rule_based_repair_breakdown(car_data, calculation_result, listing_notes)
-            return _call_gemini_api(
+            result = _call_gemini_api(
                 api_key=api_key,
                 model=model,
                 prompt=prompt,
@@ -836,6 +909,10 @@ def analyze_deal(
                 client=client,
                 timeout=timeout,
             )
+            if use_cache and cache_key is not None:
+                with _ai_cache_lock:
+                    _ai_cache[cache_key] = (current_time, copy.deepcopy(result))
+            return result
         except httpx.HTTPStatusError as exc:
             reason = (exc.response.reason_phrase or "").strip()
             logger.warning(
@@ -859,10 +936,16 @@ def analyze_deal(
                 model,
             )
 
-    return _build_rule_based_analysis(
+    result = _build_rule_based_analysis(
         car_data=car_data,
         calculation_result=calculation_result,
         market_comparison=market_comparison,
         listing_notes=listing_notes,
         normalized_images=normalized_images,
     )
+    # Cache deterministic rule-based results only when no API key is configured
+    # (never pin a transient Gemini failure fallback for 1 hour).
+    if use_cache and cache_key is not None and not api_key:
+        with _ai_cache_lock:
+            _ai_cache[cache_key] = (current_time, copy.deepcopy(result))
+    return result
