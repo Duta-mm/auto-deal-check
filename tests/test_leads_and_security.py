@@ -13,10 +13,14 @@ from fastapi.testclient import TestClient
 
 import backend.main as main_module
 from backend.leads.storage import (
+    ANALYTICS_EVENTS_ALLOWLIST,
+    extract_referrer_domain,
+    get_analytics_stats,
     init_leads_db,
     list_leads,
     normalize_contact_channel,
     normalize_georgian_phone,
+    save_analytics_event,
     send_telegram_notification,
 )
 
@@ -364,3 +368,148 @@ def test_frontend_seo_disclaimer_lead_cta_and_contrast() -> None:
         r"[\U0001F000-\U0001FAFF\U00002600-\U000027BF\U00002B00-\U00002BFF\U00002300-\U000023FF\uFE0F]"
     )
     assert not emoji_pat.search(html), "Unexpected emoji found in frontend/index.html"
+
+    # Compare modal, WhatsApp share, PDF print report, and funnel tracking markers
+    for feat_marker in (
+        "trackEvent(",
+        "/api/events",
+        'id="compareAddBtn"',
+        'id="compareFloatingBar"',
+        'id="compareModal"',
+        "შედარებაში დამატება",
+        "საუკეთესო ფასი",
+        "საუკეთესო დანაზოგი",
+        'id="whatsappShareBtn"',
+        "https://wa.me/?text=",
+        'id="pdfExportBtn"',
+        "window.print()",
+        "@media print",
+        'id="printReportHeader"',
+    ):
+        assert feat_marker in html, f"Missing feature marker: {feat_marker}"
+
+
+class TestAnalyticsAndGa4:
+    def setup_method(self) -> None:
+        main_module.events_rate_limiter.reset()
+
+    def test_events_allowlist_and_referrer_domain_extraction(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        db_path = tmp_path / "analytics.db"
+        monkeypatch.setattr(main_module, "LEADS_DB_PATH", db_path)
+
+        assert extract_referrer_domain("https://www.facebook.com/groups/auto?foo=bar") == "facebook.com"
+        assert extract_referrer_domain("") is None
+
+        # Reject event outside allowlist
+        bad = client.post("/api/events", json={"event_name": "evil_custom_event"})
+        assert bad.status_code == 422
+
+        # Accept every allowlisted event
+        for evt in ANALYTICS_EVENTS_ALLOWLIST:
+            res = client.post(
+                "/api/events",
+                json={
+                    "event_name": evt,
+                    "source": "Instagram_Ads",
+                    "referrer": "https://www.instagram.com/reel/123",
+                    "session_id": "sess-1",
+                    "meta": {"make": "Toyota"},
+                },
+            )
+            assert res.status_code == 201
+            assert res.json()["ok"] is True
+
+        # Empty source defaults to direct
+        res_direct = client.post(
+            "/api/events",
+            json={"event_name": "page_view", "source": "", "session_id": "sess-2"},
+        )
+        assert res_direct.status_code == 201
+
+        with sqlite3.connect(db_path) as conn:
+            rows = conn.execute(
+                "SELECT event_name, source, referrer FROM analytics_events ORDER BY id ASC"
+            ).fetchall()
+        assert rows[0] == ("page_view", "instagram_ads", "instagram.com")
+        assert rows[-1] == ("page_view", "direct", None)
+
+    def test_admin_stats_auth_and_7d_vs_all_time_aggregation(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        db_path = tmp_path / "stats.db"
+        monkeypatch.setattr(main_module, "LEADS_DB_PATH", db_path)
+        monkeypatch.setenv("ADMIN_API_KEY", "")
+
+        assert client.get("/api/admin/stats", headers={"X-Admin-Key": "x"}).status_code == 403
+
+        monkeypatch.setenv("ADMIN_API_KEY", "stats-secret-key")
+        assert client.get("/api/admin/stats").status_code == 401
+        assert client.get("/api/admin/stats", headers={"X-Admin-Key": "wrong"}).status_code == 401
+
+        now = datetime.now(timezone.utc)
+        old_ts = (now - timedelta(days=15)).isoformat()
+        recent_ts = (now - timedelta(days=2)).isoformat()
+
+        # Old events (> 7 days)
+        save_analytics_event(
+            event_name="calculate_success", source="google", session_id="old-1", created_at=old_ts, db_path=db_path
+        )
+        save_analytics_event(
+            event_name="calculate_success", source="google", session_id="old-2", created_at=old_ts, db_path=db_path
+        )
+        # Recent events (<= 7 days)
+        save_analytics_event(
+            event_name="calculate_success", source="facebook", session_id="rec-1", created_at=recent_ts, db_path=db_path
+        )
+        save_analytics_event(
+            event_name="calculate_success", source="facebook", session_id="rec-2", created_at=recent_ts, db_path=db_path
+        )
+        save_analytics_event(
+            event_name="lead_submitted", source="facebook", session_id="rec-1", created_at=recent_ts, db_path=db_path
+        )
+
+        res = client.get("/api/admin/stats", headers={"X-Admin-Key": "stats-secret-key"})
+        assert res.status_code == 200
+        body = res.json()
+
+        # Last 7 days: 2 calc, 1 lead -> 50.0% conversion, 2 unique sessions
+        l7 = body["last_7_days"]
+        assert l7["total_events"] == 3
+        assert l7["unique_sessions"] == 2
+        assert l7["events"]["calculate_success"] == 2
+        assert l7["events"]["lead_submitted"] == 1
+        assert l7["calculate_to_lead_conversion_pct"] == 50.0
+        assert l7["top_sources"][0] == {"source": "facebook", "count": 3}
+
+        # All time: 4 calc, 1 lead -> 25.0% conversion, 4 unique sessions
+        all_t = body["all_time"]
+        assert all_t["total_events"] == 5
+        assert all_t["unique_sessions"] == 4
+        assert all_t["events"]["calculate_success"] == 4
+        assert all_t["events"]["lead_submitted"] == 1
+        assert all_t["calculate_to_lead_conversion_pct"] == 25.0
+
+        # Direct storage helper with zero calc events avoids ZeroDivisionError
+        empty_stats = get_analytics_stats(db_path=tmp_path / "empty.db", now_utc=now)
+        assert empty_stats["all_time"]["calculate_to_lead_conversion_pct"] == 0.0
+
+    def test_ga4_script_injected_only_when_valid_measurement_id_set(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setenv("GA4_MEASUREMENT_ID", "")
+        res_off = client.get("/")
+        assert res_off.status_code == 200
+        assert "googletagmanager.com/gtag/js" not in res_off.text
+
+        monkeypatch.setenv("GA4_MEASUREMENT_ID", "<script>alert(1)</script>")
+        res_bad = client.get("/")
+        assert "googletagmanager.com/gtag/js" not in res_bad.text
+        assert "alert(1)" not in res_bad.text
+
+        monkeypatch.setenv("GA4_MEASUREMENT_ID", "G-ABC1234567")
+        res_on = client.get("/")
+        assert res_on.status_code == 200
+        assert "https://www.googletagmanager.com/gtag/js?id=G-ABC1234567" in res_on.text
+        assert "gtag('config', 'G-ABC1234567')" in res_on.text

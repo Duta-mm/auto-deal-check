@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hmac
 import os
+import re
 import threading
 import time
 from collections import deque
@@ -13,7 +14,7 @@ from typing import Any
 
 from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field, field_validator
 
 from backend.ai.advisor import (
@@ -39,9 +40,12 @@ from backend.customs.georgia import FuelType
 from backend.leads.storage import (
     CONTACT_CHANNEL_LABELS,
     DEFAULT_DB_PATH,
+    get_analytics_stats,
     list_leads,
     normalize_contact_channel,
+    normalize_event_name,
     normalize_georgian_phone,
+    save_analytics_event,
     save_lead,
     send_telegram_notification,
 )
@@ -180,7 +184,33 @@ class DailyAiQuotaTracker:
 
 
 ai_rate_limiter = SlidingWindowRateLimiter(max_requests=20, window_seconds=60.0)
+events_rate_limiter = SlidingWindowRateLimiter(max_requests=120, window_seconds=60.0)
 daily_ai_quota = DailyAiQuotaTracker()
+
+_GA4_ID_RE = re.compile(r"^G-[A-Z0-9]{6,16}$")
+
+
+def _get_ga4_measurement_id() -> str | None:
+    load_dotenv_file()
+    raw = os.environ.get("GA4_MEASUREMENT_ID", "").strip().upper()
+    if raw and _GA4_ID_RE.match(raw):
+        return raw
+    return None
+
+
+def _verify_admin_key(x_admin_key: str | None) -> None:
+    load_dotenv_file()
+    expected_key = os.environ.get("ADMIN_API_KEY", "").strip()
+    if not expected_key:
+        raise HTTPException(
+            status_code=403,
+            detail="ADMIN_API_KEY არ არის კონფიგურირებული სერვერზე.",
+        )
+    if not x_admin_key or not hmac.compare_digest(x_admin_key.strip(), expected_key):
+        raise HTTPException(
+            status_code=401,
+            detail="არასწორი ან არმითითებული X-Admin-Key.",
+        )
 
 
 def _enforce_rate_limit(request: Request) -> None:
@@ -316,6 +346,21 @@ class LeadPayload(BaseModel):
         return value
 
 
+class EventPayload(BaseModel):
+    """Lightweight funnel analytics event payload for ``POST /api/events``."""
+
+    event_name: str = Field(min_length=1, max_length=64)
+    source: str | None = Field(default="direct", max_length=100)
+    referrer: str | None = Field(default=None, max_length=500)
+    meta: dict[str, Any] = Field(default_factory=dict)
+    session_id: str | None = Field(default=None, max_length=80)
+
+    @field_validator("event_name")
+    @classmethod
+    def validate_event_name(cls, value: str) -> str:
+        return normalize_event_name(value)
+
+
 class MaxBidPayload(BaseModel):
     """Request body for ``POST /api/max-bid`` (reverse calculator from total budget)."""
 
@@ -367,11 +412,28 @@ def _extract_make_model(
 
 
 @app.get("/", include_in_schema=False)
-def serve_frontend() -> FileResponse:
-    """Serve the single-file MVP calculator web UI."""
+def serve_frontend() -> Any:
+    """Serve the single-file MVP calculator web UI, injecting GA4 only when configured."""
     if not FRONTEND_INDEX.is_file():
         raise HTTPException(status_code=404, detail="frontend/index.html not found.")
-    return FileResponse(FRONTEND_INDEX, media_type="text/html; charset=utf-8")
+    ga4_id = _get_ga4_measurement_id()
+    if not ga4_id:
+        return FileResponse(FRONTEND_INDEX, media_type="text/html; charset=utf-8")
+
+    html = FRONTEND_INDEX.read_text(encoding="utf-8")
+    ga_snippet = (
+        f'<script async src="https://www.googletagmanager.com/gtag/js?id={ga4_id}"></script>\n'
+        "  <script>\n"
+        "    window.dataLayer = window.dataLayer || [];\n"
+        "    function gtag(){dataLayer.push(arguments);}\n"
+        "    gtag('js', new Date());\n"
+        f"    gtag('config', '{ga4_id}');\n"
+        "  </script>\n"
+        "</head>"
+    )
+    if "</head>" in html:
+        html = html.replace("</head>", ga_snippet, 1)
+    return HTMLResponse(content=html, media_type="text/html; charset=utf-8")
 
 
 @app.get("/api/health")
@@ -681,23 +743,41 @@ def create_lead(payload: LeadPayload, request: Request) -> Any:
     }
 
 
+@app.post("/api/events", status_code=201)
+def record_event(payload: EventPayload, request: Request) -> dict[str, Any]:
+    """Record an allowlisted funnel analytics event (lightweight, rate-limited)."""
+    client_ip = _get_client_ip(request)
+    if not events_rate_limiter.allow(client_ip):
+        raise HTTPException(
+            status_code=429,
+            detail="ანალიტიკის მოთხოვნების ლიმიტი ამოიწურა.",
+        )
+    event_id = save_analytics_event(
+        event_name=payload.event_name,
+        source=payload.source,
+        referrer=payload.referrer,
+        meta=payload.meta,
+        session_id=payload.session_id,
+        db_path=LEADS_DB_PATH,
+    )
+    return {"ok": True, "id": event_id}
+
+
 @app.get("/api/admin/leads")
 def get_admin_leads(
     limit: int = 100,
     x_admin_key: str | None = Header(default=None, alias="X-Admin-Key"),
 ) -> dict[str, Any]:
     """Return captured leads protected by ``X-Admin-Key`` against ``ADMIN_API_KEY``."""
-    load_dotenv_file()
-    expected_key = os.environ.get("ADMIN_API_KEY", "").strip()
-    if not expected_key:
-        raise HTTPException(
-            status_code=403,
-            detail="ADMIN_API_KEY არ არის კონფიგურირებული სერვერზე.",
-        )
-    if not x_admin_key or not hmac.compare_digest(x_admin_key.strip(), expected_key):
-        raise HTTPException(
-            status_code=401,
-            detail="არასწორი ან არმითითებული X-Admin-Key.",
-        )
+    _verify_admin_key(x_admin_key)
     leads = list_leads(limit=limit, db_path=LEADS_DB_PATH)
     return {"count": len(leads), "leads": leads}
+
+
+@app.get("/api/admin/stats")
+def get_admin_stats(
+    x_admin_key: str | None = Header(default=None, alias="X-Admin-Key"),
+) -> dict[str, Any]:
+    """Return 7-day and all-time funnel analytics protected by ``X-Admin-Key``."""
+    _verify_admin_key(x_admin_key)
+    return get_analytics_stats(db_path=LEADS_DB_PATH)

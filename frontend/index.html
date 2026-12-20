@@ -2780,6 +2780,445 @@
         background: #065F46;
       }
     }
+
+    /* ===== Hero Action Row (Share, WhatsApp, PDF, Compare) ===== */
+    .hero-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn-action-sec {
+      min-height: 44px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .btn-action-sec:hover {
+      background: var(--surface-soft);
+      border-color: #94A3B8;
+      color: var(--text);
+    }
+
+    .btn-action-sec.wa-btn {
+      border-color: #86EFAC;
+      background: #F0FDF4;
+      color: #166534;
+    }
+
+    .btn-action-sec.wa-btn:hover {
+      background: #DCFCE7;
+      border-color: #4ADE80;
+    }
+
+    .btn-action-sec.compare-active {
+      border-color: #2563EB;
+      background: #EFF6FF;
+      color: #1D4ED8;
+    }
+
+    /* Compact history chip compare trigger */
+    .history-chip-cmp {
+      min-height: 28px;
+      min-width: 28px;
+      padding: 0 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #FFFFFF;
+      color: #1D4ED8;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .history-chip-cmp:hover {
+      background: #EFF6FF;
+      border-color: #2563EB;
+    }
+
+    .history-chip-cmp.in-compare {
+      background: #ECFDF5;
+      border-color: #047857;
+      color: #047857;
+    }
+
+    /* ===== Floating Compare Bar ===== */
+    .compare-floating-bar {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 65;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px 8px 14px;
+      border-radius: 14px;
+      background: #0F172A;
+      color: #FFFFFF;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.28);
+    }
+
+    .compare-floating-bar .cmp-open-btn {
+      min-height: 44px;
+      padding: 0 15px;
+      border: none;
+      border-radius: 10px;
+      background: #2563EB;
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .compare-floating-bar .cmp-open-btn:hover {
+      background: #1D4ED8;
+    }
+
+    .compare-floating-bar .cmp-clear-btn {
+      min-height: 44px;
+      min-width: 44px;
+      border: none;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      font-size: 1.15rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .compare-floating-bar .cmp-clear-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    @media (max-width: 768px) {
+      .compare-floating-bar {
+        left: 12px;
+        right: 12px;
+        bottom: 82px;
+        justify-content: space-between;
+      }
+
+      .compare-floating-bar .cmp-open-btn {
+        flex: 1;
+        justify-content: center;
+      }
+
+      .hero-actions-row .btn-action-sec {
+        flex: 1 1 calc(50% - 4px);
+      }
+    }
+
+    /* ===== Compare Modal ===== */
+    .compare-modal-card {
+      max-width: 960px;
+      width: 100%;
+    }
+
+    .compare-modal-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .compare-grid-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 4px;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 768px) {
+      .compare-grid {
+        grid-auto-flow: column;
+        grid-template-columns: none;
+        grid-auto-columns: minmax(256px, 84%);
+      }
+    }
+
+    .compare-car-card {
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface-soft);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .compare-car-card.best-card {
+      border-color: #047857;
+      background: #F0FDF4;
+    }
+
+    .cmp-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      min-height: 22px;
+    }
+
+    .cmp-badge-best {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #047857;
+      color: #FFFFFF;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .cmp-car-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .cmp-car-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .cmp-total-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .cmp-total-lbl {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .cmp-total-usd {
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    .cmp-total-gel {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cmp-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.82rem;
+    }
+
+    .cmp-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 5px;
+      border-bottom: 1px dashed var(--border);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cmp-row-lbl { color: var(--muted); }
+    .cmp-row-val { font-weight: 700; color: var(--text); text-align: right; }
+    .cmp-row-val.save { color: #047857; }
+    .cmp-row-val.over { color: #B91C1C; }
+
+    .cmp-card-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+
+    .cmp-card-actions button {
+      min-height: 44px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cmp-load-btn {
+      flex: 1;
+      border: none;
+      background: #2563EB;
+      color: #FFFFFF;
+      padding: 0 10px;
+    }
+
+    .cmp-load-btn:hover { background: #1D4ED8; }
+
+    .cmp-rm-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: #B91C1C;
+      padding: 0 12px;
+    }
+
+    .cmp-rm-btn:hover {
+      background: #FEF2F2;
+      border-color: #FCA5A5;
+    }
+
+    .compare-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 92px;
+      transform: translateX(-50%);
+      z-index: 80;
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+    }
+
+    /* ===== Print-only A4 PDF Report ===== */
+    .print-report-header {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4;
+        margin: 12mm;
+      }
+
+      body {
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+        padding: 0 !important;
+        font-size: 11px !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .topbar,
+      .entry-bar,
+      .left-stack,
+      .lead-cta-card,
+      .ai-card,
+      .live-search-wrap,
+      .no-market-actions,
+      .hero-actions-row,
+      .currency-toggle,
+      .btn-share,
+      .mobile-sticky-bar,
+      .compare-floating-bar,
+      .compare-toast,
+      .modal-backdrop,
+      .rec-container,
+      .footer-actions,
+      .accordion-trigger,
+      .wakeup-banner,
+      .skeleton-stack {
+        display: none !important;
+      }
+
+      .print-report-header {
+        display: flex !important;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+        border-bottom: 2px solid #0F172A;
+        padding-bottom: 10px;
+        margin-bottom: 14px;
+      }
+
+      .print-brand-title {
+        font-size: 18px;
+        font-weight: 800;
+        color: #0F172A;
+        margin: 0;
+      }
+
+      .print-brand-sub {
+        font-size: 10.5px;
+        color: #475569;
+        margin: 2px 0 0;
+      }
+
+      .print-meta {
+        text-align: right;
+        font-size: 10px;
+        color: #334155;
+        line-height: 1.45;
+      }
+
+      .workspace {
+        display: block !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .sticky-panel {
+        position: static !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 10px !important;
+      }
+
+      .card,
+      .accordion {
+        box-shadow: none !important;
+        border: 1px solid #CBD5E1 !important;
+        break-inside: avoid;
+      }
+
+      #detailsAccordion .accordion-body {
+        display: block !important;
+        max-height: none !important;
+        overflow: visible !important;
+        padding: 0 !important;
+      }
+
+      .site-footer {
+        border-top: 1px solid #CBD5E1 !important;
+        margin-top: 12px !important;
+        padding: 10px 0 0 !important;
+        max-width: none !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -3070,6 +3509,20 @@
 
     <!-- Right Column: Clear Result Hierarchy -->
     <div class="sticky-panel">
+      <!-- Print-only A4 report header -->
+      <div id="printReportHeader" class="print-report-header">
+        <div>
+          <p class="print-brand-title">AUTO DEAL CHECK — იმპორტის ანგარიში</p>
+          <p class="print-brand-sub">Buy smarter. Import smarter. · თბილისი, საქართველო</p>
+          <p id="printVehicleMeta" class="print-brand-sub" style="color:#0F172A; font-weight:700; margin-top:4px;"></p>
+        </div>
+        <div class="print-meta">
+          <div id="printDate"></div>
+          <div id="printFxMeta"></div>
+          <div>ტარიფები: 2026 წლის დეკემბერი</div>
+        </div>
+      </div>
+
       <!-- Block 1: Hero Verdict Card -->
       <section id="heroCard" class="card hero-card">
         <div id="calcWakeupBanner" class="wakeup-banner hidden" role="status">
@@ -3081,15 +3534,30 @@
           <span id="verdictBadge" class="verdict-badge no_market_data">ითვლის...</span>
           <div class="hero-top-right">
             <span id="heroVehicle" class="hero-vehicle"></span>
-            <button id="shareBtn" type="button" class="btn-share btn-ico" title="შედეგის ლინკის კოპირება">
-              <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-              <span>გაზიარება</span>
-            </button>
             <div class="currency-toggle" role="group" aria-label="ვალუტის გადამრთველი">
               <button type="button" class="cur-btn active" data-currency="usd" aria-pressed="true">$ USD</button>
               <button type="button" class="cur-btn" data-currency="gel" aria-pressed="false">₾ GEL</button>
             </div>
           </div>
+        </div>
+
+        <div class="hero-actions-row" role="group" aria-label="გაზიარება და შედარება">
+          <button id="shareBtn" type="button" class="btn-action-sec" title="შედეგის ლინკის კოპირება">
+            <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <span>გაზიარება</span>
+          </button>
+          <button id="whatsappShareBtn" type="button" class="btn-action-sec wa-btn" title="შედეგის გაგზავნა WhatsApp-ზე">
+            <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+            <span>WhatsApp-ზე გაგზავნა</span>
+          </button>
+          <button id="pdfExportBtn" type="button" class="btn-action-sec" title="სუფთა A4 PDF ანგარიში">
+            <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>
+            <span>PDF ანგარიში</span>
+          </button>
+          <button id="compareAddBtn" type="button" class="btn-action-sec" title="ავტომობილის დამატება შედარებაში (მაქს. 3)">
+            <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="18" x="3" y="3" rx="1"/><rect width="7" height="18" x="14" y="3" rx="1"/></svg>
+            <span>შედარებაში დამატება</span>
+          </button>
         </div>
 
         <div id="maxBidBanner" class="max-bid-banner hidden">
@@ -3470,6 +3938,36 @@
     </div>
   </footer>
 
+  <!-- Floating Compare Bar -->
+  <div id="compareFloatingBar" class="compare-floating-bar hidden" role="region" aria-label="ავტომობილების შედარება">
+    <button id="compareOpenBtn" type="button" class="cmp-open-btn">
+      <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="18" x="3" y="3" rx="1"/><rect width="7" height="18" x="14" y="3" rx="1"/></svg>
+      <span id="compareOpenLabel">შედარება (0/3)</span>
+    </button>
+    <button id="compareClearQuickBtn" type="button" class="cmp-clear-btn" title="შედარების გასუფთავება" aria-label="შედარების გასუფთავება">×</button>
+  </div>
+
+  <div id="compareToast" class="compare-toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Side-by-Side Comparison Modal -->
+  <div id="compareModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="compareModalTitle">
+    <div class="modal-card compare-modal-card">
+      <div class="modal-head">
+        <h2 id="compareModalTitle">ავტომობილების შედარება</h2>
+        <div class="compare-modal-head-actions">
+          <button id="compareClearModalBtn" type="button" class="history-clear" style="min-height:44px; padding: 0 10px;">გასუფთავება</button>
+          <button id="compareCloseBtn" type="button" class="modal-close" aria-label="დახურვა">×</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div id="compareGridScroll" class="compare-grid-scroll">
+          <div id="compareGrid" class="compare-grid"></div>
+        </div>
+        <p id="compareEmptyState" class="hidden" style="text-align:center; color:var(--muted); margin: 16px 0;">შედარების სია ცარიელია. დაამატეთ 2–3 მანქანა კალკულატორიდან ან ისტორიიდან.</p>
+      </div>
+    </div>
+  </div>
+
   <div id="privacyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">
     <div class="modal-card">
       <div class="modal-head">
@@ -3528,7 +4026,378 @@
       lightbulbSm: '<svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>',
       cameraSm: '<svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>',
       linkSm: '<svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+      compareSm: '<svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="18" x="3" y="3" rx="1"/><rect width="7" height="18" x="14" y="3" rx="1"/></svg>',
+      plusSm: '<svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>',
     };
+
+    const COMPARE_KEY = "adc_compare_list_v1";
+    const SESSION_KEY = "adc_session_id_v1";
+    const UTM_KEY = "adc_utm_source_v1";
+
+    function getSessionId() {
+      try {
+        let sid = sessionStorage.getItem(SESSION_KEY);
+        if (!sid) {
+          sid = "s_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+          sessionStorage.setItem(SESSION_KEY, sid);
+        }
+        return sid;
+      } catch (e) {
+        return "anon";
+      }
+    }
+
+    function getUtmSource() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const utm = (params.get("utm_source") || "").trim().toLowerCase();
+        if (utm) {
+          sessionStorage.setItem(UTM_KEY, utm);
+          return utm;
+        }
+        return sessionStorage.getItem(UTM_KEY) || "direct";
+      } catch (e) {
+        return "direct";
+      }
+    }
+
+    function getReferrerDomain() {
+      try {
+        if (!document.referrer) return "";
+        return new URL(document.referrer).hostname.replace(/^www\./, "").toLowerCase();
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function trackEvent(eventName, meta = {}) {
+      const source = getUtmSource();
+      const payload = {
+        event_name: eventName,
+        source,
+        referrer: getReferrerDomain() || null,
+        session_id: getSessionId(),
+        meta: meta && typeof meta === "object" ? meta : {},
+      };
+      try {
+        fetch("/api/events", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          keepalive: true,
+          body: JSON.stringify(payload),
+        }).catch(() => {});
+      } catch (e) {}
+      try {
+        if (typeof window.gtag === "function") {
+          window.gtag("event", eventName, { ...payload.meta, source });
+        }
+      } catch (e) {}
+    }
+
+    let compareToastTimer = null;
+    function showCompareToast(msg) {
+      const toast = $("compareToast");
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.remove("hidden");
+      clearTimeout(compareToastTimer);
+      compareToastTimer = setTimeout(() => toast.classList.add("hidden"), 2400);
+    }
+
+    function loadCompareList() {
+      try {
+        const raw = localStorage.getItem(COMPARE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed.slice(0, 3) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveCompareList(list) {
+      try {
+        localStorage.setItem(COMPARE_KEY, JSON.stringify(list.slice(0, 3)));
+      } catch (e) {}
+      updateCompareUI();
+    }
+
+    function buildCompareKey(item) {
+      return `${item.year || ""}-${(item.make || "").toLowerCase()}-${(item.model || "").toLowerCase()}-${Math.round(Number(item.bid_usd || 0))}-${item.auction || "copart"}-${item.origin_state || "GA"}`;
+    }
+
+    function buildCompareItemFromCurrent() {
+      const data = state.lastResult;
+      if (!data) return null;
+      const mc = data.market_comparison;
+      const item = {
+        make: state.make || "",
+        model: state.model || "",
+        year: Number(data.customs.model_year),
+        fuel: data.customs.fuel_type,
+        engine_cc: Number(data.customs.engine_cc || 0),
+        auction: data.auction_fees.auction,
+        origin_state: data.shipping.origin_state,
+        profile: $("buyer_profile").value || null,
+        bid_mode: $("bid_mode").value || "live",
+        damage: state.damage_type,
+        is_max_bid: state.calcMode === "max_bid",
+        bid_usd: Number(data.hammer_price.usd),
+        total_usd: Number(data.all_in_total.mid.usd),
+        total_gel: Number(data.all_in_total.mid.gel),
+        customs_usd: Number(data.customs_total.usd),
+        customs_gel: Number(data.customs_total.gel),
+        repair_usd: Number(data.repair.mid.usd),
+        market_savings_usd: mc && mc.savings_usd !== null ? Number(mc.savings_usd) : null,
+        market_savings_pct: mc && mc.savings_pct !== null ? Number(mc.savings_pct) : null,
+        market_median_usd: mc && mc.market_median_usd ? Number(mc.market_median_usd) : null,
+      };
+      item.key = buildCompareKey(item);
+      return item;
+    }
+
+    function addToCompare(item) {
+      if (!item) return;
+      const list = loadCompareList();
+      const idx = list.findIndex((x) => x.key === item.key);
+      if (idx >= 0) {
+        list.splice(idx, 1);
+        saveCompareList(list);
+        showCompareToast("მანქანა ამოღებულია შედარებიდან");
+        renderHistoryChips();
+        return;
+      }
+      if (list.length >= 3) {
+        showCompareToast("შედარებაში მაქსიმუმ 3 მანქანის დამატებაა შესაძლებელი");
+        return;
+      }
+      list.push(item);
+      saveCompareList(list);
+      trackEvent("compare_add", {
+        make: item.make || undefined,
+        model: item.model || undefined,
+        year: item.year || undefined,
+        count: list.length,
+      });
+      showCompareToast(`დაემატა შედარებაში (${list.length}/3)`);
+      renderHistoryChips();
+    }
+
+    function removeFromCompare(key) {
+      const list = loadCompareList().filter((x) => x.key !== key);
+      saveCompareList(list);
+      renderCompareModal();
+      renderHistoryChips();
+    }
+
+    function updateCompareUI() {
+      const list = loadCompareList();
+      const bar = $("compareFloatingBar");
+      const openLbl = $("compareOpenLabel");
+      if (bar && openLbl) {
+        openLbl.textContent = `შედარება (${list.length}/3)`;
+        bar.classList.toggle("hidden", list.length === 0);
+      }
+      const addBtn = $("compareAddBtn");
+      if (addBtn) {
+        const cur = buildCompareItemFromCurrent();
+        const exists = Boolean(cur && list.some((x) => x.key === cur.key));
+        addBtn.classList.toggle("compare-active", exists);
+        setIconText(
+          addBtn,
+          exists ? SVG_ICONS.checkSm : SVG_ICONS.compareSm,
+          exists ? "შედარებაშია" : "შედარებაში დამატება"
+        );
+      }
+    }
+
+    function loadCarIntoCalculator(item) {
+      state.make = item.make || "";
+      state.model = item.model || "";
+      $("model_year").value = item.year;
+      setFuel(item.fuel || "hybrid");
+      if (item.fuel !== "electric") {
+        $("engine_liters").value = (Number(item.engine_cc || 2000) / 1000).toFixed(1);
+        updateEngineCcHint();
+      }
+      $("hammer_price_usd").value = Math.round(Number(item.bid_usd || 7000));
+      $("origin_state").value = item.origin_state || "GA";
+      $("auction").value = item.auction || "copart";
+      syncBuyerProfileOptions(item.profile);
+      $("bid_mode").value = item.bid_mode || "live";
+      setDamageType(item.damage || "front_end");
+      updateActiveModelLabel();
+      setCalcMode("bid");
+      switchTab("calc");
+      runCalculation(true);
+      $("compareModal").classList.add("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderCompareModal() {
+      const list = loadCompareList();
+      const grid = $("compareGrid");
+      const empty = $("compareEmptyState");
+      const title = $("compareModalTitle");
+      if (title) title.textContent = `ავტომობილების შედარება (${list.length}/3)`;
+      grid.innerHTML = "";
+      if (list.length === 0) {
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+
+      const canHighlight = list.length >= 2;
+      const minTotal = canHighlight ? Math.min(...list.map((c) => Number(c.total_usd || Infinity))) : null;
+      const posSavings = list.map((c) => (c.market_savings_usd !== null && c.market_savings_usd > 0 ? Number(c.market_savings_usd) : -Infinity));
+      const maxSaving = canHighlight ? Math.max(...posSavings) : -Infinity;
+
+      for (const car of list) {
+        const isLowest = canHighlight && Number(car.total_usd) === minTotal;
+        const isBestSave = canHighlight && maxSaving > 0 && Number(car.market_savings_usd) === maxSaving;
+
+        const card = document.createElement("article");
+        card.className = `compare-car-card${(isLowest || isBestSave) ? " best-card" : ""}`;
+
+        const badges = document.createElement("div");
+        badges.className = "cmp-badges";
+        if (isLowest) {
+          const b = document.createElement("span");
+          b.className = "cmp-badge-best";
+          setIconText(b, SVG_ICONS.checkSm, "საუკეთესო ფასი");
+          badges.appendChild(b);
+        }
+        if (isBestSave) {
+          const b = document.createElement("span");
+          b.className = "cmp-badge-best";
+          setIconText(b, SVG_ICONS.checkSm, "საუკეთესო დანაზოგი");
+          badges.appendChild(b);
+        }
+
+        const h3 = document.createElement("h3");
+        h3.className = "cmp-car-title";
+        h3.textContent = `${car.year} ${car.make} ${car.model}`.trim();
+
+        const meta = document.createElement("div");
+        meta.className = "cmp-car-meta";
+        const engTxt = car.fuel === "electric" ? "EV" : `${(Number(car.engine_cc || 0) / 1000).toFixed(1)}L`;
+        meta.textContent = `${FUEL_LABELS[car.fuel] || car.fuel} · ${engTxt} · ${(car.auction || "copart").toUpperCase()} · ${car.origin_state || "GA"}`;
+
+        const totalBox = document.createElement("div");
+        totalBox.className = "cmp-total-box";
+        totalBox.innerHTML = `<div class="cmp-total-lbl">სულ საქართველოში</div>`;
+        const tu = document.createElement("div");
+        tu.className = "cmp-total-usd";
+        tu.textContent = fmtUsd(car.total_usd);
+        const tg = document.createElement("div");
+        tg.className = "cmp-total-gel";
+        tg.textContent = fmtGel(car.total_gel);
+        totalBox.append(tu, tg);
+
+        const rows = document.createElement("div");
+        rows.className = "cmp-rows";
+        const addRow = (lbl, val, cls = "") => {
+          const r = document.createElement("div");
+          r.className = "cmp-row";
+          const l = document.createElement("span");
+          l.className = "cmp-row-lbl";
+          l.textContent = lbl;
+          const v = document.createElement("span");
+          v.className = `cmp-row-val${cls ? " " + cls : ""}`;
+          v.textContent = val;
+          r.append(l, v);
+          rows.appendChild(r);
+        };
+
+        addRow(car.is_max_bid ? "მაქს. ბიდი" : "აუქციონის ბიდი", fmtUsd(car.bid_usd));
+        addRow("განბაჟება", `${fmtUsd(car.customs_usd)} (${fmtGel(car.customs_gel)})`);
+        addRow("რემონტი (სავ.)", fmtUsd(car.repair_usd));
+
+        if (car.market_savings_usd !== null && car.market_savings_usd !== undefined) {
+          const sav = Number(car.market_savings_usd);
+          const pct = car.market_savings_pct !== null ? ` (${sav >= 0 ? "" : "-"}${Math.abs(car.market_savings_pct)}%)` : "";
+          addRow(
+            "ბაზართან სხვაობა",
+            sav >= 0 ? `-${fmtUsd(sav)}${pct}` : `+${fmtUsd(Math.abs(sav))}${pct}`,
+            sav >= 0 ? "save" : "over"
+          );
+        } else {
+          addRow("ბაზართან სხვაობა", "მონაცემი არ არის");
+        }
+
+        const actions = document.createElement("div");
+        actions.className = "cmp-card-actions";
+        const loadBtn = document.createElement("button");
+        loadBtn.type = "button";
+        loadBtn.className = "cmp-load-btn";
+        loadBtn.textContent = "კალკულატორში გახსნა";
+        loadBtn.addEventListener("click", () => loadCarIntoCalculator(car));
+        const rmBtn = document.createElement("button");
+        rmBtn.type = "button";
+        rmBtn.className = "cmp-rm-btn";
+        rmBtn.textContent = "წაშლა";
+        rmBtn.addEventListener("click", () => removeFromCompare(car.key));
+        actions.append(loadBtn, rmBtn);
+
+        card.append(badges, h3, meta, totalBox, rows, actions);
+        grid.appendChild(card);
+      }
+    }
+
+    function openCompareModal() {
+      renderCompareModal();
+      $("compareModal").classList.remove("hidden");
+      trackEvent("compare_open", { count: loadCompareList().length });
+    }
+
+    function buildWhatsAppShareUrl() {
+      const data = state.lastResult;
+      if (!data) return "https://wa.me/";
+      const mc = data.market_comparison;
+      const carName = [
+        data.customs.model_year,
+        data.vehicle_label || [state.make, state.model].filter(Boolean).join(" "),
+      ].filter(Boolean).join(" ");
+      const lines = [
+        `AUTO DEAL CHECK — ${carName}`,
+        `სულ საქართველოში: ${fmtUsd(data.all_in_total.mid.usd)} (${fmtGel(data.all_in_total.mid.gel)})`,
+        `დიაპაზონი: ${fmtUsd(data.all_in_total.low.usd)} – ${fmtUsd(data.all_in_total.high.usd)}`,
+      ];
+      if (mc && mc.savings_usd !== null && mc.savings_pct !== null) {
+        if (mc.savings_usd >= 0) {
+          lines.push(`ქართულ ბაზართან სხვაობა: დანაზოგი ~${fmtUsd(mc.savings_usd)} (${mc.savings_pct}%)`);
+        } else {
+          lines.push(`ქართულ ბაზართან სხვაობა: ~${fmtUsd(Math.abs(mc.savings_usd))}-ით ძვირი`);
+        }
+      }
+      lines.push(`დეტალური გათვლა: ${buildShareUrl()}`);
+      return `https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`;
+    }
+
+    function exportPdfReport() {
+      const data = state.lastResult;
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      const dateStr = `${pad(now.getDate())}.${pad(now.getMonth() + 1)}.${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      $("printDate").textContent = `თარიღი: ${dateStr}`;
+      if (data) {
+        const fx = Number(data.usd_to_gel_rate || 2.70);
+        $("printFxMeta").textContent = `NBG კურსი: 1$ = ${fx.toFixed(2)} ₾`;
+        const carTitle = [
+          data.customs.model_year,
+          data.vehicle_label || [state.make, state.model].filter(Boolean).join(" "),
+          FUEL_LABELS[data.customs.fuel_type] || "",
+          data.customs.engine_cc > 0 ? `${(data.customs.engine_cc / 1000).toFixed(1)}L` : "EV",
+          `${data.auction_fees.auction.toUpperCase()} (${data.shipping.origin_state})`,
+        ].filter(Boolean).join(" · ");
+        $("printVehicleMeta").textContent = carTitle;
+      }
+      trackEvent("pdf_export", {
+        make: state.make || undefined,
+        model: state.model || undefined,
+        year: Number($("model_year").value) || undefined,
+      });
+      window.print();
+    }
 
     function setIconText(el, iconHtml, text) {
       el.innerHTML = iconHtml;
@@ -3753,6 +4622,64 @@
           setCalcMode("bid");
           runCalculation(true);
         });
+        const compareList = loadCompareList();
+        const cmpKey = buildCompareKey({
+          year: item.year,
+          make: item.make,
+          model: item.model,
+          bid_usd: item.bid,
+          auction: item.auction,
+          origin_state: item.state,
+        });
+        const inCompare = compareList.some((x) => x.key === cmpKey);
+        const cmpBtn = document.createElement("button");
+        cmpBtn.type = "button";
+        cmpBtn.className = `history-chip-cmp${inCompare ? " in-compare" : ""}`;
+        cmpBtn.title = inCompare ? "შედარებიდან ამოღება" : "შედარებაში დამატება";
+        cmpBtn.setAttribute("aria-label", cmpBtn.title);
+        cmpBtn.innerHTML = inCompare ? SVG_ICONS.checkSm : SVG_ICONS.plusSm;
+        cmpBtn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          if (item.total_usd) {
+            addToCompare({
+              key: cmpKey,
+              make: item.make || "",
+              model: item.model || "",
+              year: item.year,
+              fuel: item.fuel,
+              engine_cc: item.engine_cc,
+              auction: item.auction,
+              origin_state: item.state,
+              profile: item.profile,
+              bid_mode: item.bid_mode || "live",
+              damage: item.damage || "front_end",
+              is_max_bid: false,
+              bid_usd: item.bid,
+              total_usd: item.total_usd,
+              total_gel: item.total_gel,
+              customs_usd: item.customs_usd || 0,
+              customs_gel: item.customs_gel || 0,
+              repair_usd: item.repair_usd || 0,
+              market_savings_usd: item.market_savings_usd ?? null,
+              market_savings_pct: item.market_savings_pct ?? null,
+              market_median_usd: item.market_median_usd ?? null,
+            });
+          } else {
+            loadCarIntoCalculator({
+              make: item.make,
+              model: item.model,
+              year: item.year,
+              fuel: item.fuel,
+              engine_cc: item.engine_cc,
+              bid_usd: item.bid,
+              origin_state: item.state,
+              auction: item.auction,
+              profile: item.profile,
+              bid_mode: item.bid_mode,
+              damage: item.damage,
+            });
+          }
+        });
         const del = document.createElement("button");
         del.type = "button";
         del.textContent = "×";
@@ -3761,7 +4688,7 @@
           ev.stopPropagation();
           removeHistoryItem(item.key);
         });
-        chip.append(lbl, del);
+        chip.append(lbl, cmpBtn, del);
         wrap.appendChild(chip);
       }
       card.classList.remove("hidden");
@@ -4157,6 +5084,7 @@
 
       updateAdvancedSummary();
       updateMobileStickyBar();
+      updateCompareUI();
 
       $("grpCarUsd").textContent = isGel ? fmtGel(carGel) : fmtUsd(carUsd);
       $("grpCarGel").textContent = isGel ? fmtUsd(carUsd) : fmtGel(carGel);
@@ -4400,6 +5328,11 @@
           $("maxBidSub").textContent = `დარჩენილი რეზერვი: ${fmtUsd(mb.remaining_reserve_usd)} (სრული ბიუჯეტიდან ${fmtUsd(mb.target_total_budget_usd)})`;
           renderResult(mb.calculation);
           renderDataSourcesBar(mb.calculation.data_sources);
+          trackEvent("max_bid_success", {
+            make: payload.make || undefined,
+            model: payload.model || undefined,
+            budget_usd: Math.round(mb.target_total_budget_usd),
+          });
           return;
         }
 
@@ -4421,6 +5354,13 @@
         }
         renderResult(data);
         renderDataSourcesBar(data.data_sources);
+        trackEvent("calculate_success", {
+          make: payload.make || undefined,
+          model: payload.model || undefined,
+          year: payload.model_year,
+          total_usd: Math.round(data.all_in_total.mid.usd),
+        });
+        const mcSave = data.market_comparison;
         saveToHistory({
           key: `${payload.model_year}-${payload.make || ""}-${payload.model || ""}-${payload.hammer_price_usd}-${payload.auction}`,
           make: payload.make || "",
@@ -4434,6 +5374,14 @@
           profile: payload.buyer_profile,
           bid_mode: payload.bid_mode,
           damage: state.damage_type,
+          total_usd: Number(data.all_in_total.mid.usd),
+          total_gel: Number(data.all_in_total.mid.gel),
+          customs_usd: Number(data.customs_total.usd),
+          customs_gel: Number(data.customs_total.gel),
+          repair_usd: Number(data.repair.mid.usd),
+          market_savings_usd: mcSave && mcSave.savings_usd !== null ? Number(mcSave.savings_usd) : null,
+          market_savings_pct: mcSave && mcSave.savings_pct !== null ? Number(mcSave.savings_pct) : null,
+          market_median_usd: mcSave && mcSave.market_median_usd ? Number(mcSave.market_median_usd) : null,
         });
       } catch (err) {
         if (seq !== state.calcSeq) return;
@@ -5034,6 +5982,9 @@
           }
         }
         renderRecommendations(data);
+        trackEvent("recommend_success", {
+          count: Array.isArray(data.recommendations) ? data.recommendations.length : 0,
+        });
       } catch (err) {
         errBox.textContent = "სერვერთან დაკავშირება ვერ მოხერხდა.";
         errBox.classList.add("show");
@@ -5104,9 +6055,11 @@
 
       const openLeadForm = ({ scroll = false } = {}) => {
         const form = $("leadForm");
+        const wasHidden = form.classList.contains("hidden");
         form.classList.remove("hidden");
         $("leadToggleBtn").setAttribute("aria-expanded", "true");
         $("leadSuccess").classList.add("hidden");
+        if (wasHidden) trackEvent("lead_cta_open", { source_btn: scroll ? "sticky_or_footer" : "hero_cta" });
         if (scroll) {
           switchTab("calc");
           $("leadCtaCard").scrollIntoView({ behavior: "smooth", block: "center" });
@@ -5120,6 +6073,7 @@
         const isHidden = form.classList.toggle("hidden");
         $("leadToggleBtn").setAttribute("aria-expanded", String(!isHidden));
         $("leadSuccess").classList.add("hidden");
+        if (!isHidden) trackEvent("lead_cta_open", { source_btn: "hero_cta" });
       });
 
       $("footerContactBtn").addEventListener("click", () => openLeadForm({ scroll: true }));
@@ -5182,6 +6136,11 @@
             data.message || `მოთხოვნა მიღებულია — დაგიკავშირდებით არჩეული არხით (${channelLabels[contactChannel] || "WhatsApp"}).`
           );
           okEl.classList.remove("hidden");
+          trackEvent("lead_submitted", {
+            contact_channel: contactChannel,
+            make: state.make || undefined,
+            model: state.model || undefined,
+          });
           $("leadForm").reset();
           document.querySelectorAll(".channel-pill").forEach((pill) => {
             const input = pill.querySelector('input[name="leadChannel"]');
@@ -5206,6 +6165,45 @@
       $("privacyModal").addEventListener("click", (ev) => {
         if (ev.target === $("privacyModal")) closeModal();
       });
+
+      // Compare modal & floating bar
+      $("compareAddBtn").addEventListener("click", () => {
+        const item = buildCompareItemFromCurrent();
+        if (item) addToCompare(item);
+      });
+      $("compareOpenBtn").addEventListener("click", openCompareModal);
+      $("compareCloseBtn").addEventListener("click", () => $("compareModal").classList.add("hidden"));
+      $("compareModal").addEventListener("click", (ev) => {
+        if (ev.target === $("compareModal")) $("compareModal").classList.add("hidden");
+      });
+      const clearAllCompare = () => {
+        saveCompareList([]);
+        renderCompareModal();
+        renderHistoryChips();
+      };
+      $("compareClearQuickBtn").addEventListener("click", clearAllCompare);
+      $("compareClearModalBtn").addEventListener("click", clearAllCompare);
+      document.addEventListener("keydown", (ev) => {
+        if (ev.key === "Escape") {
+          $("compareModal").classList.add("hidden");
+          $("privacyModal").classList.add("hidden");
+        }
+      });
+
+      // WhatsApp share & PDF export
+      $("whatsappShareBtn").addEventListener("click", () => {
+        const url = buildWhatsAppShareUrl();
+        trackEvent("share_whatsapp", {
+          make: state.make || undefined,
+          model: state.model || undefined,
+        });
+        window.open(url, "_blank", "noopener,noreferrer");
+      });
+      $("pdfExportBtn").addEventListener("click", exportPdfReport);
+
+      // Track initial page view
+      trackEvent("page_view");
+      updateCompareUI();
 
       // Event bindings
       $("smartBtn").addEventListener("click", handleSmartFill);

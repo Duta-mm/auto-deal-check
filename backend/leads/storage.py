@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import os
 import re
 import sqlite3
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 import httpx
 
@@ -27,6 +29,57 @@ CONTACT_CHANNEL_LABELS: dict[str, str] = {
     "phone": "ზარი",
     "telegram": "Telegram",
 }
+
+ANALYTICS_EVENTS_ALLOWLIST: tuple[str, ...] = (
+    "page_view",
+    "calculate_success",
+    "max_bid_success",
+    "recommend_success",
+    "compare_add",
+    "compare_open",
+    "share_whatsapp",
+    "pdf_export",
+    "lead_cta_open",
+    "lead_submitted",
+)
+_ANALYTICS_EVENTS_SET = frozenset(ANALYTICS_EVENTS_ALLOWLIST)
+_SOURCE_RE = re.compile(r"[^a-zA-Z0-9._-]+")
+_SESSION_ID_RE = re.compile(r"[^a-zA-Z0-9_-]+")
+
+
+def normalize_event_name(event_name: str) -> str:
+    """Validate an analytics event name against the strict allowlist."""
+    cleaned = str(event_name or "").strip().lower()
+    if cleaned not in _ANALYTICS_EVENTS_SET:
+        raise ValueError(f"უცნობი ან აკრძალული ივენთი: {event_name!r}")
+    return cleaned
+
+
+def normalize_source(source: str | None) -> str:
+    """Normalize a UTM source label, defaulting to ``direct``."""
+    raw = _SOURCE_RE.sub("", str(source or "").strip().lower())
+    return raw[:64] if raw else "direct"
+
+
+def extract_referrer_domain(referrer: str | None) -> str | None:
+    """Extract only the hostname/domain from a referrer URL or domain string."""
+    raw = str(referrer or "").strip()
+    if not raw:
+        return None
+    candidate = raw if "://" in raw else f"https://{raw}"
+    try:
+        host = (urlparse(candidate).hostname or "").strip().lower()
+    except ValueError:
+        return None
+    if host.startswith("www."):
+        host = host[4:]
+    return host[:120] if host else None
+
+
+def normalize_session_id(session_id: str | None) -> str | None:
+    """Sanitize anonymous browser session identifier."""
+    cleaned = _SESSION_ID_RE.sub("", str(session_id or "").strip())
+    return cleaned[:64] if cleaned else None
 
 
 def normalize_contact_channel(channel: str | None) -> str:
@@ -90,6 +143,25 @@ def init_leads_db(db_path: Path | str | None = None) -> Path:
             conn.execute(
                 "ALTER TABLE leads ADD COLUMN contact_channel TEXT NOT NULL DEFAULT 'whatsapp'"
             )
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS analytics_events (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                created_at TEXT NOT NULL,
+                event_name TEXT NOT NULL,
+                source TEXT NOT NULL DEFAULT 'direct',
+                referrer TEXT,
+                meta_json TEXT,
+                session_id TEXT
+            )
+            """
+        )
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_analytics_created_at ON analytics_events (created_at)"
+        )
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_analytics_event_name ON analytics_events (event_name)"
+        )
         conn.commit()
     return path
 
@@ -233,3 +305,121 @@ def send_telegram_notification(
     except (httpx.HTTPError, ValueError) as exc:
         logger.warning("Telegram lead notification failed: %s", type(exc).__name__)
         return False
+
+
+def save_analytics_event(
+    *,
+    event_name: str,
+    source: str | None = None,
+    referrer: str | None = None,
+    meta: dict[str, Any] | None = None,
+    session_id: str | None = None,
+    created_at: str | None = None,
+    db_path: Path | str | None = None,
+) -> int:
+    """Persist an allowlisted funnel analytics event to SQLite."""
+    clean_event = normalize_event_name(event_name)
+    clean_source = normalize_source(source)
+    clean_referrer = extract_referrer_domain(referrer)
+    clean_session = normalize_session_id(session_id)
+    ts = created_at or datetime.now(timezone.utc).isoformat()
+
+    meta_json: str | None = None
+    if meta:
+        serialized = json.dumps(meta, ensure_ascii=False, separators=(",", ":"))
+        meta_json = serialized[:2000]
+
+    path = init_leads_db(db_path)
+    with sqlite3.connect(path) as conn:
+        cursor = conn.execute(
+            """
+            INSERT INTO analytics_events (
+                created_at, event_name, source, referrer, meta_json, session_id
+            ) VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (ts, clean_event, clean_source, clean_referrer, meta_json, clean_session),
+        )
+        event_id = int(cursor.lastrowid)
+        conn.commit()
+    return event_id
+
+
+def _aggregate_events_window(
+    conn: sqlite3.Connection,
+    *,
+    since_iso: str | None = None,
+) -> dict[str, Any]:
+    where = "WHERE created_at >= ?" if since_iso is not None else ""
+    params: tuple[Any, ...] = (since_iso,) if since_iso is not None else ()
+
+    counts: dict[str, int] = {name: 0 for name in ANALYTICS_EVENTS_ALLOWLIST}
+    for event_name, cnt in conn.execute(
+        f"SELECT event_name, COUNT(*) FROM analytics_events {where} GROUP BY event_name",
+        params,
+    ).fetchall():
+        if event_name in counts:
+            counts[event_name] = int(cnt)
+
+    total_events = int(
+        conn.execute(f"SELECT COUNT(*) FROM analytics_events {where}", params).fetchone()[0]
+    )
+
+    session_where = (
+        f"{where} AND session_id IS NOT NULL AND session_id != ''"
+        if since_iso is not None
+        else "WHERE session_id IS NOT NULL AND session_id != ''"
+    )
+    unique_sessions = int(
+        conn.execute(
+            f"SELECT COUNT(DISTINCT session_id) FROM analytics_events {session_where}",
+            params,
+        ).fetchone()[0]
+    )
+
+    top_sources = [
+        {"source": str(src), "count": int(cnt)}
+        for src, cnt in conn.execute(
+            f"""
+            SELECT source, COUNT(*) AS cnt
+            FROM analytics_events
+            {where}
+            GROUP BY source
+            ORDER BY cnt DESC, source ASC
+            LIMIT 10
+            """,
+            params,
+        ).fetchall()
+    ]
+
+    calc_count = counts["calculate_success"]
+    lead_count = counts["lead_submitted"]
+    conversion_pct = round((lead_count / calc_count) * 100.0, 2) if calc_count > 0 else 0.0
+
+    return {
+        "total_events": total_events,
+        "unique_sessions": unique_sessions,
+        "events": counts,
+        "top_sources": top_sources,
+        "calculate_to_lead_conversion_pct": conversion_pct,
+    }
+
+
+def get_analytics_stats(
+    *,
+    db_path: Path | str | None = None,
+    now_utc: datetime | None = None,
+) -> dict[str, Any]:
+    """Return last-7-days and all-time funnel aggregations from SQLite."""
+    path = init_leads_db(db_path)
+    now = now_utc if now_utc is not None else datetime.now(timezone.utc)
+    cutoff_7d = (now - timedelta(days=7)).isoformat()
+
+    with sqlite3.connect(path) as conn:
+        last_7_days = _aggregate_events_window(conn, since_iso=cutoff_7d)
+        all_time = _aggregate_events_window(conn, since_iso=None)
+
+    return {
+        "generated_at": now.isoformat(),
+        "last_7_days": last_7_days,
+        "all_time": all_time,
+    }
