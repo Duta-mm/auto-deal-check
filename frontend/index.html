@@ -2,7 +2,7 @@
 <html lang="ka">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="description" content="Copart და IAAI აუქციონებიდან საქართველოში ავტომობილის ჩამოყვანის სრული კალკულატორი 2026 წლის განბაჟებით (კანონი №1477), რეალისტური რემონტით, ქართულ ბაზართან შედარებით და AI ავტო-მრჩევლით." />
   <meta property="og:title" content="AUTO DEAL CHECK — ავტომობილის იმპორტის კალკულატორი (2026)" />
   <meta property="og:description" content="გაიგე 10 წამში რა დაგიჯდება მანქანა Copart/IAAI-დან საქართველომდე განბაჟებითა და რემონტით, და ღირს თუ არა ყიდვა." />
@@ -2717,10 +2717,41 @@
 
     @media (max-width: 768px) {
       body {
-        padding-bottom: 84px;
+        padding-bottom: calc(96px + env(safe-area-inset-bottom));
       }
 
-      .mobile-sticky-bar.visible {
+      .site-footer {
+        padding-bottom: calc(20px + env(safe-area-inset-bottom));
+      }
+
+      .entry-bar {
+        margin-top: 10px;
+      }
+
+      .workspace {
+        margin-top: 12px;
+        gap: 12px;
+        padding: 0 14px;
+      }
+
+      .left-stack,
+      .sticky-panel {
+        gap: 12px;
+      }
+
+      .card {
+        padding: 15px 15px;
+      }
+
+      .hero-card {
+        padding: 16px 15px;
+      }
+
+      .field-group {
+        gap: 11px;
+      }
+
+      .mobile-sticky-bar {
         display: flex;
         position: fixed;
         left: 0;
@@ -2735,6 +2766,16 @@
         backdrop-filter: blur(8px);
         border-top: 1px solid var(--border-strong);
         box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.1);
+        transform: translateY(115%);
+        opacity: 0;
+        pointer-events: none;
+        transition: transform 0.22s ease, opacity 0.22s ease;
+      }
+
+      .mobile-sticky-bar.visible {
+        transform: translateY(0);
+        opacity: 1;
+        pointer-events: auto;
       }
 
       .mobile-sticky-meta {
@@ -3527,11 +3568,11 @@
       </div>
 
       <!-- Recent Calculations History -->
-      <section id="historyCard" class="card history-card hidden" aria-label="ბოლო შემოწმებული მანქანები">
+      <section id="historyCard" class="card history-card hidden" aria-label="ბოლო გამოთვლები">
         <div class="history-head">
           <p class="section-label btn-ico" style="margin: 0;">
             <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            <span>ბოლო შემოწმებული მანქანები</span>
+            <span>ბოლო გამოთვლები</span>
           </p>
           <button id="historyClearBtn" type="button" class="history-clear">გასუფთავება</button>
         </div>
@@ -3955,7 +3996,7 @@
     </div>
     <button id="mobileStickyCta" type="button" class="mobile-sticky-cta">
       <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-      <span>მინდა ზუსტი ფასი</span>
+      <span>მიიღე შეთავაზება</span>
     </button>
   </div>
 
@@ -4478,7 +4519,7 @@
       const totalEl = $("mobileStickyTotal");
       if (!bar || !totalEl) return;
       const onCalc = !$("calcView").classList.contains("hidden");
-      if (!onCalc || !state.lastResult) {
+      if (!onCalc || !state.lastResult || state.leadCtaInView) {
         bar.classList.remove("visible");
         return;
       }
@@ -4488,6 +4529,19 @@
         : fmtUsd(state.lastResult.all_in_total.mid.usd);
       totalEl.textContent = val;
       bar.classList.add("visible");
+    }
+
+    function initLeadCtaObserver() {
+      const target = $("leadCtaCard");
+      if (!target || typeof IntersectionObserver !== "function") return;
+      const observer = new IntersectionObserver(
+        (entries) => {
+          state.leadCtaInView = Boolean(entries[0] && entries[0].isIntersecting);
+          updateMobileStickyBar();
+        },
+        { threshold: 0.1 }
+      );
+      observer.observe(target);
     }
 
     function setCalcWakeupVisible(visible) {
@@ -4538,6 +4592,7 @@
       defaultFxSource: "nbg",
       defaultFxDate: null,
       debounceTimer: null,
+      leadCtaInView: false,
       calcSeq: 0,
       activePresetId: "toyota-camry",
     };
@@ -6276,6 +6331,7 @@
       // Track initial page view
       trackEvent("page_view");
       updateCompareUI();
+      initLeadCtaObserver();
 
       // Event bindings
       $("smartBtn").addEventListener("click", handleSmartFill);
