@@ -3112,9 +3112,24 @@
       box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
     }
 
-    /* ===== Print-only A4 PDF Report ===== */
+    /* Print-only A4 PDF Report */
     .print-report-header {
       display: none;
+    }
+
+    /* Neutral accuracy badge inside detailed cost table */
+    .cost-src-badge {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #F1F5F9;
+      border: 1px solid #CBD5E1;
+      color: #334155;
+      font-size: 0.7rem;
+      font-weight: 700;
+      vertical-align: middle;
+      white-space: nowrap;
     }
 
     @media print {
@@ -3240,7 +3255,7 @@
       <div class="header-badges">
         <div id="nbgBadge" class="fx-badge">
           <span id="nbgDot" class="fx-dot"></span>
-          <span id="nbgText">NBG: 1$ = 2.70 ₾</span>
+          <span id="nbgText">NBG კურსი იტვირთება...</span>
           <button id="fxRefreshBtn" class="fx-refresh-btn" type="button" title="ეროვნული ბანკის კურსის განახლება" aria-label="ეროვნული ბანკის კურსის განახლება">
             <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
           </button>
@@ -3481,8 +3496,8 @@
                 </select>
               </div>
               <div class="field">
-                <label for="usd_to_gel_rate">USD / GEL კურსი</label>
-                <input id="usd_to_gel_rate" type="number" min="0.1" step="0.01" value="2.70" />
+                <label for="usd_to_gel_rate">კურსი ხელით (USD → GEL)</label>
+                <input id="usd_to_gel_rate" type="number" min="0.1" step="0.01" placeholder="ავტო (ცოცხალი NBG)" />
               </div>
             </div>
 
@@ -3975,7 +3990,9 @@
         <button id="privacyCloseBtn" type="button" class="modal-close" aria-label="დახურვა">×</button>
       </div>
       <div class="modal-body">
-        <p><strong>მონაცემთა დაცვა:</strong> თქვენი სახელი, ტელეფონის ნომერი და შერჩეული ავტომობილის პარამეტრები ინახება და გადაეცემა პარტნიორ ავტოიმპორტიორს <em>მხოლოდ თქვენი მკაფიო თანხმობით</em>, ზუსტი ფასის დასათვლელად და უკუკავშირისთვის.</p>
+        <p><strong>შენახვის ვადა:</strong> ტელეფონის ნომერი და მოთხოვნა ინახება მაქსიმუმ 90 დღე.</p>
+        <p><strong>გადაცემა:</strong> მონაცემები გადაეცემა მხოლოდ 1–2 პარტნიორ ბროკერს შენს მიერ არჩეული მანქანის ფასის დასაზუსტებლად და არ ქვეყნდება საჯაროდ.</p>
+        <p><strong>წაშლა:</strong> მომხმარებელს ნებისმიერ დროს შეუძლია მოითხოვოს მონაცემების წაშლა იმავე საკონტაქტო არხით, რომლითაც დაუკავშირდებიან.</p>
         <p><strong>პარტნიორული გამჭვირვალობა:</strong> კალკულატორით სარგებლობა უფასოა. ბროკერთან დაკავშირებისა და წარმატებული იმპორტის შემთხვევაში პლატფორმამ შეიძლება მიიღოს პარტნიორული ანაზღაურება, რაც არ ზრდის მომხმარებლისთვის შეთავაზებულ საბოლოო ფასს.</p>
         <p><strong>პასუხისმგებლობის შეზღუდვა:</strong> ყველა გათვლა (განსაკუთრებით ტრანსპორტირება, რემონტი და საბაზრო ფასები) საორიენტაციო ხასიათისაა. აუქციონზე საბოლოო ფსონის განთავსებამდე გადაამოწმეთ ზუსტი ტარიფები RS.ge-ზე, აუქციონის ოფიციალურ ცხრილებში და გადამზიდავთან.</p>
       </div>
@@ -4380,8 +4397,9 @@
       const dateStr = `${pad(now.getDate())}.${pad(now.getMonth() + 1)}.${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
       $("printDate").textContent = `თარიღი: ${dateStr}`;
       if (data) {
-        const fx = Number(data.usd_to_gel_rate || 2.70);
-        $("printFxMeta").textContent = `NBG კურსი: 1$ = ${fx.toFixed(2)} ₾`;
+        const fx = Number(data.usd_to_gel_rate || state.defaultFx || 2.59);
+        const fxLbl = data.rate_source === "custom" ? "კურსი (ხელით)" : "NBG კურსი";
+        $("printFxMeta").textContent = `${fxLbl}: 1$ = ${fx.toFixed(2)} ₾`;
         const carTitle = [
           data.customs.model_year,
           data.vehicle_label || [state.make, state.model].filter(Boolean).join(" "),
@@ -4499,7 +4517,9 @@
       damageWarning: null,
       aiImages: [],
       presets: [],
-      defaultFx: 2.70,
+      defaultFx: 2.59,
+      defaultFxSource: "nbg",
+      defaultFxDate: null,
       debounceTimer: null,
       calcSeq: 0,
       activePresetId: "toyota-camry",
@@ -4756,6 +4776,11 @@
     }
 
     function updateNbgBadge(rate, source, rateDate) {
+      if (source === "custom") {
+        $("nbgText").textContent = `ხელით: 1$ = ${Number(rate).toFixed(2)} ₾`;
+        $("nbgDot").classList.add("fallback");
+        return;
+      }
       const dateStr = fmtShortDate(rateDate);
       const suffix = source === "fallback" ? " (სარეზ.)" : (dateStr ? ` · ${dateStr}` : "");
       $("nbgText").textContent = `NBG: 1$ = ${Number(rate).toFixed(2)} ₾${suffix}`;
@@ -4897,11 +4922,17 @@
       });
     }
 
-    function addDetailRow(tbody, label, usd, gel, cls = "") {
+    function addDetailRow(tbody, label, usd, gel, cls = "", badgeText = "") {
       const tr = document.createElement("tr");
       if (cls) tr.className = cls;
       const tdL = document.createElement("td");
-      tdL.textContent = label;
+      tdL.appendChild(document.createTextNode(label));
+      if (badgeText) {
+        const badge = document.createElement("span");
+        badge.className = "cost-src-badge";
+        badge.textContent = badgeText;
+        tdL.appendChild(badge);
+      }
       const tdU = document.createElement("td");
       tdU.className = "num";
       tdU.textContent = usd;
@@ -4925,6 +4956,11 @@
     function renderResult(data) {
       state.lastResult = data;
       const fx = Number(data.usd_to_gel_rate);
+      if (data.rate_source === "custom") {
+        updateNbgBadge(fx, "custom", null);
+      } else {
+        updateNbgBadge(fx, data.rate_source || state.defaultFxSource, state.defaultFxDate);
+      }
       const isGel = state.displayCurrency === "gel";
       const toGel = (usd) => Number(usd) * fx;
       const toUsd = (gel) => Number(gel) / fx;
@@ -5172,13 +5208,13 @@
       const sh = data.shipping;
 
       addDetailGroup(tbody, `აუქციონი (${af.auction.toUpperCase()})`);
-      addDetailRow(tbody, "აუქციონის ფსონი (Hammer)", fmtUsdExact(af.hammer_price_usd), fmtGelExact(data.hammer_price.gel));
+      addDetailRow(tbody, "აუქციონის ფსონი (Hammer)", fmtUsdExact(af.hammer_price_usd), fmtGelExact(data.hammer_price.gel), "", "შენი ფსონი");
       addDetailRow(tbody, "მყიდველის საკომისიო (Buyer Fee)", fmtUsdExact(af.buyer_fee_usd), fmtGelExact(toGel(af.buyer_fee_usd)), "tbl-sub");
       addDetailRow(tbody, "ონლაინ ფსონის საკომისიო (Virtual Bid)", fmtUsdExact(af.internet_bid_fee_usd), fmtGelExact(toGel(af.internet_bid_fee_usd)), "tbl-sub");
       addDetailRow(tbody, "გატანის საკომისიო (Gate Fee)", fmtUsdExact(af.gate_fee_usd), fmtGelExact(toGel(af.gate_fee_usd)), "tbl-sub");
       addDetailRow(tbody, "გარემოსდაცვითი მოსაკრებელი", fmtUsdExact(af.environmental_fee_usd), fmtGelExact(toGel(af.environmental_fee_usd)), "tbl-sub");
       addDetailRow(tbody, "დოკუმენტის გაფორმება (Title Fee)", fmtUsdExact(af.title_handling_fee_usd), fmtGelExact(toGel(af.title_handling_fee_usd)), "tbl-sub");
-      addDetailRow(tbody, "აუქციონის საკომისიო სულ", fmtUsdExact(af.total_usd), fmtGelExact(data.auction_fees_total.gel), "tbl-total");
+      addDetailRow(tbody, "აუქციონის საკომისიო სულ", fmtUsdExact(af.total_usd), fmtGelExact(data.auction_fees_total.gel), "tbl-total", "ტარიფით");
 
       addDetailGroup(tbody, `ტრანსპორტირება (${sh.origin_state} → ${sh.us_exit_port.toUpperCase()} → ${sh.destination_port.toUpperCase()})`);
       addDetailRow(tbody, "აშშ შიდა გადაზიდვა (მინ–მაქს)", `${fmtUsd(sh.inland_low_usd)} – ${fmtUsd(sh.inland_high_usd)}`, fmtGel(toGel(sh.inland_mid_usd)));
@@ -5192,14 +5228,14 @@
       addDetailRow(tbody, "საექსპორტო დოკუმენტები", fmtUsdExact(sh.export_docs_usd), fmtGelExact(toGel(sh.export_docs_usd)), "tbl-sub");
       addDetailRow(tbody, "პორტის ხარჯი (საქართველო)", fmtUsdExact(sh.destination_port_fees_usd), fmtGelExact(toGel(sh.destination_port_fees_usd)), "tbl-sub");
       addDetailRow(tbody, "საბაჟო ბროკერი", fmtUsdExact(sh.customs_broker_usd), fmtGelExact(toGel(sh.customs_broker_usd)), "tbl-sub");
-      addDetailRow(tbody, "ტრანსპორტი სულ (საშ.)", fmtUsdExact(sh.total_mid_usd), fmtGelExact(data.shipping_total.mid.gel), "tbl-total");
+      addDetailRow(tbody, "ტრანსპორტი სულ (საშ.)", fmtUsdExact(sh.total_mid_usd), fmtGelExact(data.shipping_total.mid.gel), "tbl-total", "შეფასებითი");
 
       addDetailGroup(tbody, `განბაჟება და RS.ge (კანონი №1477 · ასაკი ${cu.vehicle_age_years} წ.)`);
       addDetailRow(tbody, "აქციზი", fmtUsdExact(toUsd(cu.excise_gel)), fmtGelExact(cu.excise_gel));
       addDetailRow(tbody, "იმპორტის გადასახადი", fmtUsdExact(toUsd(cu.import_duty_gel)), fmtGelExact(cu.import_duty_gel));
       addDetailRow(tbody, "დღგ", fmtUsdExact(0), fmtGelExact(cu.vat_gel), "tbl-sub");
       addDetailRow(tbody, "RS.ge გაფორმება (150+50+20+30+50+100+80)", fmtUsdExact(toUsd(cu.clearance_fees_total_gel)), fmtGelExact(cu.clearance_fees_total_gel), "tbl-sub");
-      addDetailRow(tbody, "განბაჟება სულ", fmtUsdExact(data.customs_total.usd), fmtGelExact(data.customs_total.gel), "tbl-total");
+      addDetailRow(tbody, "განბაჟება სულ", fmtUsdExact(data.customs_total.usd), fmtGelExact(data.customs_total.gel), "tbl-total", "კანონით");
 
       addDetailGroup(tbody, "შეჯამება (დაბალი / საშუალო / მაღალი)");
       addDetailRow(
@@ -5214,7 +5250,8 @@
         `რემონტი ცალკე (${fmtUsd(data.repair.low.usd)} – ${fmtUsd(data.repair.high.usd)})`,
         fmtUsdExact(data.repair.mid.usd),
         fmtGelExact(data.repair.mid.gel),
-        "tbl-repair"
+        "tbl-repair",
+        "სავარაუდო"
       );
       addDetailRow(
         tbody,
@@ -6355,9 +6392,13 @@
           const res = await fetch("/api/fx/refresh");
           if (res.ok) {
             const fxData = await res.json();
-            state.defaultFx = Number(fxData.usd_to_gel_rate || 2.70);
-            $("usd_to_gel_rate").value = state.defaultFx.toFixed(2);
-            updateNbgBadge(state.defaultFx, fxData.rate_source, fxData.rate_date);
+            state.defaultFx = Number(fxData.usd_to_gel_rate || 2.59);
+            state.defaultFxSource = fxData.rate_source || "nbg";
+            state.defaultFxDate = fxData.rate_date || null;
+            $("usd_to_gel_rate").placeholder = `ავტო (${state.defaultFx.toFixed(2)} NBG)`;
+            if (!$("usd_to_gel_rate").value.trim()) {
+              updateNbgBadge(state.defaultFx, state.defaultFxSource, state.defaultFxDate);
+            }
             updated = true;
             runCalculation(true);
           }
@@ -6386,9 +6427,11 @@
         const opts = await optRes.json();
         const preData = await preRes.json();
 
-        state.defaultFx = Number(opts.default_usd_to_gel_rate || 2.70);
-        $("usd_to_gel_rate").value = state.defaultFx.toFixed(2);
-        updateNbgBadge(state.defaultFx, opts.rate_source, opts.rate_date);
+        state.defaultFx = Number(opts.default_usd_to_gel_rate || 2.59);
+        state.defaultFxSource = opts.rate_source || "nbg";
+        state.defaultFxDate = opts.rate_date || null;
+        $("usd_to_gel_rate").placeholder = `ავტო (${state.defaultFx.toFixed(2)} NBG)`;
+        updateNbgBadge(state.defaultFx, state.defaultFxSource, state.defaultFxDate);
 
         state.buyerProfilesCatalog = opts.buyer_profiles || { copart: [], iaai: [] };
         syncBuyerProfileOptions();

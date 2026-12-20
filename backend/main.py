@@ -50,7 +50,11 @@ from backend.leads.storage import (
     send_telegram_notification,
 )
 from backend.market.comparison import compare_with_georgian_market, get_vehicle_presets
-from backend.market.fx import clear_fx_cache, get_usd_to_gel_rate
+from backend.market.fx import (
+    clear_fx_cache,
+    get_cached_usd_to_gel_rate,
+    get_usd_to_gel_rate,
+)
 from backend.market.live_search import search_live_georgian_listings
 from backend.market.recommender import recommend_cars
 from backend.shipping.rates import (
@@ -413,26 +417,37 @@ def _extract_make_model(
 
 @app.get("/", include_in_schema=False)
 def serve_frontend() -> Any:
-    """Serve the single-file MVP calculator web UI, injecting GA4 only when configured."""
+    """Serve the single-file MVP calculator web UI with optional cached NBG rate and GA4."""
     if not FRONTEND_INDEX.is_file():
         raise HTTPException(status_code=404, detail="frontend/index.html not found.")
     ga4_id = _get_ga4_measurement_id()
-    if not ga4_id:
+    cached_fx = get_cached_usd_to_gel_rate()
+    if not ga4_id and cached_fx is None:
         return FileResponse(FRONTEND_INDEX, media_type="text/html; charset=utf-8")
 
     html = FRONTEND_INDEX.read_text(encoding="utf-8")
-    ga_snippet = (
-        f'<script async src="https://www.googletagmanager.com/gtag/js?id={ga4_id}"></script>\n'
-        "  <script>\n"
-        "    window.dataLayer = window.dataLayer || [];\n"
-        "    function gtag(){dataLayer.push(arguments);}\n"
-        "    gtag('js', new Date());\n"
-        f"    gtag('config', '{ga4_id}');\n"
-        "  </script>\n"
-        "</head>"
-    )
-    if "</head>" in html:
-        html = html.replace("</head>", ga_snippet, 1)
+    if cached_fx is not None:
+        date_match = re.match(r"^(\d{4})-(\d{2})-(\d{2})", cached_fx.currency_date or "")
+        date_suffix = f" · {date_match.group(3)}.{date_match.group(2)}" if date_match else ""
+        nbg_label = f"NBG: 1$ = {cached_fx.rate:.2f} ₾{date_suffix}"
+        html = html.replace(
+            '<span id="nbgText">NBG კურსი იტვირთება...</span>',
+            f'<span id="nbgText">{nbg_label}</span>',
+            1,
+        )
+    if ga4_id:
+        ga_snippet = (
+            f'<script async src="https://www.googletagmanager.com/gtag/js?id={ga4_id}"></script>\n'
+            "  <script>\n"
+            "    window.dataLayer = window.dataLayer || [];\n"
+            "    function gtag(){dataLayer.push(arguments);}\n"
+            "    gtag('js', new Date());\n"
+            f"    gtag('config', '{ga4_id}');\n"
+            "  </script>\n"
+            "</head>"
+        )
+        if "</head>" in html:
+            html = html.replace("</head>", ga_snippet, 1)
     return HTMLResponse(content=html, media_type="text/html; charset=utf-8")
 
 

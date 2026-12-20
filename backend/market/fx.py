@@ -11,7 +11,7 @@ from typing import Any
 import httpx
 
 NBG_USD_URL = "https://nbg.gov.ge/gw/api/ct/monetarypolicy/currencies/ka/json/?currencies=USD"
-DEFAULT_FALLBACK_RATE = 2.70
+DEFAULT_FALLBACK_RATE = 2.59
 CACHE_TTL_SECONDS = 6 * 3600  # 6 hours
 DEFAULT_TIMEOUT_SECONDS = 5.0
 
@@ -36,6 +36,25 @@ def clear_fx_cache() -> None:
     global _cached_rate
     with _cache_lock:
         _cached_rate = None
+
+
+def get_cached_usd_to_gel_rate(*, now: float | None = None) -> ExchangeRateResult | None:
+    """Return the in-memory cached NBG rate without making any network call."""
+    current_time = time.time() if now is None else now
+    with _cache_lock:
+        if (
+            _cached_rate is not None
+            and _cached_rate.fetched_at is not None
+            and (current_time - _cached_rate.fetched_at) < CACHE_TTL_SECONDS
+        ):
+            return ExchangeRateResult(
+                rate=_cached_rate.rate,
+                source=_cached_rate.source,
+                cached=True,
+                currency_date=_cached_rate.currency_date,
+                fetched_at=_cached_rate.fetched_at,
+            )
+    return None
 
 
 def _parse_nbg_payload(payload: Any) -> tuple[float, str | None]:
@@ -73,7 +92,7 @@ def get_usd_to_gel_rate(
 ) -> ExchangeRateResult:
     """Fetch USD/GEL exchange rate from NBG with a 6-hour in-memory cache.
 
-    Falls back safely to ``DEFAULT_FALLBACK_RATE`` (2.70) with
+    Falls back safely to ``DEFAULT_FALLBACK_RATE`` (2.59) with
     ``source="fallback"`` if the network or API is unavailable.
     """
     global _cached_rate

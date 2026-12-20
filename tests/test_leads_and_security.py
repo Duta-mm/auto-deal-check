@@ -385,8 +385,49 @@ def test_frontend_seo_disclaimer_lead_cta_and_contrast() -> None:
         "window.print()",
         "@media print",
         'id="printReportHeader"',
+        "NBG კურსი იტვირთება...",
+        "კურსი ხელით (USD → GEL)",
+        "cost-src-badge",
+        "შენი ფსონი",
+        "ტარიფით",
+        "შეფასებითი",
+        "კანონით",
+        "სავარაუდო",
+        "მაქსიმუმ 90 დღე",
+        "1–2 პარტნიორ ბროკერს",
+        "მონაცემების წაშლა",
     ):
         assert feat_marker in html, f"Missing feature marker: {feat_marker}"
+    assert "2.70" not in html
+
+
+def test_root_injects_cached_nbg_rate_when_available(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from backend.market.fx import DEFAULT_FALLBACK_RATE, ExchangeRateResult
+
+    assert DEFAULT_FALLBACK_RATE == pytest.approx(2.59)
+
+    monkeypatch.setattr(main_module, "get_cached_usd_to_gel_rate", lambda: None)
+    res_empty = client.get("/")
+    assert res_empty.status_code == 200
+    assert "NBG კურსი იტვირთება..." in res_empty.text
+    assert "2.70" not in res_empty.text
+
+    monkeypatch.setattr(
+        main_module,
+        "get_cached_usd_to_gel_rate",
+        lambda: ExchangeRateResult(
+            rate=2.615,
+            source="nbg",
+            cached=True,
+            currency_date="2026-12-20T00:00:00.000Z",
+        ),
+    )
+    res_cached = client.get("/")
+    assert res_cached.status_code == 200
+    assert "NBG: 1$ = 2.62 ₾ · 20.12" in res_cached.text
+    assert "NBG კურსი იტვირთება..." not in res_cached.text
 
 
 class TestAnalyticsAndGa4:
