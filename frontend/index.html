@@ -311,6 +311,9 @@
       z-index: 5;
     }
 
+    .main-col.empty-initial { margin-top: 10px; padding-bottom: 12px; }
+    .main-col.empty-initial .desktop-grid { display: none; }
+
     .desktop-grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
@@ -1297,8 +1300,8 @@
     </div>
   </div>
 
-  <!-- Centered Single-Column Main: ONLY 2 Clean Cards + 3 Collapsed Accordions -->
-  <main class="main-col">
+  <!-- Centered Main: Starts clean & empty until link/VIN or model is chosen -->
+  <main id="mainCol" class="main-col empty-initial">
     <!-- Print-only A4 report header -->
     <div id="printReportHeader" class="print-report-header">
       <div>
@@ -1524,6 +1527,7 @@
             <span id="customsFormulaText"></span>
             <a class="customs-formula-link" href="https://www.rs.ge" target="_blank" rel="noopener">RS.ge</a>
           </div>
+          <p class="broker-note" style="margin: 8px 0 0; font-size: 13px; color: var(--muted); font-weight: 600;">ფასი მოცემულია ავტოდილერის/ბროკერის საკომისიოს გარეშე.</p>
         </div>
 
         <!-- Static 4-point pre-buy checklist (no AI quota) -->
@@ -1619,6 +1623,7 @@
             </table>
           </div>
           <div class="excluded-box">
+            <p><strong>ფასი მოცემულია ავტოდილერის/ბროკერის საკომისიოს გარეშე.</strong></p>
             <p><strong>რა არ შედის ამ ჯამში:</strong> რემონტი (ნაჩვენებია ცალკე), ბროკერის საკომისიო, საწყობის/გვიანი აყვანის ჯარიმა, დაზღვევა და ექსპერტიზა/რეგისტრაცია.</p>
             <p><strong>ჩამოსვლის ვადა:</strong> დაახლოებით 5–8 კვირა (აშშ-ის პორტის და სეზონის მიხედვით).</p>
           </div>
@@ -1884,7 +1889,8 @@
       buyerProfilesCatalog: { copart: [], iaai: [] }, lastResult: null, lastMaxBid: null,
       savedBidUsd: 9500, savedBudgetUsd: 14000,
       lastLotUrl: null, lastVin: null, whatsappNumber: null,
-      isDemoState: true, fuelEngineSource: "manual",
+      isDemoState: false, fuelEngineSource: "manual",
+      awaitingAiAfterPrice: false, aiDebounceTimer: null,
       aiImages: [], presets: [], defaultFx: 2.59, defaultFxSource: "nbg",
       debounceTimer: null, leadCtaInView: false, calcSeq: 0, aiSeq: 0,
     };
@@ -1980,6 +1986,17 @@
       if ($("quickFuelEstHint")) $("quickFuelEstHint").classList.toggle("hidden", !isEst);
       if ($("advSpecEstHint")) $("advSpecEstHint").classList.toggle("hidden", !isEst);
       if ($("specEstHint")) $("specEstHint").classList.toggle("hidden", !isEst);
+    }
+    function revealMainWorkspace() {
+      const mc = $("mainCol");
+      if (mc) mc.classList.remove("empty-initial");
+    }
+    function scheduleAutoAi(ms = 700) {
+      clearTimeout(state.aiDebounceTimer);
+      state.aiDebounceTimer = setTimeout(() => {
+        state.awaitingAiAfterPrice = false;
+        handleAi();
+      }, ms);
     }
     function setDemoState(isDemo) {
       state.isDemoState = Boolean(isDemo);
@@ -2130,6 +2147,9 @@
     }
     function applyPreset(p, opts = {}) {
       if (!p) return;
+      revealMainWorkspace();
+      state.awaitingAiAfterPrice = false;
+      clearTimeout(state.aiDebounceTimer);
       state.make = p.make; state.model = p.model;
       state.lastLotUrl = null; state.lastVin = null;
       state.fuelEngineSource = "manual";
@@ -2209,6 +2229,9 @@
       setIconText($("compareAddBtn"), ex ? SVG.check : SVG.compare, ex ? "შედარებაშია" : "შედარება");
     }
     function loadCar(it) {
+      revealMainWorkspace();
+      state.awaitingAiAfterPrice = false;
+      clearTimeout(state.aiDebounceTimer);
       setDemoState(false);
       state.fuelEngineSource = "manual";
       state.lastLotUrl = null; state.lastVin = null;
@@ -2504,6 +2527,9 @@
         const d = await r.json();
         if (!r.ok || !d.ok) {
           trackEvent("smart_fill", { source_layer: "failed", ok: false });
+          state.awaitingAiAfterPrice = false;
+          clearTimeout(state.aiDebounceTimer);
+          revealMainWorkspace();
           renderSmartPhotos([]);
           clearAiResult();
           if ($("aiEmptyState")) $("aiEmptyState").classList.remove("hidden");
@@ -2517,6 +2543,9 @@
         trackEvent("smart_fill", { source_layer: srcLayer, ok: hasVehicle });
         if (!hasVehicle) {
           state.lastLotUrl = null; state.lastVin = null; state.fuelEngineSource = "manual"; setDemoState(false); updateQuickFuelUI();
+          state.awaitingAiAfterPrice = false;
+          clearTimeout(state.aiDebounceTimer);
+          revealMainWorkspace();
           renderSmartPhotos([]);
           $("aiNotesInput").value = "";
           clearAiResult();
@@ -2527,6 +2556,7 @@
           if ($("presetSelect")) $("presetSelect").focus();
           return;
         }
+        revealMainWorkspace();
         setDemoState(false);
         state.lastLotUrl = /^https?:\/\//i.test(inp) ? inp : ((d.parsed_url && d.parsed_url.raw_url) || null);
         state.lastVin = (d.vin || (f.vin) || (/^[A-HJ-NPR-Z0-9]{17}$/i.test(inp) ? inp.toUpperCase() : null)) || null;
@@ -2550,6 +2580,8 @@
         const lbl = [f.year, f.make, f.model].filter(Boolean).join(" ");
         const hasPrice = typeof f.hammer_price_usd === "number" && f.hammer_price_usd >= 500;
         if (!hasPrice) {
+          state.awaitingAiAfterPrice = true;
+          clearTimeout(state.aiDebounceTimer);
           if (state.calcMode === "max_bid") {
             state.calcMode = "bid";
             $("modeMaxBidBtn").classList.remove("active");
@@ -2559,15 +2591,20 @@
             $("sliderMinLbl").textContent = "$2,000"; $("sliderMaxLbl").textContent = "$25,000";
           }
           $("hammer_price_usd").value = "";
-          setAwaitingPriceState("შეიყვანე აუქციონის ფასი, რომ დაითვალოს ჯამი და ვერდიქტი", { vehicleLabel: lbl, badgeText: "ფასი საჭიროა" });
-          showSmartPill(`ამოიცნო: ${lbl}${f.state ? ` · ${f.state}` : ""} — შეიყვანე აუქციონის ფასი`, true);
+          const ervHint = typeof f.estimated_retail_usd === "number" && f.estimated_retail_usd > 0
+            ? ` (ცნობისთვის: ERV — ${fmtUsd(f.estimated_retail_usd)}, არ არის აუქციონის ფასი)`
+            : "";
+          setAwaitingPriceState(`შეიყვანე აუქციონის სავარაუდო ბიდი, რომ დაითვალოს ჯამი და ვერდიქტი${ervHint}`, { vehicleLabel: lbl, badgeText: "ფასი საჭიროა" });
+          showSmartPill(`ამოიცნო: ${lbl}${f.state ? ` · ${f.state}` : ""} — შეიყვანე აუქციონის სავარაუდო ბიდი`, true);
           $("hammer_price_usd").focus();
           return;
         }
+        state.awaitingAiAfterPrice = false;
         state.savedBidUsd = Math.round(f.hammer_price_usd);
         if (state.calcMode === "bid") { $("hammer_price_usd").value = state.savedBidUsd; syncPriceSlider(f.hammer_price_usd); }
         showSmartPill(`ამოიცნო: ${lbl}${f.state ? ` · ${f.state}` : ""}`, true);
         await runCalc(true);
+        handleAi();
       } catch (e) {
         trackEvent("smart_fill", { source_layer: "failed", ok: false });
         showSmartPill("სერვერთან დაკავშირება ვერ მოხერხდა.", false);
@@ -2719,6 +2756,7 @@
         $("hammer_price_usd").value = v;
         if (state.calcMode === "max_bid") state.savedBudgetUsd = v; else state.savedBidUsd = v;
         scheduleCalc(120);
+        if (state.awaitingAiAfterPrice && state.calcMode === "bid" && v >= 500 && v <= 150000) scheduleAutoAi(700);
       });
       $("hammer_price_usd").addEventListener("input", () => {
         setDemoState(false);
@@ -2727,6 +2765,7 @@
           if (state.calcMode === "max_bid") state.savedBudgetUsd = v; else state.savedBidUsd = v;
         }
         syncPriceSlider($("hammer_price_usd").value); scheduleCalc(120);
+        if (state.awaitingAiAfterPrice && state.calcMode === "bid" && Number.isFinite(v) && v >= 500 && v <= 150000) scheduleAutoAi(700);
       });
       document.querySelectorAll(".quick-fuel-btn").forEach((btn) => btn.addEventListener("click", () => {
         setDemoState(false);
@@ -2886,7 +2925,8 @@
         for (const id of POPULAR_CHIP_IDS) { const p = byId.get(id); if (!p) continue; const b = document.createElement("button"); b.type = "button"; b.className = "hero-chip"; b.dataset.id = p.id; b.textContent = p.model; b.addEventListener("click", () => { mr.value = ""; applyPreset(p); }); ch.appendChild(b); }
         for (const p of state.presets) { if (POPULAR_CHIP_IDS.includes(p.id)) continue; const o = document.createElement("option"); o.value = p.id; o.textContent = `${p.label} (${p.model_year})`; mr.appendChild(o); }
         renderHist(); updateCompareUI(); trackEvent("page_view");
-        if (applyQueryParams()) { setDemoState(false); syncModelSelection(state.make, state.model); await runCalc(true); } else { const camry = byId.get("toyota-camry"); if (camry) await applyPreset(camry, { isDemo: true }); else await runCalc(true); }
+        if (applyQueryParams()) { revealMainWorkspace(); setDemoState(false); syncModelSelection(state.make, state.model); await runCalc(true); }
+        else { state.make = ""; state.model = ""; setDemoState(false); $("dataSourcesBar").classList.add("hidden"); }
       } catch (e) { stop(); setCalcWakeup(false); showFormError("სერვერთან დაკავშირება ვერ მოხერხდა."); }
     }
     init();

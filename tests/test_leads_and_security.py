@@ -742,11 +742,13 @@ def test_frontend_production_bugfix_markers() -> None:
         "3,000-დან $200,000-მდე",
     ):
         assert marker in html, f"Missing marker: {marker}"
-    # Initial init(), handleSmartFill(), and paste handler must NOT auto-call handleAi()
+    # Initial init() and paste handler must NOT auto-call handleAi();
+    # handleSmartFill() auto-runs handleAi() when real bid price is known.
     init_tail = html[html.index("async function init()"):]
     assert "handleAi();" not in init_tail[init_tail.index("applyQueryParams()"):]
+    assert "applyPreset(camry" not in init_tail
     smart_fn = html[html.index("async function handleSmartFill()"):html.index("function renderStrip()")]
-    assert "handleAi()" not in smart_fn
+    assert "handleAi();" in smart_fn
     paste_block = html[html.index('addEventListener("paste"'):html.index('privacyOpenBtn')]
     assert "handleAi()" not in paste_block
 
@@ -757,8 +759,13 @@ def test_frontend_production_bugfix_markers() -> None:
         "restoreResultVisibility()",
         "result-empty",
         "result-body-hidden",
+        "empty-initial",
+        "revealMainWorkspace()",
+        "scheduleAutoAi(700)",
+        "estimated_retail_usd",
         "normalizeSourceLayer(",
-        "შეიყვანე აუქციონის ფასი, რომ დაითვალოს ჯამი და ვერდიქტი",
+        "შეიყვანე აუქციონის სავარაუდო ბიდი, რომ დაითვალოს ჯამი და ვერდიქტი",
+        "ფასი მოცემულია ავტოდილერის/ბროკერის საკომისიოს გარეშე",
         'trackEvent("smart_fill"',
         'id="leadWhatsappBtn"',
         "უფასოა • პარტნიორი ბროკერი დაგიკავშირდება სამუშაო საათებში ზუსტი გაანგარიშებით",
@@ -770,6 +777,73 @@ def test_frontend_production_bugfix_markers() -> None:
         "font-size: 15px",
     ):
         assert extra_marker in html, f"Missing marker: {extra_marker}"
+
+
+def test_copart_erv_never_used_as_auction_bid() -> None:
+    from backend.auctions.decoder import fetch_copart_lot_details
+
+    def no_bid_handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={
+                "data": {
+                    "lotDetails": {
+                        "hb": 0,
+                        "currentBid": 0,
+                        "highBid": 0,
+                        "la": 24500,
+                        "lcy": 2022,
+                        "mkn": "TOYOTA",
+                        "lm": "COROLLA CROSS",
+                        "ft": "GAS",
+                        "egn": "2.0L 4",
+                    }
+                }
+            },
+        )
+
+    with httpx.Client(transport=httpx.MockTransport(no_bid_handler)) as c:
+        res = fetch_copart_lot_details("55551234", client=c)
+    assert res is not None
+    assert res["hammer_price_usd"] is None
+    assert res["estimated_retail_usd"] == pytest.approx(24500.0)
+
+    def bin_handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={
+                "data": {
+                    "lotDetails": {
+                        "hb": 0,
+                        "la": 24500,
+                        "buyItNowPrice": 9800,
+                        "lcy": 2022,
+                        "mkn": "TOYOTA",
+                        "lm": "CAMRY",
+                    }
+                }
+            },
+        )
+
+    with httpx.Client(transport=httpx.MockTransport(bin_handler)) as c:
+        res_bin = fetch_copart_lot_details("55559999", client=c)
+    assert res_bin is not None
+    assert res_bin["hammer_price_usd"] == pytest.approx(9800.0)
+    assert res_bin["estimated_retail_usd"] == pytest.approx(24500.0)
+
+
+def test_corolla_cross_matches_suv_not_sedan_corolla() -> None:
+    from backend.market.comparison import find_catalog_entry
+
+    cross = find_catalog_entry("Toyota", "Corolla Cross")
+    assert cross is not None
+    assert cross["id"] == "toyota-corolla-cross"
+    assert cross["default_vehicle_size"] == "suv"
+
+    sedan = find_catalog_entry("Toyota", "Corolla SE")
+    assert sedan is not None
+    assert sedan["id"] == "toyota-corolla"
+    assert sedan["default_vehicle_size"] == "sedan"
 
 
 def test_lead_lot_url_and_vin_saved_migrated_and_sent_to_telegram(

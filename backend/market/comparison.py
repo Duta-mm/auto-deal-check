@@ -88,33 +88,52 @@ def _match_make(entry_make: str, query_make: str) -> bool:
     return False
 
 
-def _match_model(entry: dict[str, Any], query_model: str) -> bool:
+def _model_match_score(entry: dict[str, Any], query_model: str) -> int:
+    """Return specificity score (>0 on match, 0 on no match); higher beats shorter prefixes."""
     qm = _normalize_token(query_model)
     if not qm:
-        return False
+        return 0
 
     candidates = [entry["model"], *entry.get("aliases", [])]
-    norm_candidates = [_normalize_token(c) for c in candidates]
-    if qm in norm_candidates:
-        return True
+    norm_candidates = [_normalize_token(c) for c in candidates if _normalize_token(c)]
+    for nc in norm_candidates:
+        if qm == nc:
+            return 1000 + len(nc)
 
     base_model = _normalize_token(entry["model"])
-    if base_model and (qm.startswith(base_model + " ") or qm.replace(" ", "") == base_model.replace(" ", "")):
-        return True
-    return False
+    if not base_model:
+        return 0
+
+    # Prevent distinct SUV/crossover models (e.g. "Corolla Cross") from matching sedan "Corolla".
+    if "cross" in qm.split() and "cross" not in base_model.split():
+        return 0
+
+    if qm.startswith(base_model + " ") or qm.replace(" ", "") == base_model.replace(" ", ""):
+        return len(base_model)
+    return 0
+
+
+def _match_model(entry: dict[str, Any], query_model: str) -> bool:
+    return _model_match_score(entry, query_model) > 0
 
 
 def find_catalog_entry(
     make: str | None,
     model: str | None,
 ) -> dict[str, Any] | None:
-    """Locate a matching catalog entry for ``(make, model)`` regardless of year."""
+    """Locate the most specific matching catalog entry for ``(make, model)``."""
     if not make or not model:
         return None
+    best_entry: dict[str, Any] | None = None
+    best_score = 0
     for entry in load_market_catalog():
-        if _match_make(entry["make"], make) and _match_model(entry, model):
-            return entry
-    return None
+        if not _match_make(entry["make"], make):
+            continue
+        score = _model_match_score(entry, model)
+        if score > best_score:
+            best_score = score
+            best_entry = entry
+    return best_entry
 
 
 def find_market_price_range(

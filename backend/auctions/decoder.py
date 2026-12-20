@@ -496,14 +496,27 @@ def fetch_copart_lot_details(
     vin_raw = str(details.get("fv") or details.get("vin") or "").strip().upper()
     vin = vin_raw if is_vin(vin_raw) else None
 
+    # Never treat Copart Estimated Retail Value ("la" / "erv" / "retailValue") as a bid.
     bid_val: float | None = None
-    for key in ("hb", "la", "currentBid", "highBid"):
+    for key in ("hb", "currentBid", "highBid", "buyNowPrice", "buyItNowPrice", "bnp"):
         raw = details.get(key)
         if raw is not None:
             try:
                 num = float(raw)
                 if num > 0:
                     bid_val = round(num, 2)
+                    break
+            except (TypeError, ValueError):
+                continue
+
+    erv_val: float | None = None
+    for key in ("la", "erv", "retailValue", "estimatedRetailValue"):
+        raw = details.get(key)
+        if raw is not None:
+            try:
+                num = float(raw)
+                if num > 0:
+                    erv_val = round(num, 2)
                     break
             except (TypeError, ValueError):
                 continue
@@ -540,6 +553,7 @@ def fetch_copart_lot_details(
     return {
         "vin": vin,
         "hammer_price_usd": bid_val,
+        "estimated_retail_usd": erv_val,
         "year": year,
         "make": _format_make(raw_make) if raw_make else None,
         "model": raw_model or None,
