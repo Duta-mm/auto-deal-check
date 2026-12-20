@@ -638,11 +638,11 @@
     }
 
     .section-label {
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: 700;
       color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
+      text-transform: none;
+      letter-spacing: normal;
       margin: 0 0 10px;
     }
 
@@ -1015,11 +1015,11 @@
     }
 
     .live-col-title {
-      font-size: 0.75rem;
-      font-weight: 800;
+      font-size: 0.78rem;
+      font-weight: 700;
       color: var(--text-secondary);
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
+      text-transform: none;
+      letter-spacing: normal;
       margin: 0 0 6px;
     }
 
@@ -1101,9 +1101,10 @@
 
     .rec-advisor-banner strong {
       display: block;
-      font-size: 0.76rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: none;
+      letter-spacing: normal;
       color: #4338CA;
       margin-bottom: 4px;
     }
@@ -1156,10 +1157,10 @@
     }
 
     .max-bid-banner .mb-lbl {
-      font-size: 0.74rem;
+      font-size: 0.76rem;
       font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
+      text-transform: none;
+      letter-spacing: normal;
       color: #1D4ED8;
     }
 
@@ -1274,11 +1275,23 @@
     }
 
     .sources-title {
-      font-weight: 800;
+      font-weight: 700;
       color: var(--text-secondary);
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      font-size: 0.72rem;
+      text-transform: none;
+      letter-spacing: normal;
+      font-size: 0.76rem;
+    }
+
+    .sources-legend {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 6px;
+      margin-top: 2px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.74rem;
+      color: var(--muted);
     }
 
     .source-item {
@@ -1725,11 +1738,11 @@
     }
 
     .hero-price-label {
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: 700;
       color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
+      text-transform: none;
+      letter-spacing: normal;
       margin-bottom: 2px;
     }
 
@@ -1937,9 +1950,9 @@
     tr.tbl-group td {
       background: var(--surface-soft);
       font-weight: 700;
-      font-size: 0.76rem;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
+      font-size: 0.78rem;
+      text-transform: none;
+      letter-spacing: normal;
       color: var(--text-secondary);
       padding-top: 10px;
       padding-bottom: 7px;
@@ -2194,10 +2207,10 @@
 
     .ai-box h4 {
       margin: 0 0 6px;
-      font-size: 0.78rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: none;
+      letter-spacing: normal;
     }
 
     .ai-box ul {
@@ -2219,11 +2232,127 @@
 
     .ai-checklist h4 {
       margin: 0 0 6px;
-      font-size: 0.78rem;
-      font-weight: 800;
+      font-size: 0.8rem;
+      font-weight: 700;
       color: var(--text);
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
+      text-transform: none;
+      letter-spacing: normal;
+    }
+
+    /* Detailed AI Repair Breakdown Table */
+    .ai-repair-bd {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ai-repair-bd-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .ai-repair-bd-head h4 {
+      margin: 0;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .ai-repair-bd-total {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #92400E;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ai-repair-items {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ai-repair-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.82rem;
+    }
+
+    .ai-repair-row:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .ai-repair-part {
+      color: var(--text);
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .ai-repair-price {
+      color: var(--text);
+      font-weight: 700;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ai-hidden-risks {
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.8rem;
+      color: #92400E;
+    }
+
+    .ai-hidden-risks strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .ai-hidden-risks ul {
+      margin: 0;
+      padding-left: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .ai-disclaimer {
+      margin: 10px 0 0;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #64748b;
+    }
+
+    .salvage-compare-note {
+      margin: 6px 0 0;
+      font-size: 0.76rem;
+      line-height: 1.4;
+      color: #475569;
+    }
+
+    @media (max-width: 768px) {
+      .ai-controls {
+        flex-direction: column;
+      }
+      .ai-controls .upload-btn,
+      .ai-controls .btn-ai {
+        width: 100%;
+        justify-content: center;
+      }
     }
 
     .ai-checklist ol {
@@ -2856,14 +2985,15 @@
     }
 
     .btn-action-sec.wa-btn {
-      border-color: #86EFAC;
-      background: #F0FDF4;
-      color: #166534;
+      border-color: var(--border-strong);
+      background: var(--surface);
+      color: var(--text-secondary);
     }
 
     .btn-action-sec.wa-btn:hover {
-      background: #DCFCE7;
-      border-color: #4ADE80;
+      background: var(--surface-soft);
+      border-color: #94A3B8;
+      color: var(--text);
     }
 
     .btn-action-sec.compare-active {
@@ -3710,6 +3840,7 @@
             </div>
           </div>
           <p id="compareNote" class="compare-note"></p>
+          <p id="salvageCompareNote" class="salvage-compare-note hidden">შედარება მოცემულია სუფთა/აღდგენილი მანქანების საბაზრო ფასთან — Salvage ისტორია გასაყიდ ფასს ამცირებს.</p>
         </div>
 
         <div class="live-search-wrap">
@@ -3734,8 +3865,8 @@
       <!-- Broker Lead Capture CTA Card (single crisp accent directly below Hero Verdict) -->
       <section id="leadCtaCard" class="card lead-cta-card" aria-label="ბროკერისგან ზუსტი ფასის მოთხოვნა">
         <button id="leadToggleBtn" type="button" class="btn-lead-toggle" aria-expanded="false">
-          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
           <span>მინდა ბროკერისგან ზუსტი ფასი</span>
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
         </button>
         <p class="lead-cta-sub">უფასო კონსულტაცია · პასუხი არჩეული არხით (WhatsApp / ზარი / Telegram)</p>
         <form id="leadForm" class="lead-form hidden" novalidate>
@@ -3866,12 +3997,24 @@
               <ul id="aiRisksList"></ul>
             </div>
           </div>
+          <div id="aiRepairBreakdown" class="ai-repair-bd hidden">
+            <div class="ai-repair-bd-head">
+              <h4>დაზიანების დეტალური რემონტი (თბილისის ფასებით)</h4>
+              <span id="aiRepairBdTotal" class="ai-repair-bd-total"></span>
+            </div>
+            <div id="aiRepairBdItems" class="ai-repair-items"></div>
+            <div id="aiHiddenRisksBox" class="ai-hidden-risks hidden">
+              <strong>შესაძლო დამალული დაზიანებები</strong>
+              <ul id="aiHiddenRisksList"></ul>
+            </div>
+          </div>
           <div class="ai-checklist">
             <h4>ფსონამდე შეამოწმე</h4>
             <ol id="aiChecklist"></ol>
           </div>
           <div id="aiPhotoNotes" class="ai-photo-notes hidden"></div>
         </div>
+        <p class="ai-disclaimer">AI შეფასება საორიენტაციოა და შესაძლოა შეიცავდეს უზუსტობას — საბოლოო გადაწყვეტილებამდე გადაამოწმეთ სპეციალისტთან.</p>
       </section>
 
       <!-- Block 4: Collapsed Detailed Breakdown Accordion -->
@@ -3986,6 +4129,7 @@
     <div id="recEmpty" class="card hidden" style="text-align:center; color: var(--muted); padding: 36px;">
       ამ ბიუჯეტითა და ფილტრებით რეალისტური ვარიანტი ვერ მოიძებნა — სცადეთ ბიუჯეტის გაზრდა ან ფილტრის მოხსნა.
     </div>
+    <p class="ai-disclaimer" style="padding: 0 4px;">AI შეფასება საორიენტაციოა და შესაძლოა შეიცავდეს უზუსტობას — საბოლოო გადაწყვეტილებამდე გადაამოწმეთ სპეციალისტთან.</p>
   </section>
 
   <!-- Mobile Sticky Bottom Bar -->
@@ -3995,14 +4139,14 @@
       <span id="mobileStickyTotal" class="mobile-sticky-total">—</span>
     </div>
     <button id="mobileStickyCta" type="button" class="mobile-sticky-cta">
-      <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
       <span>მიიღე შეთავაზება</span>
+      <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
     </button>
   </div>
 
   <footer class="site-footer">
     <div class="footer-trust">
-      <strong>AUTO DEAL CHECK — აშშ აუქციონიდან ავტომობილის ჩამოყვანის დამოუკიდებელი კალკულატორი და საბროკერო კონსულტაცია (თბილისი, საქართველო) · ტარიფები განახლებულია: 2026 წლის დეკემბერი</strong>
+      <span><strong>AUTO DEAL CHECK</strong> — აშშ აუქციონიდან ავტომობილის ჩამოყვანის დამოუკიდებელი კალკულატორი და საბროკერო კონსულტაცია (თბილისი, საქართველო) · ტარიფები განახლებულია: 2026 წლის დეკემბერი</span>
       <span>გამოთვლები საინფორმაციო და საორიენტაციო ხასიათისაა; აუქციონზე ფსონის განთავსებამდე გადაამოწმეთ ზუსტი ტარიფები RS.ge-სა და გადამზიდავთან.</span>
     </div>
     <div class="footer-actions">
@@ -4651,6 +4795,16 @@
         item.append(dot, txt);
         bar.appendChild(item);
       }
+      const legend = document.createElement("div");
+      legend.className = "sources-legend";
+      const lgOff = document.createElement("span");
+      lgOff.className = "source-item";
+      lgOff.innerHTML = '<span class="src-dot official"></span><span>ოფიციალური / ცოცხალი</span>';
+      const lgEst = document.createElement("span");
+      lgEst.className = "source-item";
+      lgEst.innerHTML = '<span class="src-dot estimated"></span><span>სავარაუდო</span>';
+      legend.append(lgOff, lgEst);
+      bar.appendChild(legend);
       bar.classList.remove("hidden");
     }
 
@@ -5178,6 +5332,10 @@
         fillEl.style.width = `${Math.max(6, (imp / maxVal) * 100)}%`;
         $("compareMarketFill").style.width = `${Math.max(6, (mkt / maxVal) * 100)}%`;
         $("compareNote").textContent = mc.note;
+        const salvageNote = $("salvageCompareNote");
+        if (salvageNote) {
+          salvageNote.classList.toggle("hidden", $("title_type").value !== "salvage");
+        }
       } else {
         compareBox.classList.add("hidden");
       }
@@ -5597,6 +5755,11 @@
         }
         state.damageWarning = data.damage_warning || null;
 
+        // Auto-populate AI notes with extracted damage description if present
+        if (f.primary_damage) {
+          $("aiNotesInput").value = f.primary_damage;
+        }
+
         highlightPresetChip("");
         $("presetSelect").value = "";
         updateActiveModelLabel();
@@ -5604,7 +5767,10 @@
         const hintTail = Array.isArray(data.hints) && data.hints.length > 0
           ? ` — ${data.hints.join(" ")}`
           : "";
-        showSmartPill(`ამოიცნო: ${summary.join(" · ") || "მონაცემები შეივსო"}${hintTail}`, true);
+        showSmartPill(
+          `ამოიცნო: ${summary.join(" · ") || "მონაცემები შეივსო"}${hintTail} · დეტალური რემონტის დასათვლელად ატვირთე 1–3 ფოტო და დააჭირე AI ანალიზს`,
+          true
+        );
         runCalculation(true);
       } catch (err) {
         showSmartPill("სერვერთან დაკავშირება ვერ მოხერხდა.", false);
@@ -5735,6 +5901,50 @@
         const li = document.createElement("li");
         li.textContent = item;
         checkEl.appendChild(li);
+      }
+
+      const bdBox = $("aiRepairBreakdown");
+      const bdItems = $("aiRepairBdItems");
+      const bdTotal = $("aiRepairBdTotal");
+      const hrBox = $("aiHiddenRisksBox");
+      const hrList = $("aiHiddenRisksList");
+      const bd = data.repair_breakdown;
+      if (bd && Array.isArray(bd.items) && bd.items.length > 0) {
+        bdItems.innerHTML = "";
+        for (const it of bd.items) {
+          const row = document.createElement("div");
+          row.className = "ai-repair-row";
+          const partSpan = document.createElement("span");
+          partSpan.className = "ai-repair-part";
+          partSpan.appendChild(document.createTextNode(it.part || ""));
+          if (it.note) {
+            const noteBadge = document.createElement("span");
+            noteBadge.className = "cost-src-badge";
+            noteBadge.textContent = it.note;
+            partSpan.appendChild(noteBadge);
+          }
+          const priceSpan = document.createElement("span");
+          priceSpan.className = "ai-repair-price";
+          priceSpan.textContent = `${fmtUsd(it.min_usd || 0)} – ${fmtUsd(it.max_usd || 0)}`;
+          row.append(partSpan, priceSpan);
+          bdItems.appendChild(row);
+        }
+        bdTotal.textContent = `ჯამი: ${fmtUsd(bd.estimated_total_min_usd || 0)} – ${fmtUsd(bd.estimated_total_max_usd || 0)}`;
+        const hrs = Array.isArray(bd.hidden_risks) ? bd.hidden_risks : [];
+        hrList.innerHTML = "";
+        if (hrs.length > 0) {
+          for (const hr of hrs) {
+            const li = document.createElement("li");
+            li.textContent = hr;
+            hrList.appendChild(li);
+          }
+          hrBox.classList.remove("hidden");
+        } else {
+          hrBox.classList.add("hidden");
+        }
+        bdBox.classList.remove("hidden");
+      } else {
+        bdBox.classList.add("hidden");
       }
 
       const photoEl = $("aiPhotoNotes");
@@ -6575,7 +6785,7 @@
         } else {
           const camry = byId.get("toyota-camry");
           if (camry) {
-            applyPreset(camry, { overrideCamryHybrid: true });
+            applyPreset(camry);
           } else {
             runCalculation(true);
           }

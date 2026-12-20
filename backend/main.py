@@ -696,6 +696,8 @@ def ai_review(payload: AiReviewPayload, request: Request) -> dict[str, Any]:
             "is_clean_title": payload.is_clean_title,
             "is_right_hand_drive": payload.is_right_hand_drive,
             "is_converted_steering": payload.is_converted_steering,
+            "damage_type": payload.damage_type.value if payload.damage_type else None,
+            "airbags_deployed": payload.airbags_deployed,
         }
         images = [img.model_dump() for img in payload.images]
         return analyze_deal(

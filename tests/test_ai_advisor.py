@@ -237,6 +237,67 @@ class TestGeminiAdvisorMocked:
         assert result["source"] == "gemini"
         assert result["risk_level"] == "medium"
         assert result["photo_notes"] is None
+        assert result["repair_breakdown"] is not None
+        assert 3 <= len(result["repair_breakdown"]["items"]) <= 6
+
+    def test_repair_breakdown_from_gemini_and_rule_based_zones(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setenv("GEMINI_API_KEY", "")
+        calc, market = _sample_calc_and_market()
+        rb_res = analyze_deal(
+            {"is_clean_title": False, "is_operable": False, "damage_type": "rear_end", "airbags_deployed": True},
+            calc,
+            market,
+            listing_notes="Rear End damage",
+        )
+        bd = rb_res["repair_breakdown"]
+        assert bd is not None
+        assert 3 <= len(bd["items"]) <= 6
+        assert bd["estimated_total_max_usd"] >= bd["estimated_total_min_usd"] > 0
+        assert 1 <= len(bd["hidden_risks"]) <= 3
+        assert any("უკანა" in item["part"] for item in bd["items"])
+        assert any("აირბაგ" in item["part"] for item in bd["items"])
+
+        # Gemini-provided repair_breakdown is preserved and normalized
+        monkeypatch.setenv("GEMINI_API_KEY", "test-key-bd")
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            return _gemini_json_response(
+                {
+                    "risk_level": "medium",
+                    "headline": "წინა დაზიანება საჭიროებს შემოწმებას.",
+                    "pros": ["კარგი ფასი"],
+                    "risks": ["ფარული დაზიანება"],
+                    "checklist": ["VIN შემოწმება"],
+                    "photo_notes": "წინასწარი შეფასება.",
+                    "repair_breakdown": {
+                        "items": [
+                            {"part": "წინა ბამპერი + შეღებვა", "min_usd": 300, "max_usd": 500, "note": "ხილული"},
+                            {"part": "წინა მარჯვენა ფარი", "min_usd": 250, "max_usd": 450, "note": "ხილული"},
+                            {"part": "რადიატორის ეკრანი", "min_usd": 200, "max_usd": 350, "note": "სავარაუდო"},
+                        ],
+                        "estimated_total_min_usd": 750,
+                        "estimated_total_max_usd": 1300,
+                        "hidden_risks": ["რადიატორის გაჟონვა", "რადარის სენსორი"],
+                    },
+                }
+            )
+
+        with httpx.Client(transport=httpx.MockTransport(handler)) as http_client:
+            g_res = analyze_deal(
+                {"is_clean_title": False, "is_operable": True},
+                calc,
+                market,
+                listing_notes="Front End",
+                images=[{"data_base64": _SAMPLE_B64, "mime_type": "image/jpeg"}],
+                client=http_client,
+            )
+        g_bd = g_res["repair_breakdown"]
+        assert g_bd["estimated_total_min_usd"] == 750
+        assert g_bd["estimated_total_max_usd"] == 1300
+        assert g_bd["items"][0]["part"] == "წინა ბამპერი + შეღებვა"
+        assert len(g_bd["hidden_risks"]) == 2
 
     def test_gemini_multimodal_with_images(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setenv("GEMINI_API_KEY", "test-key-123")

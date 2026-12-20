@@ -402,10 +402,19 @@ def test_frontend_seo_disclaimer_lead_cta_and_contrast() -> None:
         "position: static",
         "grid-template-columns: 1fr 1fr",
         "getTbilisiDateStr",
+        'id="aiRepairBreakdown"',
+        "ai-disclaimer",
+        "AI შეფასება საორიენტაციოა და შესაძლოა შეიცავდეს უზუსტობას",
+        "ოფიციალური / ცოცხალი",
+        "შედარება მოცემულია სუფთა/აღდგენილი მანქანების საბაზრო ფასთან",
+        "დეტალური რემონტის დასათვლელად ატვირთე 1–3 ფოტო და დააჭირე AI ანალიზს",
+        "<strong>AUTO DEAL CHECK</strong> —",
     ):
         assert feat_marker in html, f"Missing feature marker: {feat_marker}"
     assert "2.70" not in html
     assert "სულ: $" not in html
+    assert "text-transform: uppercase" not in html
+    assert "overrideCamryHybrid: true" not in html
     assert html.index('id="heroNumbersWrap"') < html.index('id="verdictText"') < html.index('class="hero-actions-row"')
 
 

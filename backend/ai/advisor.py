@@ -35,6 +35,219 @@ ALLOWED_IMAGE_MIME_TYPES: frozenset[str] = frozenset(
 _RISK_LEVELS = frozenset({"low", "medium", "high"})
 _DATA_URL_RE = re.compile(r"^data:([^;]+);base64,(.+)$", re.DOTALL | re.IGNORECASE)
 
+# Tbilisi realistic base repair line items by damage zone (min_usd, max_usd, note)
+_ZONE_REPAIR_ITEMS: dict[str, tuple[list[tuple[str, int, int, str]], list[str]]] = {
+    "front_end": (
+        [
+            ("წინა ბამპერი + ცხაურა (შეღებვით)", 280, 480, "ხილული"),
+            ("წინა ფარები (1–2 ცალი)", 250, 550, "ხილული"),
+            ("კაპოტი + წინა ფრთა (სათუნუქე/შეღებვა)", 320, 620, "ხილული"),
+            ("რადიატორის სამაგრი / ეკრანი (მონტაჟი)", 220, 450, "სავარაუდო"),
+        ],
+        [
+            "რადიატორი, კონდენციონერის რადიატორი ან ქულერი შესაძლოა დაზიანებული იყოს.",
+            "პარკინგ სენსორები, რადარი/კამერა და კაბელების კვანძი.",
+            "წინა ლონჟერონის გეომეტრია და გასწორების საჭიროება.",
+        ],
+    ),
+    "rear_end": (
+        [
+            ("უკანა ბამპერი + აბსორბერი (შეღებვით)", 250, 430, "ხილული"),
+            ("საბარგულის კარი / უკანა პანელი", 300, 560, "ხილული"),
+            ("უკანა ფარი / სტოპ-ფარი", 150, 340, "ხილული"),
+            ("უკანა პანელის გასწორება და შეღებვა", 200, 380, "სავარაუდო"),
+        ],
+        [
+            "უკანა ხედვის კამერა და ბრმა ზონის რადარები.",
+            "საბარგულის იატაკის დეფორმაცია და წყლის შეჟონვის რისკი.",
+            "მაყუჩის სამაგრები და უკანა სავალი ნაწილი.",
+        ],
+    ),
+    "side_impact": (
+        [
+            ("კარი / კარები (ჩანაცვლება ან გასწორება + შეღებვა)", 380, 720, "ხილული"),
+            ("გვერდითი ფრთა / ზღურბლი (შეღებვით)", 260, 500, "ხილული"),
+            ("სარკე / მოლდინგები / საკეტები", 120, 260, "ხილული"),
+            ("მოსაზღვრე პანელების ფერში გადასვლა", 150, 280, "სავარაუდო"),
+        ],
+        [
+            "B-საყრდენის (დგარის) და ზღურბლის შიდა გეომეტრია.",
+            "გვერდითი და ფარდა აირბაგებისა და სენსორების მდგომარეობა.",
+            "დისკის, ბერკეტის ან ამორტიზატორის დაზიანება.",
+        ],
+    ),
+    "minor_cosmetic": (
+        [
+            ("ბამპერის/პანელის ლოკალური შეღებვა", 180, 320, "ხილული"),
+            ("პლასტმასის სამაგრები და წვრილი დეტალები", 60, 140, "სავარაუდო"),
+            ("პოლირება და კოსმეტიკური გასწორება", 80, 160, "სავარაუდო"),
+        ],
+        [
+            "ბამპერის ქვედა აბსორბერი ან პარკინგ სენსორი.",
+            "ფერის ზუსტი შეხამება მარგალიტისფერ/მეტალიკ საღებავებზე.",
+        ],
+    ),
+    "heavy_structural": (
+        [
+            ("სტრუქტურული გასწორება სტენდზე (გეომეტრია)", 650, 1200, "სავარაუდო"),
+            ("კუზაოს ძირითადი პანელების შეცვლა/შეღებვა", 700, 1400, "ხილული"),
+            ("სავალი ნაწილისა და საყრდენების აღდგენა", 450, 950, "სავარაუდო"),
+            ("ელექტროობისა და სენსორების დიაგნოსტიკა/აღდგენა", 300, 700, "სავარაუდო"),
+        ],
+        [
+            "ჩარჩოს/ლონჟერონის ფარული დეფორმაცია და უსაფრთხოების ზონების დაკარგვა.",
+            "სალონის გაყვანილობის, მართვის ბლოკების ან კოროზიის რისკი.",
+            "ძრავისა და გადაცემათა კოლოფის სამაგრების დაზიანება.",
+        ],
+    ),
+    "flood": (
+        [
+            ("სალონის სრული დაშლა, გაშრობა და დეზინფექცია", 350, 600, "ხილული"),
+            ("სალონის ელექტროობისა და კონექტორების გაწმენდა", 400, 900, "სავარაუდო"),
+            ("სითხეების, ზეთებისა და ფილტრების სრული შეცვლა", 250, 450, "სავარაუდო"),
+            ("დაზიანებული ბლოკების/სენსორების შეცვლა", 500, 1200, "სავარაუდო"),
+        ],
+        [
+            "მაღალი ვოლტაჟის ბატარეისა და ინვერტორის კოროზია (ჰიბრიდ/EV-ზე).",
+            "ძრავის ჰიდროდარტყმა და გადაცემათა კოლოფში წყლის მოხვედრა.",
+            "გრძელვადიანი ჟანგი და ელექტროობის მოულოდნელი გაუმართაობა.",
+        ],
+    ),
+}
+
+
+def _detect_damage_zone(car_data: dict[str, Any], listing_notes: str) -> str:
+    notes = (listing_notes or "").lower()
+    if any(k in notes for k in ("water", "flood", "წყალ", "დატბორ")):
+        return "flood"
+    if any(k in notes for k in ("rollover", "frame", "biohazard", "burn", "fire", "undercarriage", "ჩარჩო", "ამოყირ")):
+        return "heavy_structural"
+    if any(k in notes for k in ("rear", "უკანა")):
+        return "rear_end"
+    if any(k in notes for k in ("side", "door", "გვერდით")):
+        return "side_impact"
+    if any(k in notes for k in ("front", "წინა")):
+        return "front_end"
+    if any(k in notes for k in ("minor", "dent", "scratch", "hail", "კოსმეტ", "ნაკაწრ")):
+        return "minor_cosmetic"
+
+    dt = str(car_data.get("damage_type") or "").strip().lower()
+    if dt in _ZONE_REPAIR_ITEMS:
+        return dt
+    if dt == "none":
+        return "none"
+    return "front_end"
+
+
+def _build_rule_based_repair_breakdown(
+    car_data: dict[str, Any],
+    calculation_result: dict[str, Any],
+    listing_notes: str,
+) -> dict[str, Any] | None:
+    zone = _detect_damage_zone(car_data, listing_notes)
+    repair_mid = float(((calculation_result.get("repair") or {}).get("mid") or {}).get("usd") or 0.0)
+    if zone == "none" and repair_mid <= 0:
+        return None
+
+    # Reuse realistic brand multiplier if calculator already computed it
+    rb = (calculation_result.get("repair") or {}).get("breakdown") or {}
+    mult = float(rb.get("brand_multiplier") or 1.0)
+    mult = max(0.85, min(mult, 2.2))
+
+    raw_items, hidden_risks = _ZONE_REPAIR_ITEMS.get(zone, _ZONE_REPAIR_ITEMS["front_end"])
+    items: list[dict[str, Any]] = []
+    for part, mn, mx, note in raw_items:
+        items.append(
+            {
+                "part": part,
+                "min_usd": int(round((mn * mult) / 10.0) * 10),
+                "max_usd": int(round((mx * mult) / 10.0) * 10),
+                "note": note,
+            }
+        )
+
+    airbags = bool(car_data.get("airbags_deployed")) or any(
+        k in (listing_notes or "").lower() for k in ("airbag", "აირბაგ", "srs")
+    )
+    if airbags and len(items) < 6:
+        items.append(
+            {
+                "part": "აირბაგების აღდგენა + SRS ბლოკის პროგრამირება",
+                "min_usd": int(round((450 * mult) / 10.0) * 10),
+                "max_usd": int(round((850 * mult) / 10.0) * 10),
+                "note": "სავარაუდო",
+            }
+        )
+
+    if not bool(car_data.get("is_operable", True)) and len(items) < 6:
+        items.append(
+            {
+                "part": "დიაგნოსტიკა და სავალი/ძრავის აღდგენა (არამუშა)",
+                "min_usd": int(round((300 * mult) / 10.0) * 10),
+                "max_usd": int(round((700 * mult) / 10.0) * 10),
+                "note": "სავარაუდო",
+            }
+        )
+
+    total_min = sum(int(i["min_usd"]) for i in items)
+    total_max = sum(int(i["max_usd"]) for i in items)
+    return {
+        "items": items[:6],
+        "estimated_total_min_usd": total_min,
+        "estimated_total_max_usd": total_max,
+        "hidden_risks": list(hidden_risks[:3]),
+    }
+
+
+def _normalize_repair_breakdown(raw: Any) -> dict[str, Any] | None:
+    if not isinstance(raw, dict):
+        return None
+    raw_items = raw.get("items")
+    if not isinstance(raw_items, list) or not raw_items:
+        return None
+
+    items: list[dict[str, Any]] = []
+    for entry in raw_items[:6]:
+        if not isinstance(entry, dict):
+            continue
+        part = str(entry.get("part") or "").strip()
+        if not part:
+            continue
+        try:
+            mn = max(0, int(round(float(entry.get("min_usd") or 0))))
+            mx = max(mn, int(round(float(entry.get("max_usd") or mn))))
+        except (TypeError, ValueError):
+            continue
+        note = str(entry.get("note") or "სავარაუდო").strip()[:60]
+        items.append({"part": part[:120], "min_usd": mn, "max_usd": mx, "note": note})
+
+    if not items:
+        return None
+
+    calc_min = sum(i["min_usd"] for i in items)
+    calc_max = sum(i["max_usd"] for i in items)
+    try:
+        total_min = max(0, int(round(float(raw.get("estimated_total_min_usd") or calc_min))))
+    except (TypeError, ValueError):
+        total_min = calc_min
+    try:
+        total_max = max(total_min, int(round(float(raw.get("estimated_total_max_usd") or calc_max))))
+    except (TypeError, ValueError):
+        total_max = max(total_min, calc_max)
+
+    hidden_risks = [
+        str(x).strip()[:200]
+        for x in (raw.get("hidden_risks") or [])
+        if str(x).strip()
+    ][:3]
+
+    return {
+        "items": items,
+        "estimated_total_min_usd": total_min,
+        "estimated_total_max_usd": total_max,
+        "hidden_risks": hidden_risks,
+    }
+
 
 def load_dotenv_file(dotenv_path: Path = DOTENV_PATH) -> None:
     """Load key=value pairs from a local ``.env`` file without overriding env vars."""
@@ -302,6 +515,8 @@ def _build_rule_based_analysis(
             "(შენიშვნა: ფოტო-შეფასება ყოველთვის წინასწარია.)"
         )
 
+    repair_breakdown = _build_rule_based_repair_breakdown(car_data, calculation_result, listing_notes)
+
     return {
         "source": "rule_based",
         "risk_level": risk_level,
@@ -310,6 +525,7 @@ def _build_rule_based_analysis(
         "risks": risks,
         "checklist": checklist,
         "photo_notes": photo_notes,
+        "repair_breakdown": repair_breakdown,
     }
 
 
@@ -357,7 +573,12 @@ def _build_gemini_prompt(
         '{"risk_level":"low|medium|high","headline":"1 მოკლე მკაფიო დასკვნა",'
         '"pros":["2-3 მოკლე პუნქტი"],"risks":["2-4 მოკლე პუნქტი"],'
         '"checklist":["3 კონკრეტული ნაბიჯი ბიდამდე შესამოწმებლად"],'
-        '"photo_notes":"მოკლე წინასწარი შეფასება ფოტოებზე ან null თუ ფოტო არ არის"}\n'
+        '"photo_notes":"მოკლე წინასწარი შეფასება ფოტოებზე ან null თუ ფოტო არ არის",'
+        '"repair_breakdown":{"items":[{"part":"კონკრეტული დეტალი/სამუშაო თბილისში (მაგ. წინა ბამპერი + შეღებვა)","min_usd":250,"max_usd":450,"note":"ხილული ან სავარაუდო"}],'
+        '"estimated_total_min_usd":1100,"estimated_total_max_usd":1950,'
+        '"hidden_risks":["1-3 შესაძლო დამალული დაზიანება, რაც ფოტოზე/აღწერაში არ ჩანს"]}}\n'
+        "repair_breakdown.items-ში აუცილებლად ჩამოთვალე 3–6 კონკრეტული დეტალი/სამუშაო თბილისის რეალური ფასებით (USD). "
+        "თუ ფოტოები ატვირთულია ან listing_notes-ში დაზიანება წერია, repair_breakdown ააგე ზუსტად მაგ დაზიანებაზე (ზოგადი 'მსუბუქი/საშუალო' ფრაზების ნაცვლად). "
         "გაითვალისწინე: 2026 წელს 6 წელზე ძველ მანქანაზე (არა-EV) მოქმედებს 3× აქციზი; "
         "მარჯვენა/გადატანილ საჭეზე 3× (EV-ზე 3,000 ₾); რემონტი ცალკე ბლოკია. "
         "თუ ფოტოები ატვირთულია, photo_notes-ში აუცილებლად აღნიშნე, რომ შეფასება წინასწარია.\n"
@@ -365,7 +586,11 @@ def _build_gemini_prompt(
     )
 
 
-def _normalize_gemini_response(raw_text: str, has_images: bool) -> dict[str, Any]:
+def _normalize_gemini_response(
+    raw_text: str,
+    has_images: bool,
+    fallback_breakdown: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     cleaned = raw_text.strip()
     if cleaned.startswith("```"):
         cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", cleaned, flags=re.IGNORECASE | re.DOTALL).strip()
@@ -393,6 +618,8 @@ def _normalize_gemini_response(raw_text: str, has_images: bool) -> dict[str, Any
             note = f"{note} (შენიშვნა: შეფასება წინასწარია.)"
         photo_notes = note
 
+    repair_breakdown = _normalize_repair_breakdown(parsed.get("repair_breakdown")) or fallback_breakdown
+
     return {
         "source": "gemini",
         "risk_level": risk_level,
@@ -401,6 +628,7 @@ def _normalize_gemini_response(raw_text: str, has_images: bool) -> dict[str, Any
         "risks": risks[:4],
         "checklist": checklist[:3],
         "photo_notes": photo_notes,
+        "repair_breakdown": repair_breakdown,
     }
 
 
@@ -537,6 +765,7 @@ def _call_gemini_api(
     model: str,
     prompt: str,
     normalized_images: list[dict[str, str]],
+    fallback_breakdown: dict[str, Any] | None = None,
     client: httpx.Client | None = None,
     timeout: float = GEMINI_TIMEOUT_SECONDS,
 ) -> dict[str, Any]:
@@ -566,7 +795,11 @@ def _call_gemini_api(
         client=client,
     )
     raw_text = payload["candidates"][0]["content"]["parts"][0]["text"]
-    return _normalize_gemini_response(raw_text, has_images=bool(normalized_images))
+    return _normalize_gemini_response(
+        raw_text,
+        has_images=bool(normalized_images),
+        fallback_breakdown=fallback_breakdown,
+    )
 
 
 def analyze_deal(
@@ -592,11 +825,13 @@ def analyze_deal(
             image_count=len(normalized_images),
         )
         try:
+            fallback_bd = _build_rule_based_repair_breakdown(car_data, calculation_result, listing_notes)
             return _call_gemini_api(
                 api_key=api_key,
                 model=model,
                 prompt=prompt,
                 normalized_images=normalized_images,
+                fallback_breakdown=fallback_bd,
                 client=client,
                 timeout=timeout,
             )
