@@ -396,9 +396,17 @@ def test_frontend_seo_disclaimer_lead_cta_and_contrast() -> None:
         "მაქსიმუმ 90 დღე",
         "1–2 პარტნიორ ბროკერს",
         "მონაცემების წაშლა",
+        "Copart / IAAI ლინკი ან VIN",
+        "დაზიანების ან ლოტის აღწერა (არასავალდებულო)",
+        "min-height: 78px",
+        "position: static",
+        "grid-template-columns: 1fr 1fr",
+        "getTbilisiDateStr",
     ):
         assert feat_marker in html, f"Missing feature marker: {feat_marker}"
     assert "2.70" not in html
+    assert "სულ: $" not in html
+    assert html.index('id="heroNumbersWrap"') < html.index('id="verdictText"') < html.index('class="hero-actions-row"')
 
 
 def test_root_injects_cached_nbg_rate_when_available(
@@ -424,9 +432,10 @@ def test_root_injects_cached_nbg_rate_when_available(
             currency_date="2026-12-20T00:00:00.000Z",
         ),
     )
+    tbilisi_today = datetime.now(timezone(timedelta(hours=4))).strftime("%d.%m.%Y")
     res_cached = client.get("/")
     assert res_cached.status_code == 200
-    assert "NBG: 1$ = 2.62 ₾ · 20.12" in res_cached.text
+    assert f"{tbilisi_today} · NBG: 1$ = 2.62 ₾" in res_cached.text
     assert "NBG კურსი იტვირთება..." not in res_cached.text
 
 

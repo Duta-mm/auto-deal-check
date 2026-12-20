@@ -8,7 +8,7 @@ import re
 import threading
 import time
 from collections import deque
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -427,9 +427,8 @@ def serve_frontend() -> Any:
 
     html = FRONTEND_INDEX.read_text(encoding="utf-8")
     if cached_fx is not None:
-        date_match = re.match(r"^(\d{4})-(\d{2})-(\d{2})", cached_fx.currency_date or "")
-        date_suffix = f" · {date_match.group(3)}.{date_match.group(2)}" if date_match else ""
-        nbg_label = f"NBG: 1$ = {cached_fx.rate:.2f} ₾{date_suffix}"
+        tbilisi_date = datetime.now(timezone(timedelta(hours=4))).strftime("%d.%m.%Y")
+        nbg_label = f"{tbilisi_date} · NBG: 1$ = {cached_fx.rate:.2f} ₾"
         html = html.replace(
             '<span id="nbgText">NBG კურსი იტვირთება...</span>',
             f'<span id="nbgText">{nbg_label}</span>',
