@@ -55,7 +55,7 @@
         #f1f5fb;
       color: var(--text);
       font-family: "Noto Sans Georgian", system-ui, -apple-system, "Segoe UI", sans-serif;
-      font-size: 14.5px;
+      font-size: 15px;
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
@@ -121,13 +121,13 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 4px 6px 4px 12px;
+      padding: 2px 4px 2px 12px;
       border-radius: 999px;
       border: 1px solid rgba(255, 255, 255, 0.24);
       background: rgba(255, 255, 255, 0.15);
       backdrop-filter: blur(6px);
       color: #ffffff;
-      font-size: 0.77rem;
+      font-size: 13px;
       font-weight: 600;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
@@ -137,8 +137,10 @@
     .fx-dot.fallback { background: #fbbf24; }
 
     .fx-refresh-btn {
-      width: 28px;
-      height: 28px;
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
       border-radius: 50%;
       border: 1px solid rgba(255, 255, 255, 0.26);
       background: rgba(255, 255, 255, 0.16);
@@ -147,6 +149,7 @@
       place-items: center;
       cursor: pointer;
       padding: 0;
+      flex-shrink: 0;
     }
     .fx-refresh-btn:hover { background: rgba(255, 255, 255, 0.28); }
     .fx-refresh-btn.spinning svg { animation: spin 0.8s linear infinite; }
@@ -235,14 +238,14 @@
     }
 
     .hero-chip {
-      min-height: 36px;
-      padding: 0 13px;
+      min-height: 44px;
+      padding: 0 15px;
       border-radius: 999px;
       border: 1px solid rgba(255, 255, 255, 0.28);
       background: rgba(255, 255, 255, 0.14);
       color: #ffffff;
       font-family: inherit;
-      font-size: 0.81rem;
+      font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
       transition: background 0.15s, color 0.15s;
@@ -251,17 +254,17 @@
     .hero-chip.active { background: #ffffff; color: var(--accent-hover); border-color: #ffffff; font-weight: 700; }
 
     .hero-select {
-      min-height: 36px;
+      min-height: 44px;
       padding: 0 12px;
       border-radius: 999px;
       border: 1px solid rgba(255, 255, 255, 0.28);
       background: rgba(255, 255, 255, 0.14);
       color: #ffffff;
       font-family: inherit;
-      font-size: 0.81rem;
+      font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
-      max-width: 170px;
+      max-width: 190px;
     }
     .hero-select option { color: var(--text); background: #ffffff; }
 
@@ -371,7 +374,7 @@
       border-radius: 999px;
       background: var(--accent-soft);
       color: var(--accent-hover);
-      font-size: 0.72rem;
+      font-size: 13px;
       font-weight: 700;
       white-space: nowrap;
     }
@@ -425,53 +428,76 @@
     .price-head-col {
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      min-width: 190px;
+      gap: 6px;
+      min-width: 220px;
     }
 
     .price-lbl-row {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
-      font-size: 0.78rem;
+      font-size: 13px;
       font-weight: 700;
       color: var(--muted);
     }
 
     .mode-switch-link {
-      border: none;
+      min-height: 44px;
+      border: 1px solid rgba(37, 99, 235, 0.2);
       background: var(--accent-soft);
       color: var(--accent-hover);
       font-family: inherit;
-      font-size: 0.72rem;
+      font-size: 13px;
       font-weight: 700;
-      padding: 3px 8px;
+      padding: 0 12px;
       border-radius: 999px;
       cursor: pointer;
-    }
-    .mode-switch-link.active { background: var(--accent); color: #ffffff; }
-
-    .price-num-wrap {
       display: inline-flex;
       align-items: center;
-      gap: 3px;
     }
+    .mode-switch-link.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
 
-    .price-sign { font-size: 1.5rem; font-weight: 800; color: var(--accent); }
-
-    .price-big-input {
-      width: 138px;
-      min-height: 44px;
+    .price-num-wrap {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      min-height: 48px;
+      padding: 0 10px 0 14px;
       border: 1.5px solid rgba(37, 99, 235, 0.22);
       border-radius: 11px;
       background: var(--surface-soft);
+    }
+    .price-num-wrap:focus-within {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .price-sign {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--accent);
+      flex-shrink: 0;
+      line-height: 1;
+      padding-right: 4px;
+    }
+
+    .price-big-input {
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      min-height: 44px;
+      border: none;
+      background: transparent;
       color: var(--accent-hover);
       font-family: inherit;
       font-size: 1.45rem;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
-      padding: 4px 10px;
+      padding: 4px 0;
+      outline: none;
     }
+    .price-big-input:focus-visible { outline: none; }
 
     .slider-col {
       display: flex;
@@ -490,11 +516,46 @@
     .slider-scale {
       display: flex;
       justify-content: space-between;
-      font-size: 0.73rem;
+      font-size: 13px;
       font-weight: 600;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
     }
+
+    .quick-fuel-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .quick-fuel-lbl {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .quick-fuel-seg {
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 11px;
+      background: #e8eef9;
+    }
+    .quick-fuel-btn {
+      min-height: 44px;
+      padding: 0 16px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .quick-fuel-btn.active { background: #fff; color: var(--accent-hover); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.1); }
 
     .controls-bottom {
       display: flex;
@@ -509,14 +570,14 @@
     .year-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; max-width: 100%; }
 
     .year-chip {
-      min-height: 36px;
-      padding: 0 11px;
+      min-height: 44px;
+      padding: 0 13px;
       border-radius: 999px;
       border: 1px solid var(--border-strong);
       background: var(--surface);
       color: var(--text-secondary);
       font-family: inherit;
-      font-size: 0.79rem;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       font-variant-numeric: tabular-nums;
@@ -525,8 +586,8 @@
     .year-chip.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
 
     .custom-year-input {
-      width: 86px;
-      min-height: 36px;
+      width: 92px;
+      min-height: 44px;
       padding: 4px 8px;
       border-radius: 9px;
       border: 1px solid var(--border-strong);
@@ -538,14 +599,14 @@
     }
 
     .adv-link-btn {
-      min-height: 36px;
-      padding: 0 10px;
+      min-height: 44px;
+      padding: 0 12px;
       border: none;
       border-radius: 9px;
       background: transparent;
       color: var(--accent-hover);
       font-family: inherit;
-      font-size: 0.82rem;
+      font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
@@ -564,8 +625,8 @@
 
     .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-    .field label, .field-label { font-size: 0.78rem; font-weight: 600; color: var(--text-secondary); display: flex; justify-content: space-between; gap: 6px; }
-    .label-hint { font-size: 0.72rem; font-weight: 500; color: var(--muted); }
+    .field label, .field-label { font-size: 13px; font-weight: 600; color: var(--text-secondary); display: flex; justify-content: space-between; gap: 6px; }
+    .label-hint { font-size: 13px; font-weight: 500; color: var(--muted); }
 
     input[type="text"],
     input[type="number"],
@@ -585,12 +646,12 @@
     input:disabled { background: #f1f5f9; color: var(--muted); }
 
     .segmented { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 3px; background: #f1f5f9; border-radius: 10px; }
-    .seg-btn { min-height: 38px; border: none; border-radius: 8px; background: transparent; color: var(--text-secondary); font-family: inherit; font-size: 0.77rem; font-weight: 600; cursor: pointer; }
+    .seg-btn { min-height: 44px; border: none; border-radius: 8px; background: transparent; color: var(--text-secondary); font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
     .seg-btn.active { background: #ffffff; color: var(--accent-hover); font-weight: 700; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08); }
 
     .repair-pills { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
-    .repair-pill { min-height: 44px; padding: 4px; border-radius: 9px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-secondary); font-family: inherit; font-size: 0.72rem; font-weight: 600; cursor: pointer; line-height: 1.2; }
-    .repair-pill strong { display: block; font-size: 0.67rem; color: var(--muted); font-weight: 500; }
+    .repair-pill { min-height: 44px; padding: 4px; border-radius: 9px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-secondary); font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; line-height: 1.2; }
+    .repair-pill strong { display: block; font-size: 13px; color: var(--muted); font-weight: 500; }
     .repair-pill.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-hover); font-weight: 700; }
 
     .checkbox-tile { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 11px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-soft); font-size: 0.81rem; color: var(--text-secondary); cursor: pointer; }
@@ -611,6 +672,22 @@
     .result-card.verdict-great_deal .result-top { background: linear-gradient(180deg, #f0fdf7 0%, #f5f9ff 100%); }
     .result-card.verdict-borderline .result-top { background: linear-gradient(180deg, #fffdf4 0%, #f5f9ff 100%); }
     .result-card.verdict-overpriced .result-top { background: linear-gradient(180deg, #fef6f6 0%, #f5f9ff 100%); }
+    .result-card.result-empty .result-top { background: #f8fafc !important; }
+    .result-card.result-empty { opacity: 0.92; border-style: dashed; border-color: var(--border-strong); }
+    .result-card.result-body-hidden .result-body { display: none; }
+    .demo-badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; background: var(--amber-soft); border: 1px solid var(--amber-border); color: var(--amber-text); font-size: 13px; font-weight: 700; white-space: nowrap; }
+    .spec-est-hint { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; background: #f1f5f9; border: 1px solid var(--border-strong); color: var(--muted); font-size: 13px; font-weight: 600; white-space: nowrap; }
+    .awaiting-price-box {
+      padding: 16px 14px;
+      border-radius: 12px;
+      border: 1px dashed #93c5fd;
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-size: 0.94rem;
+      font-weight: 700;
+      overflow-wrap: break-word;
+      word-break: normal;
+    }
 
     .result-meta-row {
       display: flex;
@@ -624,21 +701,21 @@
     .result-title-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
     .hero-vehicle { font-size: 1rem; font-weight: 700; color: var(--text); }
 
-    .verdict-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; background: #e2e8f0; color: #334155; }
+    .verdict-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; background: #e2e8f0; color: #334155; }
     .verdict-badge.great_deal { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
     .verdict-badge.borderline { background: var(--amber-soft); color: var(--amber-text); border: 1px solid var(--amber-border); }
     .verdict-badge.overpriced { background: var(--red-soft); color: var(--red); border: 1px solid var(--red-border); }
     .verdict-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 
-    .currency-toggle { display: inline-flex; padding: 3px; border-radius: 9px; background: #e8eef9; gap: 2px; }
-    .cur-btn { min-height: 32px; padding: 0 11px; border: none; border-radius: 7px; background: transparent; color: var(--text-secondary); font-family: inherit; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+    .currency-toggle { display: inline-flex; padding: 3px; border-radius: 10px; background: #e8eef9; gap: 2px; }
+    .cur-btn { min-height: 44px; padding: 0 13px; border: none; border-radius: 8px; background: transparent; color: var(--text-secondary); font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
     .cur-btn.active { background: #ffffff; color: var(--accent-hover); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.1); }
 
     .max-bid-banner { margin-bottom: 12px; padding: 10px 14px; border-radius: 12px; background: var(--accent-soft); border: 1px solid #bfdbfe; }
     .max-bid-banner.fail { background: var(--red-soft); border-color: var(--red-border); color: var(--red); }
-    .mb-lbl { font-size: 0.75rem; font-weight: 700; color: var(--accent-hover); }
+    .mb-lbl { font-size: 13px; font-weight: 700; color: var(--accent-hover); }
     .mb-val { font-size: 1.45rem; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
-    .mb-sub { font-size: 0.77rem; color: var(--muted); }
+    .mb-sub { font-size: 13px; color: var(--muted); }
 
     .hero-price-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 14px; }
     .hero-usd { font-size: 2.9rem; font-weight: 800; color: #1d4ed8; line-height: 1.08; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; }
@@ -655,16 +732,16 @@
     .hero-insight {
       margin-top: 11px; padding: 9px 12px; border-radius: 10px;
       background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a;
-      font-size: 0.8rem; font-weight: 600; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
     }
-    .btn-switch-2020 { min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--accent); background: #fff; color: var(--accent-hover); font-family: inherit; font-size: 0.78rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .btn-switch-2020 { min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--accent); background: #fff; color: var(--accent-hover); font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .btn-switch-2020:hover { background: #dbeafe; }
 
     .no-market-actions { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .btn-myauto-inline { min-height: 40px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--border-strong); background: #fff; color: var(--text); font-size: 0.79rem; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; }
+    .btn-myauto-inline { min-height: 44px; padding: 0 14px; border-radius: 9px; border: 1px solid var(--border-strong); background: #fff; color: var(--text); font-size: 13px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; }
     .inline-market-form { display: flex; gap: 6px; flex: 1; min-width: 210px; }
-    .inline-market-form input { min-height: 40px; }
-    .btn-inline-apply { min-height: 40px; padding: 0 13px; border: none; border-radius: 9px; background: var(--accent); color: #fff; font-family: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .inline-market-form input { min-height: 44px; }
+    .btn-inline-apply { min-height: 44px; padding: 0 14px; border: none; border-radius: 9px; background: var(--accent); color: #fff; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 
     .result-body { padding: 20px 26px 22px; display: flex; flex-direction: column; gap: 18px; }
 
@@ -685,12 +762,35 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .mini-stat-lbl { font-size: 0.74rem; color: var(--muted); font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+    .mini-stat-lbl { font-size: 13px; color: var(--muted); font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
     .mini-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
     .mini-stat-val { font-size: 0.96rem; font-weight: 800; color: var(--text); margin-top: 1px; }
 
     /* Big Emerald Broker CTA Button */
     .lead-cta-wrap { display: flex; flex-direction: column; gap: 10px; }
+
+    .lead-cta-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+    .lead-cta-buttons .btn-lead-toggle { flex: 1 1 230px; }
+    .btn-lead-whatsapp {
+      min-height: 52px;
+      padding: 0 18px;
+      border: 1.5px solid var(--cta);
+      border-radius: 13px;
+      background: #ffffff;
+      color: var(--cta);
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+    .btn-lead-whatsapp:hover { background: #ecfdf5; }
+    .lead-trust-line { margin: 0; font-size: 13px; color: var(--muted); text-align: center; line-height: 1.4; }
 
     .btn-lead-toggle {
       width: 100%;
@@ -719,7 +819,7 @@
     .channel-pill input { position: absolute; opacity: 0; pointer-events: none; }
     .channel-pill.active { border-color: var(--cta); background: #d1fae5; color: #065f46; font-weight: 700; }
     .hp-field { position: absolute !important; left: -9999px !important; width: 1px !important; height: 1px !important; overflow: hidden !important; }
-    .lead-consent { display: flex; align-items: flex-start; gap: 8px; font-size: 0.77rem; color: #065f46; cursor: pointer; line-height: 1.4; }
+    .lead-consent { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: #065f46; cursor: pointer; line-height: 1.4; }
     .lead-consent input { margin-top: 2px; width: 17px; height: 17px; accent-color: var(--cta); flex-shrink: 0; }
     .btn-lead-submit { min-height: 46px; border: none; border-radius: 10px; background: var(--cta); color: #fff; font-family: inherit; font-size: 0.92rem; font-weight: 700; cursor: pointer; }
     .lead-success { padding: 10px 13px; border-radius: 10px; background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; font-size: 0.84rem; font-weight: 700; display: flex; align-items: center; gap: 7px; }
@@ -735,14 +835,14 @@
     }
 
     .quiet-action {
-      min-height: 36px;
-      padding: 0 8px;
+      min-height: 44px;
+      padding: 0 10px;
       border: none;
       border-radius: 8px;
       background: transparent;
       color: var(--muted);
       font-family: inherit;
-      font-size: 0.81rem;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
@@ -795,27 +895,27 @@
     table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
     th, td { padding: 7px 6px; border-bottom: 1px solid var(--border); text-align: left; }
     th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    th { font-size: 0.74rem; color: var(--muted); }
-    tr.tbl-group td { background: var(--surface-soft); font-weight: 700; font-size: 0.76rem; color: var(--text-secondary); }
+    th { font-size: 13px; color: var(--muted); }
+    tr.tbl-group td { background: var(--surface-soft); font-weight: 700; font-size: 13px; color: var(--text-secondary); }
     tr.tbl-sub td { color: var(--muted); padding-left: 14px; }
     tr.tbl-total td { font-weight: 700; color: var(--text); }
     tr.tbl-repair td { background: var(--amber-soft); font-weight: 700; color: var(--amber-text); }
     tr.tbl-grand td { background: #eff6ff; font-weight: 800; color: var(--text); }
-    .cost-src-badge { display: inline-block; margin-left: 5px; padding: 1px 6px; border-radius: 999px; background: #f1f5f9; border: 1px solid var(--border-strong); color: var(--muted); font-size: 0.68rem; font-weight: 600; white-space: nowrap; }
+    .cost-src-badge { display: inline-block; margin-left: 5px; padding: 1px 6px; border-radius: 999px; background: #f1f5f9; border: 1px solid var(--border-strong); color: var(--muted); font-size: 13px; font-weight: 600; white-space: nowrap; }
 
     /* Reliability & Recalls */
     .rel-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-    .rel-badge { padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; border: 1px solid var(--border-strong); background: #f1f5f9; color: var(--text-secondary); }
+    .rel-badge { padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; border: 1px solid var(--border-strong); background: #f1f5f9; color: var(--text-secondary); }
     .rel-badge.high { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
     .rel-badge.mid { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber-text); }
     .rel-badge.warn { background: var(--red-soft); border-color: var(--red-border); color: var(--red); }
     .rel-list { margin: 0 0 10px; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 0.83rem; color: var(--text-secondary); }
     .rel-check { padding: 9px 11px; border-radius: 10px; background: var(--surface-soft); border: 1px solid var(--border); font-size: 0.81rem; color: var(--text); }
-    .recalls-box { margin-top: 10px; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface-soft); font-size: 0.8rem; }
+    .recalls-box { margin-top: 10px; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface-soft); font-size: 13px; }
     .recalls-box.clean { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
     .recalls-box.warn { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber-text); }
     .recalls-head { font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
-    .recalls-list { margin: 4px 0 0; padding-left: 18px; font-size: 0.77rem; }
+    .recalls-list { margin: 4px 0 0; padding-left: 18px; font-size: 13px; }
 
     /* AI Section */
     .ai-textarea { min-height: 78px; resize: vertical; }
@@ -828,7 +928,7 @@
     .photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .photo-remove { position: absolute; top: 2px; right: 2px; width: 20px; height: 20px; border-radius: 50%; border: none; background: rgba(15, 23, 42, 0.8); color: #fff; cursor: pointer; display: grid; place-items: center; padding: 0; }
     .ai-result { margin-top: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; max-width: 100%; }
-    .risk-badge { display: inline-flex; padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+    .risk-badge { display: inline-flex; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; }
     .risk-badge.low { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
     .risk-badge.medium { background: var(--amber-soft); color: var(--amber-text); border: 1px solid var(--amber-border); }
     .risk-badge.high { background: var(--red-soft); color: var(--red); border: 1px solid var(--red-border); }
@@ -837,32 +937,32 @@
     .ai-repair-bd-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
     .ai-repair-bd-head h4 { margin: 0; font-size: 0.82rem; font-weight: 700; }
     .ai-repair-bd-total { font-size: 0.92rem; font-weight: 800; color: var(--amber-text); font-variant-numeric: tabular-nums; }
-    .ai-repair-bd-scenarios { font-size: 0.76rem; color: var(--muted); font-variant-numeric: tabular-nums; overflow-wrap: break-word; word-break: normal; }
-    .ai-repair-row { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px dashed var(--border-strong); font-size: 0.8rem; min-width: 0; }
+    .ai-repair-bd-scenarios { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; overflow-wrap: break-word; word-break: normal; }
+    .ai-repair-row { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px dashed var(--border-strong); font-size: 13px; min-width: 0; }
     .ai-repair-row > span:first-child { min-width: 0; overflow-wrap: break-word; word-break: normal; }
     .ai-repair-row:last-child { border-bottom: none; }
     .ai-repair-price { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .ai-hidden-risks { background: var(--amber-soft); border: 1px solid var(--amber-border); border-radius: 9px; padding: 8px 10px; font-size: 0.78rem; color: var(--amber-text); }
+    .ai-hidden-risks { background: var(--amber-soft); border: 1px solid var(--amber-border); border-radius: 9px; padding: 8px 10px; font-size: 13px; color: var(--amber-text); }
     .ai-hidden-risks ul { margin: 3px 0 0; padding-left: 16px; }
     .ai-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .ai-box { padding: 10px 12px; border-radius: 10px; font-size: 0.8rem; }
+    .ai-box { padding: 10px 12px; border-radius: 10px; font-size: 0.84rem; }
     .ai-box.pros { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
     .ai-box.risks { background: var(--red-soft); border: 1px solid var(--red-border); color: #991b1b; }
-    .ai-box h4 { margin: 0 0 4px; font-size: 0.78rem; }
+    .ai-box h4 { margin: 0 0 4px; font-size: 13px; }
     .ai-box ul { margin: 0; padding-left: 16px; }
-    .ai-checklist { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 0.8rem; }
-    .ai-checklist h4 { margin: 0 0 4px; font-size: 0.78rem; }
+    .ai-checklist { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 0.84rem; }
+    .ai-checklist h4 { margin: 0 0 4px; font-size: 13px; }
     .ai-checklist ol { margin: 0; padding-left: 18px; }
-    .ai-photo-notes { display: flex; align-items: flex-start; gap: 7px; background: var(--amber-soft); border: 1px solid var(--amber-border); border-radius: 10px; padding: 9px 11px; font-size: 0.78rem; color: var(--amber-text); }
-    .ai-disclaimer { margin: 10px 0 0; font-size: 12px; color: #64748b; }
+    .ai-photo-notes { display: flex; align-items: flex-start; gap: 7px; background: var(--amber-soft); border: 1px solid var(--amber-border); border-radius: 10px; padding: 9px 11px; font-size: 13px; color: var(--amber-text); }
+    .ai-disclaimer { margin: 10px 0 0; font-size: 13px; color: #64748b; }
 
     /* History pill row (only when >= 2) */
     .history-card { padding: 12px 16px; }
-    .history-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 0.76rem; font-weight: 700; color: var(--muted); }
-    .history-clear { border: none; background: transparent; color: var(--muted); font-family: inherit; font-size: 0.75rem; font-weight: 600; cursor: pointer; }
+    .history-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 13px; font-weight: 700; color: var(--muted); }
+    .history-clear { min-height: 44px; padding: 0 10px; border: none; background: transparent; color: var(--muted); font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
     .history-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-    .history-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 6px 0 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-soft); font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); cursor: pointer; font-variant-numeric: tabular-nums; }
-    .history-chip button { border: none; background: transparent; color: var(--muted); cursor: pointer; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; padding: 0; }
+    .history-chip { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; padding: 0 4px 0 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-soft); font-size: 13px; font-weight: 600; color: var(--text-secondary); cursor: pointer; font-variant-numeric: tabular-nums; }
+    .history-chip button { border: none; background: transparent; color: var(--muted); cursor: pointer; min-width: 34px; min-height: 44px; display: grid; place-items: center; border-radius: 50%; padding: 0; }
 
     /* Wake-up skeleton */
     .wakeup-banner { display: flex; align-items: center; gap: 9px; padding: 9px 12px; border-radius: 10px; background: var(--accent-soft); border: 1px solid #93c5fd; color: #1e3a8a; font-size: 0.82rem; font-weight: 600; margin-bottom: 10px; }
@@ -874,15 +974,15 @@
     @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 
     /* Footer */
-    .site-footer { max-width: 1180px; width: 100%; margin: 8px auto 0; padding: 16px 20px 30px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; font-size: 0.77rem; color: var(--muted); }
-    .sources-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 12px; font-size: 0.74rem; }
+    .site-footer { max-width: 1180px; width: 100%; margin: 8px auto 0; padding: 16px 20px 30px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--muted); }
+    .sources-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 12px; font-size: 13px; }
     .source-item { display: inline-flex; align-items: center; gap: 5px; }
     .src-dot { width: 7px; height: 7px; border-radius: 50%; }
     .src-dot.official, .src-dot.live { background: #10b981; }
     .src-dot.estimated { background: var(--amber); }
     .footer-bottom { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
-    .footer-actions { display: flex; flex-wrap: wrap; gap: 6px 14px; }
-    .footer-link { border: none; background: transparent; color: var(--text-secondary); font-family: inherit; font-size: 0.77rem; font-weight: 600; cursor: pointer; padding: 2px 0; text-decoration: none; transition: color 0.15s; }
+    .footer-actions { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+    .footer-link { min-height: 44px; display: inline-flex; align-items: center; border: none; background: transparent; color: var(--text-secondary); font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; padding: 0 4px; text-decoration: none; transition: color 0.15s; }
     .footer-link:hover { color: var(--accent-hover); }
     .footer-link.accent { color: var(--accent); font-weight: 700; }
     .footer-link.accent:hover { color: #1e40af; }
@@ -898,7 +998,7 @@
     .modal-card.wide { max-width: 920px; }
     .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: #fff; z-index: 2; }
     .modal-head h2 { margin: 0; font-size: 1rem; font-weight: 800; }
-    .modal-close { width: 40px; height: 40px; border-radius: 9px; border: 1px solid var(--border); background: #fff; color: var(--text); font-size: 1.2rem; cursor: pointer; display: grid; place-items: center; }
+    .modal-close { width: 44px; height: 44px; min-width: 44px; min-height: 44px; border-radius: 9px; border: 1px solid var(--border); background: #fff; color: var(--text); font-size: 1.2rem; cursor: pointer; display: grid; place-items: center; }
     .modal-body { padding: 18px 20px; font-size: 0.86rem; color: var(--text-secondary); }
     .modal-body p { margin: 0 0 10px; }
 
@@ -906,10 +1006,10 @@
     .compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 12px; }
     .compare-car-card { border: 1px solid var(--border); border-radius: 12px; background: var(--surface-soft); padding: 14px; display: flex; flex-direction: column; gap: 8px; }
     .compare-car-card.best-card { border-color: var(--cta); background: #f0fdf4; }
-    .cmp-badge-best { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: var(--cta); color: #fff; font-size: 0.7rem; font-weight: 700; }
+    .cmp-badge-best { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: var(--cta); color: #fff; font-size: 13px; font-weight: 700; }
     .cmp-car-title { margin: 0; font-size: 0.96rem; font-weight: 800; color: var(--text); }
     .cmp-total-usd { font-size: 1.25rem; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
-    .cmp-row { display: flex; justify-content: space-between; gap: 8px; font-size: 0.8rem; border-bottom: 1px dashed var(--border); padding-bottom: 4px; font-variant-numeric: tabular-nums; }
+    .cmp-row { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; border-bottom: 1px dashed var(--border); padding-bottom: 4px; font-variant-numeric: tabular-nums; }
     .cmp-row-val.save { color: var(--cta); font-weight: 700; }
     .cmp-row-val.over { color: var(--red); font-weight: 700; }
     .cmp-card-actions { display: flex; gap: 8px; margin-top: auto; }
@@ -919,7 +1019,7 @@
     .rec-search-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
     .rec-textarea { min-height: 52px; }
     .rec-examples { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 12px; }
-    .chip-sm { min-height: 34px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--border-strong); background: #fff; color: var(--text-secondary); font-family: inherit; font-size: 0.77rem; font-weight: 600; cursor: pointer; }
+    .chip-sm { min-height: 44px; padding: 0 13px; border-radius: 999px; border: 1px solid var(--border-strong); background: #fff; color: var(--text-secondary); font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
     .rec-filters { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 10px; align-items: end; }
     .rec-budget-row { display: flex; align-items: center; gap: 10px; min-height: 44px; }
     .rec-budget-row input[type="range"] { flex: 1; accent-color: var(--accent); }
@@ -929,11 +1029,11 @@
     .rec-card { border: 1px solid var(--border); border-radius: 12px; background: var(--surface-soft); padding: 13px; display: flex; flex-direction: column; gap: 8px; }
     .rec-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .rec-card-title { margin: 0; font-size: 0.94rem; font-weight: 800; }
-    .rec-savings-pill { padding: 3px 8px; border-radius: 999px; background: #ecfdf5; color: #065f46; font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
-    .over-budget-pill { padding: 3px 8px; border-radius: 999px; background: var(--red-soft); color: var(--red); font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
+    .rec-savings-pill { padding: 3px 8px; border-radius: 999px; background: #ecfdf5; color: #065f46; font-size: 13px; font-weight: 700; white-space: nowrap; }
+    .over-budget-pill { padding: 3px 8px; border-radius: 999px; background: var(--red-soft); color: var(--red); font-size: 13px; font-weight: 700; white-space: nowrap; }
     .btn-open-calc { min-height: 44px; border: none; border-radius: 9px; background: var(--accent); color: #fff; font-family: inherit; font-weight: 700; cursor: pointer; margin-top: auto; }
     .closest-alt-banner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 11px 13px; border-radius: 10px; background: var(--amber-soft); border: 1px solid var(--amber-border); color: var(--amber-text); margin-top: 10px; }
-    .btn-bump-budget { min-height: 40px; padding: 0 13px; border: none; border-radius: 9px; background: var(--accent); color: #fff; font-family: inherit; font-weight: 700; cursor: pointer; }
+    .btn-bump-budget { min-height: 44px; padding: 0 14px; border: none; border-radius: 9px; background: var(--accent); color: #fff; font-family: inherit; font-weight: 700; cursor: pointer; }
     .btn-rec-go { min-height: 44px; padding: 0 16px; border: none; border-radius: 10px; background: var(--accent); color: #fff; font-family: inherit; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 
     /* Mobile Sticky Bar */
@@ -943,7 +1043,7 @@
       body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
       .hero-band { padding-bottom: 56px; }
       .topbar { padding: 11px 14px; flex-wrap: wrap; gap: 8px; }
-      .fx-badge { max-width: 100%; font-size: 0.72rem; }
+      .fx-badge { max-width: 100%; font-size: 13px; }
       .hero-center { margin-top: 16px; padding: 0 14px; max-width: 100%; }
       .hero-center h1 { font-size: 23px; }
       .hero-center p { font-size: 13.5px; margin-bottom: 16px; }
@@ -982,7 +1082,7 @@
         transform: translateY(115%); opacity: 0; pointer-events: none; transition: transform 0.22s ease, opacity 0.22s ease;
       }
       .mobile-sticky-bar.visible { transform: translateY(0); opacity: 1; pointer-events: auto; }
-      .mobile-sticky-lbl { font-size: 0.72rem; color: var(--muted); font-weight: 600; display: block; line-height: 1.1; }
+      .mobile-sticky-lbl { font-size: 13px; color: var(--muted); font-weight: 600; display: block; line-height: 1.1; }
       .mobile-sticky-total { font-size: 1.18rem; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
       .mobile-sticky-cta { min-height: 44px; padding: 0 15px; border: none; border-radius: 10px; background: var(--cta); color: #fff; font-family: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
     }
@@ -1111,6 +1211,15 @@
         </button>
       </div>
 
+      <div id="quickFuelRow" class="quick-fuel-row hidden" role="group" aria-label="საწვავის სწრაფი გადამრთველი">
+        <span class="quick-fuel-lbl">საწვავი:</span>
+        <div class="quick-fuel-seg">
+          <button type="button" class="quick-fuel-btn active" data-quick-fuel="petrol">ბენზინი</button>
+          <button type="button" class="quick-fuel-btn" data-quick-fuel="hybrid">ჰიბრიდი</button>
+        </div>
+        <span id="quickFuelEstHint" class="spec-est-hint hidden">სავარაუდო</span>
+      </div>
+
       <div id="formError" class="form-error" role="alert"></div>
 
       <!-- Collapsed Advanced Settings Drawer -->
@@ -1127,7 +1236,7 @@
         </div>
 
         <div class="field" style="margin-top:12px;">
-          <span class="field-label">საწვავის ტიპი</span>
+          <span class="field-label"><span>საწვავის ტიპი</span><span id="advSpecEstHint" class="spec-est-hint hidden">სავარაუდო</span></span>
           <div class="segmented" role="group" aria-label="საწვავის ტიპი">
             <button type="button" class="seg-btn active" data-fuel="petrol">ბენზინი</button>
             <button type="button" class="seg-btn" data-fuel="hybrid">ჰიბრიდი</button>
@@ -1205,6 +1314,8 @@
         <div class="result-meta-row">
           <div class="result-title-wrap">
             <span id="heroVehicle" class="hero-vehicle">2022 Toyota Camry · ბენზინი</span>
+            <span id="demoBadge" class="demo-badge">მაგალითი</span>
+            <span id="specEstHint" class="spec-est-hint hidden">სავარაუდო</span>
             <span id="verdictBadge" class="verdict-badge"><span class="verdict-dot" aria-hidden="true"></span><span>ითვლის...</span></span>
           </div>
           <div class="currency-toggle" role="group" aria-label="ვალუტა">
@@ -1224,6 +1335,8 @@
           <div class="skeleton-line md"></div>
         </div>
 
+        <div id="awaitingPriceBox" class="awaiting-price-box hidden" role="status"></div>
+
         <div id="heroNumbersWrap">
           <div class="hero-price-row">
             <span id="heroUsd" class="hero-usd">—</span>
@@ -1231,7 +1344,7 @@
           </div>
           <p class="hero-one-line" id="heroSummaryLine">რემონტის გარეშე: <strong id="heroLanded">—</strong> <span id="redLineInline"></span></p>
           <p id="verdictText" class="verdict-sub-line">მიმდინარეობს ხარჯების დათვლა...</p>
-          <p id="salvageCompareNote" class="verdict-sub-line hidden" style="font-size:0.74rem;">შედარება მოცემულია სუფთა/აღდგენილი მანქანების ფასთან — Salvage ისტორია გასაყიდ ფასს ამცირებს.</p>
+          <p id="salvageCompareNote" class="verdict-sub-line hidden" style="font-size:13px;">შედარება მოცემულია სუფთა/აღდგენილი მანქანების ფასთან — Salvage ისტორია გასაყიდ ფასს ამცირებს.</p>
         </div>
 
         <div id="heroInsight" class="hero-insight hidden"></div>
@@ -1245,9 +1358,9 @@
         </div>
       </div>
 
-      <div class="result-body">
+      <div id="resultBody" class="result-body">
         <!-- 2) One clean colored bar + 4 compact numbers -->
-        <div>
+        <div id="breakdownWrap">
           <div class="stacked-bar" aria-label="ხარჯების განაწილება">
             <div id="barCar" class="seg car" style="width: 50%;" title="მანქანა"></div>
             <div id="barShip" class="seg ship" style="width: 20%;" title="გზა"></div>
@@ -1262,12 +1375,19 @@
           </div>
         </div>
 
-        <!-- 3) One bold emerald broker CTA + quiet action links -->
+        <!-- 3) One bold emerald broker CTA + WhatsApp quick button + trust line -->
         <div id="leadCtaCard" class="lead-cta-wrap">
-          <button id="leadToggleBtn" type="button" class="btn-lead-toggle" aria-expanded="false">
-            <span>მიიღე ზუსტი შეთავაზება ბროკერისგან</span>
-            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-          </button>
+          <div class="lead-cta-buttons">
+            <button id="leadToggleBtn" type="button" class="btn-lead-toggle" aria-expanded="false">
+              <span>მიიღე ზუსტი შეთავაზება ბროკერისგან</span>
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+            <a id="leadWhatsappBtn" class="btn-lead-whatsapp hidden" href="https://wa.me/" target="_blank" rel="noopener noreferrer">
+              <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+              <span>WhatsApp-ზე მოწერა</span>
+            </a>
+          </div>
+          <p class="lead-trust-line">უფასოა • პარტნიორი ბროკერი დაგიკავშირდება სამუშაო საათებში ზუსტი გაანგარიშებით</p>
 
           <form id="leadForm" class="lead-form hidden" novalidate>
             <div class="lead-fields-row">
@@ -1550,6 +1670,7 @@
 
   <script>
     const POPULAR_CHIP_IDS = ["toyota-camry", "toyota-prius", "toyota-rav4", "honda-civic", "hyundai-elantra"];
+    const DUAL_FUEL_MODELS = ["camry", "rav4", "fusion", "escape"];
     const FUEL_LABELS = { petrol: "ბენზინი", hybrid: "ჰიბრიდი", diesel: "დიზელი", electric: "ელექტრო" };
     const BUYER_PROFILE_LABELS_KA = {
       "Standard (Secured Funds)": "სტანდარტული — დაცული (Secured)",
@@ -1589,6 +1710,8 @@
       damage_type: "front_end", useDamageEstimate: true, displayCurrency: "usd",
       buyerProfilesCatalog: { copart: [], iaai: [] }, lastResult: null, lastMaxBid: null,
       savedBidUsd: 9500, savedBudgetUsd: 14000,
+      lastLotUrl: null, lastVin: null, whatsappNumber: null,
+      isDemoState: true, fuelEngineSource: "manual",
       aiImages: [], presets: [], defaultFx: 2.59, defaultFxSource: "nbg",
       debounceTimer: null, leadCtaInView: false, calcSeq: 0, aiSeq: 0,
     };
@@ -1670,16 +1793,99 @@
       for (const p of list) { const o = document.createElement("option"); o.value = p.value; o.textContent = BUYER_PROFILE_LABELS_KA[p.label] || p.label; sel.appendChild(o); }
       if (list.some((p) => p.value === cur)) sel.value = cur; else if (list.length) sel.value = list[0].value;
     }
+    function isDualFuelModel(model) {
+      const m = String(model || "").trim().toLowerCase();
+      return DUAL_FUEL_MODELS.some((k) => m === k || m.startsWith(`${k} `) || m.includes(k));
+    }
+    function updateQuickFuelUI() {
+      const row = $("quickFuelRow");
+      if (!row) return;
+      const show = isDualFuelModel(state.model);
+      row.classList.toggle("hidden", !show);
+      row.querySelectorAll(".quick-fuel-btn").forEach((b) => b.classList.toggle("active", b.dataset.quickFuel === state.fuel_type));
+      const isEst = state.fuelEngineSource === "catalog";
+      if ($("quickFuelEstHint")) $("quickFuelEstHint").classList.toggle("hidden", !isEst);
+      if ($("advSpecEstHint")) $("advSpecEstHint").classList.toggle("hidden", !isEst);
+      if ($("specEstHint")) $("specEstHint").classList.toggle("hidden", !isEst);
+    }
+    function setDemoState(isDemo) {
+      state.isDemoState = Boolean(isDemo);
+      if ($("demoBadge")) $("demoBadge").classList.toggle("hidden", !state.isDemoState);
+    }
+    function updateWhatsappLeadBtn() {
+      const btn = $("leadWhatsappBtn");
+      if (!btn) return;
+      if (!state.whatsappNumber) { btn.classList.add("hidden"); return; }
+      const d = state.lastResult;
+      const carLbl = [d ? d.customs.model_year : $("model_year").value, state.make, state.model].filter(Boolean).join(" ").trim() || "ავტომობილი";
+      const bid = state.calcMode === "bid" ? $("hammer_price_usd").value : (state.lastMaxBid ? Math.round(state.lastMaxBid.max_auction_bid_usd) : "");
+      const lines = [
+        `გამარჯობა! მინდა ზუსტი ფასი:`,
+        `მანქანა: ${carLbl}`,
+      ];
+      if (bid) lines.push(`ბიდი: $${Number(bid).toLocaleString("en-US")}`);
+      if (d) lines.push(`სავარაუდო ჯამი: ${fmtUsd(d.all_in_total.mid.usd)} (${fmtGel(d.all_in_total.mid.gel)})`);
+      if (state.lastLotUrl) lines.push(`ლოტის ბმული: ${state.lastLotUrl}`);
+      else if (state.lastVin) lines.push(`VIN: ${state.lastVin}`);
+      btn.href = `https://wa.me/${state.whatsappNumber}?text=${encodeURIComponent(lines.join("\n"))}`;
+      btn.classList.remove("hidden");
+    }
     function setFuel(fuel) {
       state.fuel_type = fuel;
       document.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.fuel === fuel));
       const el = $("engine_liters");
       if (fuel === "electric") { el.value = "0"; el.disabled = true; $("engineCcHint").textContent = "ელექტრო (0 სმ³)"; }
       else { el.disabled = false; if (Number(el.value) <= 0) el.value = "2.0"; $("engineCcHint").textContent = `${Math.round(Number(el.value) * 1000)} სმ³`; }
+      updateQuickFuelUI();
     }
     function setDamageType(dt) {
       state.damage_type = dt; state.useDamageEstimate = true;
       document.querySelectorAll(".repair-pill").forEach((b) => b.classList.toggle("active", b.dataset.damage === dt));
+    }
+    function normalizeSourceLayer(raw, hasVehicle) {
+      if (!hasVehicle) return "failed";
+      const s = String(raw || "").trim().toLowerCase();
+      if (s === "copart_live") return "copart_live";
+      if (s === "nhtsa_vin" || s === "vin_nhtsa") return "vin_nhtsa";
+      if (s === "catalog_fallback" || s === "catalog") return "catalog";
+      if (s === "url_only" || s === "slug") return "slug";
+      if (s === "text_damage") return "text_damage";
+      return "failed";
+    }
+    function setAwaitingPriceState(message, opts = {}) {
+      state.lastResult = null;
+      state.lastMaxBid = null;
+      const card = $("heroCard");
+      card.classList.remove("loading", "verdict-great_deal", "verdict-borderline", "verdict-overpriced");
+      card.classList.toggle("result-empty", Boolean(opts.dimCard));
+      card.classList.add("result-body-hidden");
+      if (opts.vehicleLabel !== undefined) $("heroVehicle").textContent = opts.vehicleLabel;
+      const badge = $("verdictBadge");
+      badge.className = "verdict-badge no_market_data";
+      badge.innerHTML = "";
+      const vd = document.createElement("span"); vd.className = "verdict-dot";
+      const vt = document.createElement("span"); vt.textContent = opts.badgeText || "ფასი საჭიროა";
+      badge.append(vd, vt);
+      $("heroNumbersWrap").classList.add("hidden");
+      $("breakdownWrap").classList.add("hidden");
+      $("leadCtaCard").classList.add("hidden");
+      $("maxBidBanner").classList.add("hidden");
+      $("heroInsight").classList.add("hidden");
+      $("noMarketActions").classList.add("hidden");
+      $("salvageCompareNote").classList.add("hidden");
+      const box = $("awaitingPriceBox");
+      box.textContent = message;
+      box.classList.remove("hidden");
+      updateWhatsappLeadBtn();
+      updateMobileSticky();
+      updateCompareUI();
+    }
+    function restoreResultVisibility() {
+      $("heroCard").classList.remove("result-empty", "result-body-hidden");
+      $("awaitingPriceBox").classList.add("hidden");
+      $("heroNumbersWrap").classList.remove("hidden");
+      $("breakdownWrap").classList.remove("hidden");
+      $("leadCtaCard").classList.remove("hidden");
     }
     function clearStaleResult() {
       state.lastResult = null;
@@ -1691,10 +1897,15 @@
       $("verdictText").textContent = "შეასწორეთ ფასი ან ბიუჯეტი გამოსათვლელად.";
       $("verdictText").className = "verdict-sub-line";
       $("maxBidBanner").classList.add("hidden");
+      $("heroCard").classList.add("result-body-hidden");
+      $("leadCtaCard").classList.add("hidden");
+      $("breakdownWrap").classList.add("hidden");
+      updateWhatsappLeadBtn();
       updateMobileSticky();
       updateCompareUI();
     }
     function toggleMaxBidMode() {
+      setDemoState(false);
       const curVal = Number($("hammer_price_usd").value);
       if (Number.isFinite(curVal) && curVal > 0) {
         if (state.calcMode === "max_bid") state.savedBudgetUsd = curVal;
@@ -1740,9 +1951,12 @@
       document.querySelectorAll(".hero-chip").forEach((c) => c.classList.remove("active"));
       if (mr) mr.value = dropMatch && [...mr.options].some((o) => o.value === dropMatch.id) ? dropMatch.id : "";
     }
-    function applyPreset(p) {
+    function applyPreset(p, opts = {}) {
       if (!p) return;
       state.make = p.make; state.model = p.model;
+      state.lastLotUrl = null; state.lastVin = null;
+      state.fuelEngineSource = "manual";
+      setDemoState(Boolean(opts.isDemo));
       $("model_year").value = p.model_year; syncYearChips(p.model_year);
       setFuel(p.fuel_type); if (p.fuel_type !== "electric") { $("engine_liters").value = (p.engine_cc / 1000).toFixed(1); $("engineCcHint").textContent = `${p.engine_cc} სმ³`; }
       $("vehicle_size").value = p.vehicle_size; $("auction").value = p.auction; syncBuyerProfileOptions();
@@ -1753,6 +1967,7 @@
       $("airbags_deployed").checked = false; $("custom_market_price_usd").value = ""; $("title_type").value = "salvage"; $("steering").value = "lhd"; $("is_inoperable").checked = false;
       renderSmartPhotos([]);
       syncModelSelection(p.make, p.model);
+      updateQuickFuelUI();
       return runCalc(true);
     }
     function setupAcc(accId, btnId) {
@@ -1817,6 +2032,9 @@
       setIconText($("compareAddBtn"), ex ? SVG.check : SVG.compare, ex ? "შედარებაშია" : "შედარება");
     }
     function loadCar(it) {
+      setDemoState(false);
+      state.fuelEngineSource = "manual";
+      state.lastLotUrl = null; state.lastVin = null;
       state.make = it.make || ""; state.model = it.model || "";
       syncModelSelection(state.make, state.model);
       $("model_year").value = it.year; syncYearChips(it.year); setFuel(it.fuel || "petrol");
@@ -1923,6 +2141,7 @@
     }
 
     function renderResult(data) {
+      restoreResultVisibility();
       state.lastResult = data;
       const fx = Number(data.usd_to_gel_rate), isGel = state.displayCurrency === "gel";
       const toGel = (u) => Number(u) * fx, toUsd = (g) => Number(g) / fx, mc = data.market_comparison;
@@ -2010,6 +2229,8 @@
         scheduleRecalls(state.make, state.model, cu.model_year);
       }
 
+      updateQuickFuelUI();
+      updateWhatsappLeadBtn();
       updateMobileSticky(); updateCompareUI();
     }
 
@@ -2077,35 +2298,77 @@
       const b = $("smartBtn"); b.disabled = true; b.textContent = "ითვლის...";
       try {
         const r = await fetch("/api/smart-fill", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ input_text: inp }) });
-        const d = await r.json(); if (!r.ok || !d.ok) { showSmartPill(d.detail || d.error || "ვერ ამოიცნო.", false); return; }
+        const d = await r.json();
+        if (!r.ok || !d.ok) {
+          trackEvent("smart_fill", { source_layer: "failed", ok: false });
+          renderSmartPhotos([]);
+          clearAiResult();
+          if ($("aiEmptyState")) $("aiEmptyState").classList.remove("hidden");
+          setAwaitingPriceState("ბმულიდან მანქანა ვერ ამოიცნო — აირჩიე მოდელი ქვემოდან ან ჩასვი VIN კოდი", { dimCard: true, vehicleLabel: "მანქანა არ არის არჩეული", badgeText: "ვერ ამოიცნო" });
+          showSmartPill(d.detail || d.error || "ბმულიდან მანქანა ვერ ამოიცნო — აირჩიე მოდელი ქვემოდან ან ჩასვი VIN კოდი", false);
+          return;
+        }
         const f = d.fields || {};
         const hasVehicle = Boolean(f.make || f.model);
+        const srcLayer = normalizeSourceLayer(d.source_layer, hasVehicle);
+        trackEvent("smart_fill", { source_layer: srcLayer, ok: hasVehicle });
         if (!hasVehicle) {
+          state.lastLotUrl = null; state.lastVin = null; state.fuelEngineSource = "manual"; setDemoState(false); updateQuickFuelUI();
           renderSmartPhotos([]);
+          $("aiNotesInput").value = "";
+          clearAiResult();
+          if ($("aiEmptyState")) $("aiEmptyState").classList.remove("hidden");
+          $("recallsBox").classList.add("hidden");
+          setAwaitingPriceState("ბმულიდან მანქანა ვერ ამოიცნო — აირჩიე მოდელი ქვემოდან ან ჩასვი VIN კოდი", { dimCard: true, vehicleLabel: "მანქანა არ არის არჩეული", badgeText: "ვერ ამოიცნო" });
           showSmartPill("ბმულიდან მანქანა ვერ ამოიცნო — აირჩიე მოდელი ქვემოდან ან ჩასვი VIN კოდი", false);
           if ($("presetSelect")) $("presetSelect").focus();
           return;
         }
+        setDemoState(false);
+        state.lastLotUrl = /^https?:\/\//i.test(inp) ? inp : ((d.parsed_url && d.parsed_url.raw_url) || null);
+        state.lastVin = (d.vin || (f.vin) || (/^[A-HJ-NPR-Z0-9]{17}$/i.test(inp) ? inp.toUpperCase() : null)) || null;
+        state.fuelEngineSource = (srcLayer === "catalog" || srcLayer === "slug") ? "catalog" : (srcLayer === "copart_live" || srcLayer === "vin_nhtsa" ? "live" : "manual");
         if (f.make) state.make = f.make; if (f.model) state.model = f.model;
         syncModelSelection(state.make, state.model);
         if (f.year) { $("model_year").value = f.year; syncYearChips(f.year); }
         if (f.fuel_type) setFuel(f.fuel_type);
-        if (typeof f.engine_cc === "number" && f.fuel_type !== "electric") $("engine_liters").value = (f.engine_cc / 1000).toFixed(1);
+        if (typeof f.engine_cc === "number" && f.fuel_type !== "electric") { $("engine_liters").value = (f.engine_cc / 1000).toFixed(1); $("engineCcHint").textContent = `${f.engine_cc} სმ³`; }
+        updateQuickFuelUI();
         if (f.vehicle_size) $("vehicle_size").value = f.vehicle_size;
         if (f.auction) { $("auction").value = f.auction; syncBuyerProfileOptions(); }
         if (f.title_type) $("title_type").value = f.title_type;
         if (f.state && [...$("origin_state").options].some((o) => o.value === f.state)) $("origin_state").value = f.state;
-        if (typeof f.hammer_price_usd === "number" && f.hammer_price_usd >= 500) {
-          state.savedBidUsd = Math.round(f.hammer_price_usd);
-          if (state.calcMode === "bid") { $("hammer_price_usd").value = state.savedBidUsd; syncPriceSlider(f.hammer_price_usd); }
-        }
         if (typeof f.repair_mid_usd === "number") { $("repair_mid_usd").value = f.repair_mid_usd; const mp = { light: "minor_cosmetic", medium: "front_end", severe: "heavy_structural" }; if (f.damage_severity && mp[f.damage_severity]) setDamageType(mp[f.damage_severity]); }
         $("aiNotesInput").value = f.primary_damage || "";
+        clearAiResult();
+        if ($("aiEmptyState")) $("aiEmptyState").classList.remove("hidden");
+        if ($("aiStatusPill")) $("aiStatusPill").textContent = "მზადაა";
         renderSmartPhotos(d.photo_urls || []);
         const lbl = [f.year, f.make, f.model].filter(Boolean).join(" ");
-        showSmartPill(`ამოიცნო: ${lbl}${f.state ? ` · ${f.state}` : ""}${!(f.hammer_price_usd >= 500) ? " — დააზუსტე აუქციონის ფასი" : ""}`, true);
-        await runCalc(true); handleAi();
-      } catch (e) { showSmartPill("სერვერთან დაკავშირება ვერ მოხერხდა.", false); }
+        const hasPrice = typeof f.hammer_price_usd === "number" && f.hammer_price_usd >= 500;
+        if (!hasPrice) {
+          if (state.calcMode === "max_bid") {
+            state.calcMode = "bid";
+            $("modeMaxBidBtn").classList.remove("active");
+            $("priceFieldLabel").textContent = "აუქციონის ფასი";
+            const sl = $("priceRangeSlider"), pInp = $("hammer_price_usd");
+            sl.min = "2000"; sl.max = "25000"; pInp.min = "500"; pInp.max = "150000";
+            $("sliderMinLbl").textContent = "$2,000"; $("sliderMaxLbl").textContent = "$25,000";
+          }
+          $("hammer_price_usd").value = "";
+          setAwaitingPriceState("შეიყვანე აუქციონის ფასი, რომ დაითვალოს ჯამი და ვერდიქტი", { vehicleLabel: lbl, badgeText: "ფასი საჭიროა" });
+          showSmartPill(`ამოიცნო: ${lbl}${f.state ? ` · ${f.state}` : ""} — შეიყვანე აუქციონის ფასი`, true);
+          $("hammer_price_usd").focus();
+          return;
+        }
+        state.savedBidUsd = Math.round(f.hammer_price_usd);
+        if (state.calcMode === "bid") { $("hammer_price_usd").value = state.savedBidUsd; syncPriceSlider(f.hammer_price_usd); }
+        showSmartPill(`ამოიცნო: ${lbl}${f.state ? ` · ${f.state}` : ""}`, true);
+        await runCalc(true);
+      } catch (e) {
+        trackEvent("smart_fill", { source_layer: "failed", ok: false });
+        showSmartPill("სერვერთან დაკავშირება ვერ მოხერხდა.", false);
+      }
       finally { b.disabled = false; setIconText(b, SVG.search, "შემოწმება"); }
     }
 
@@ -2248,29 +2511,38 @@
       $("smartInput").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); handleSmartFill(); } });
       $("modeMaxBidBtn").addEventListener("click", toggleMaxBidMode);
       $("priceRangeSlider").addEventListener("input", () => {
+        setDemoState(false);
         const v = Number($("priceRangeSlider").value);
         $("hammer_price_usd").value = v;
         if (state.calcMode === "max_bid") state.savedBudgetUsd = v; else state.savedBidUsd = v;
         scheduleCalc(120);
       });
       $("hammer_price_usd").addEventListener("input", () => {
+        setDemoState(false);
         const v = Number($("hammer_price_usd").value);
         if (Number.isFinite(v) && v > 0) {
           if (state.calcMode === "max_bid") state.savedBudgetUsd = v; else state.savedBidUsd = v;
         }
         syncPriceSlider($("hammer_price_usd").value); scheduleCalc(120);
       });
+      document.querySelectorAll(".quick-fuel-btn").forEach((btn) => btn.addEventListener("click", () => {
+        setDemoState(false);
+        state.fuelEngineSource = "manual";
+        setFuel(btn.dataset.quickFuel);
+        scheduleCalc(80);
+      }));
       document.querySelectorAll(".year-chip").forEach((c) => c.addEventListener("click", () => {
+        setDemoState(false);
         if (c.dataset.year === "other") { syncYearChips("other"); $("model_year").focus(); return; }
         $("model_year").value = c.dataset.year; syncYearChips(c.dataset.year); scheduleCalc(120);
       }));
-      $("model_year").addEventListener("input", () => { syncYearChips($("model_year").value); scheduleCalc(120); });
-      $("engine_liters").addEventListener("input", () => { $("engineCcHint").textContent = `${Math.round(Number($("engine_liters").value) * 1000)} სმ³`; scheduleCalc(); });
-      $("repair_mid_usd").addEventListener("input", () => { state.useDamageEstimate = false; scheduleCalc(); });
-      $("airbags_deployed").addEventListener("change", () => { state.useDamageEstimate = true; scheduleCalc(); });
-      $("auction").addEventListener("change", () => { syncBuyerProfileOptions(); scheduleCalc(); });
+      $("model_year").addEventListener("input", () => { setDemoState(false); syncYearChips($("model_year").value); scheduleCalc(120); });
+      $("engine_liters").addEventListener("input", () => { setDemoState(false); state.fuelEngineSource = "manual"; updateQuickFuelUI(); $("engineCcHint").textContent = `${Math.round(Number($("engine_liters").value) * 1000)} სმ³`; scheduleCalc(); });
+      $("repair_mid_usd").addEventListener("input", () => { setDemoState(false); state.useDamageEstimate = false; scheduleCalc(); });
+      $("airbags_deployed").addEventListener("change", () => { setDemoState(false); state.useDamageEstimate = true; scheduleCalc(); });
+      $("auction").addEventListener("change", () => { setDemoState(false); syncBuyerProfileOptions(); scheduleCalc(); });
       $("presetSelect").addEventListener("change", (e) => { const p = state.presets.find((x) => x.id === e.target.value); if (p) applyPreset(p); });
-      document.querySelectorAll(".seg-btn").forEach((b) => b.addEventListener("click", () => { setFuel(b.dataset.fuel); scheduleCalc(); }));
+      document.querySelectorAll(".seg-btn").forEach((b) => b.addEventListener("click", () => { setDemoState(false); state.fuelEngineSource = "manual"; setFuel(b.dataset.fuel); scheduleCalc(); }));
       document.querySelectorAll(".repair-pill").forEach((b) => b.addEventListener("click", () => { setDamageType(b.dataset.damage); scheduleCalc(); }));
       document.querySelectorAll(".cur-btn").forEach((b) => b.addEventListener("click", () => {
         state.displayCurrency = b.dataset.currency;
@@ -2317,7 +2589,7 @@
         const b = $("leadSubmitBtn"); b.disabled = true; b.textContent = "იგზავნება...";
         const ch = (document.querySelector('input[name="leadChannel"]:checked') || {}).value || "whatsapp", lr = state.lastResult;
         try {
-          const r = await fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: nm, phone: ph, contact_channel: ch, website: $("leadWebsite").value, consent_accepted: cons, make: state.make, model: state.model, year: Number($("model_year").value) || null, engine_cc: state.fuel_type === "electric" ? 0 : Math.round(Number($("engine_liters").value) * 1000), fuel_type: state.fuel_type, auction: $("auction").value, bid_usd: state.calcMode === "bid" ? Number(state.savedBidUsd) : (state.lastMaxBid ? state.lastMaxBid.max_auction_bid_usd : null), target_budget_usd: state.calcMode === "max_bid" ? Number(state.savedBudgetUsd) : null, estimated_total_usd: lr ? lr.all_in_total.mid.usd : null, us_state: $("origin_state").value }) });
+          const r = await fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: nm, phone: ph, contact_channel: ch, website: $("leadWebsite").value, consent_accepted: cons, make: state.make, model: state.model, year: Number($("model_year").value) || null, engine_cc: state.fuel_type === "electric" ? 0 : Math.round(Number($("engine_liters").value) * 1000), fuel_type: state.fuel_type, auction: $("auction").value, bid_usd: state.calcMode === "bid" ? Number(state.savedBidUsd) : (state.lastMaxBid ? state.lastMaxBid.max_auction_bid_usd : null), target_budget_usd: state.calcMode === "max_bid" ? Number(state.savedBudgetUsd) : null, estimated_total_usd: lr ? lr.all_in_total.mid.usd : null, us_state: $("origin_state").value, lot_url: state.lastLotUrl || null, vin: state.lastVin || null }) });
           const d = await r.json(); if (!r.ok) { err.textContent = Array.isArray(d.detail) ? "შეამოწმეთ სახელი, ტელეფონის ნომერი და თანხმობა." : (d.detail || "შეამოწმეთ მონაცემები"); err.classList.add("show"); return; }
           setIconText(ok, SVG.check, d.message || "მოთხოვნა მიღებულია."); ok.classList.remove("hidden"); trackEvent("lead_submitted", { contact_channel: ch });
           $("leadForm").reset(); $("leadForm").classList.add("hidden"); $("leadToggleBtn").setAttribute("aria-expanded", "false");
@@ -2337,7 +2609,7 @@
       document.addEventListener("paste", (ev) => {
         const it = ev.clipboardData && Array.from(ev.clipboardData.items || []).find((x) => x.kind === "file" && ["image/jpeg", "image/png", "image/webp"].includes(x.type));
         if (!it) return; const f = it.getAsFile(); if (!f || f.size > 4 * 1024 * 1024 || state.aiImages.length >= 3) return;
-        const r = new FileReader(); r.onload = () => { state.aiImages.push({ mime_type: f.type, data_base64: String(r.result), preview_url: String(r.result) }); renderStrip(); $("aiExtraDrawer").classList.add("open"); $("aiExtraToggle").setAttribute("aria-expanded", "true"); showToast(`ჩასმულია ფოტო (${state.aiImages.length}/3)`); handleAi(); }; r.readAsDataURL(f);
+        const r = new FileReader(); r.onload = () => { state.aiImages.push({ mime_type: f.type, data_base64: String(r.result), preview_url: String(r.result) }); renderStrip(); $("aiExtraDrawer").classList.add("open"); $("aiExtraToggle").setAttribute("aria-expanded", "true"); showToast(`ჩასმულია ფოტო (${state.aiImages.length}/3) — დააჭირე AI ანალიზის მიღებას`); }; r.readAsDataURL(f);
       });
 
       $("privacyOpenBtn").addEventListener("click", () => $("privacyModal").classList.remove("hidden"));
@@ -2369,6 +2641,8 @@
         stop(); setCalcWakeup(false);
         const opts = await oR.json(), pre = await pR.json();
         state.defaultFx = Number(opts.default_usd_to_gel_rate || 2.59); state.defaultFxSource = opts.rate_source || "nbg";
+        state.whatsappNumber = opts.whatsapp_number || null;
+        updateWhatsappLeadBtn();
         $("usd_to_gel_rate").placeholder = `ავტო (${state.defaultFx.toFixed(2)} NBG)`;
         updateNbgBadge(state.defaultFx, state.defaultFxSource);
         state.buyerProfilesCatalog = opts.buyer_profiles || { copart: [], iaai: [] }; syncBuyerProfileOptions();
@@ -2380,7 +2654,7 @@
         for (const id of POPULAR_CHIP_IDS) { const p = byId.get(id); if (!p) continue; const b = document.createElement("button"); b.type = "button"; b.className = "hero-chip"; b.dataset.id = p.id; b.textContent = p.model; b.addEventListener("click", () => { mr.value = ""; applyPreset(p); }); ch.appendChild(b); }
         for (const p of state.presets) { if (POPULAR_CHIP_IDS.includes(p.id)) continue; const o = document.createElement("option"); o.value = p.id; o.textContent = `${p.label} (${p.model_year})`; mr.appendChild(o); }
         renderHist(); updateCompareUI(); trackEvent("page_view");
-        if (applyQueryParams()) { syncModelSelection(state.make, state.model); await runCalc(true); } else { const camry = byId.get("toyota-camry"); if (camry) await applyPreset(camry); else await runCalc(true); }
+        if (applyQueryParams()) { setDemoState(false); syncModelSelection(state.make, state.model); await runCalc(true); } else { const camry = byId.get("toyota-camry"); if (camry) await applyPreset(camry, { isDemo: true }); else await runCalc(true); }
       } catch (e) { stop(); setCalcWakeup(false); showFormError("სერვერთან დაკავშირება ვერ მოხერხდა."); }
     }
     init();

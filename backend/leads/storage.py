@@ -34,6 +34,7 @@ CONTACT_CHANNEL_LABELS: dict[str, str] = {
 
 ANALYTICS_EVENTS_ALLOWLIST: tuple[str, ...] = (
     "page_view",
+    "smart_fill",
     "calculate_success",
     "max_bid_success",
     "recommend_success",
@@ -140,6 +141,8 @@ def init_leads_db(db_path: Path | str | None = None) -> Path:
                 target_budget_usd REAL,
                 estimated_total_usd REAL,
                 us_state TEXT,
+                lot_url TEXT,
+                vin TEXT,
                 consent_accepted INTEGER NOT NULL,
                 client_ip TEXT
             )
@@ -150,6 +153,10 @@ def init_leads_db(db_path: Path | str | None = None) -> Path:
             conn.execute(
                 "ALTER TABLE leads ADD COLUMN contact_channel TEXT NOT NULL DEFAULT 'whatsapp'"
             )
+        if "lot_url" not in columns:
+            conn.execute("ALTER TABLE leads ADD COLUMN lot_url TEXT")
+        if "vin" not in columns:
+            conn.execute("ALTER TABLE leads ADD COLUMN vin TEXT")
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS analytics_events (
@@ -191,8 +198,8 @@ def save_lead(
                 created_at, name, phone, comment, contact_channel,
                 make, model, year, engine_cc, fuel_type,
                 auction, bid_usd, target_budget_usd, estimated_total_usd,
-                us_state, consent_accepted, client_ip
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                us_state, lot_url, vin, consent_accepted, client_ip
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 created_at,
@@ -210,6 +217,8 @@ def save_lead(
                 data.get("target_budget_usd"),
                 data.get("estimated_total_usd"),
                 data.get("us_state") or None,
+                data.get("lot_url") or None,
+                data.get("vin") or None,
                 consent_int,
                 data.get("client_ip") or None,
             ),
@@ -234,6 +243,8 @@ def save_lead(
         "target_budget_usd": data.get("target_budget_usd"),
         "estimated_total_usd": data.get("estimated_total_usd"),
         "us_state": data.get("us_state") or None,
+        "lot_url": data.get("lot_url") or None,
+        "vin": data.get("vin") or None,
         "consent_accepted": bool(consent_int),
         "client_ip": data.get("client_ip") or None,
     }
@@ -295,6 +306,10 @@ def send_telegram_notification(
         lines.append(f"ბიდი: ${float(lead['bid_usd']):,.0f}")
     if lead.get("us_state"):
         lines.append(f"შტატი: {lead.get('us_state')}")
+    if lead.get("vin"):
+        lines.append(f"VIN: {lead.get('vin')}")
+    if lead.get("lot_url"):
+        lines.append(f"ლოტის ბმული: {lead.get('lot_url')}")
     if lead.get("comment"):
         lines.append(f"კომენტარი: {lead.get('comment')}")
 
@@ -402,11 +417,32 @@ def _aggregate_events_window(
     lead_count = counts["lead_submitted"]
     conversion_pct = round((lead_count / calc_count) * 100.0, 2) if calc_count > 0 else 0.0
 
+    decode_where = (
+        "WHERE event_name = 'smart_fill' AND created_at >= ?"
+        if since_iso is not None
+        else "WHERE event_name = 'smart_fill'"
+    )
+    decode_source_layers: dict[str, int] = {}
+    for (raw_meta,) in conn.execute(
+        f"SELECT meta_json FROM analytics_events {decode_where}",
+        params,
+    ).fetchall():
+        layer = "unknown"
+        if raw_meta:
+            try:
+                parsed_meta = json.loads(raw_meta)
+                if isinstance(parsed_meta, dict) and parsed_meta.get("source_layer"):
+                    layer = str(parsed_meta["source_layer"]).strip().lower()[:32]
+            except ValueError:
+                pass
+        decode_source_layers[layer] = decode_source_layers.get(layer, 0) + 1
+
     return {
         "total_events": total_events,
         "unique_sessions": unique_sessions,
         "events": counts,
         "top_sources": top_sources,
+        "decode_source_layers": decode_source_layers,
         "calculate_to_lead_conversion_pct": conversion_pct,
     }
 

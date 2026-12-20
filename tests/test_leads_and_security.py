@@ -33,6 +33,7 @@ class TestLeadsAndAdminApi:
         main_module.leads_rate_limiter.reset()
         main_module.recalls_rate_limiter.reset()
         main_module.daily_ai_quota.reset()
+        main_module.recommend_daily_quota.reset()
 
     def test_phone_normalization(self) -> None:
         assert normalize_georgian_phone("599123456") == "+995599123456"
@@ -307,12 +308,14 @@ class TestProxyIpTrustAndDailyAiQuota:
         main_module.leads_rate_limiter.reset()
         main_module.recalls_rate_limiter.reset()
         main_module.daily_ai_quota.reset()
+        main_module.recommend_daily_quota.reset()
         self._orig_rate = main_module.ai_rate_limiter.max_requests
 
     def teardown_method(self) -> None:
         main_module.ai_rate_limiter.max_requests = self._orig_rate
         main_module.ai_rate_limiter.reset()
         main_module.daily_ai_quota.reset()
+        main_module.recommend_daily_quota.reset()
 
     def test_ignores_x_forwarded_for_when_trust_proxy_false(
         self, monkeypatch: pytest.MonkeyPatch
@@ -365,6 +368,36 @@ class TestProxyIpTrustAndDailyAiQuota:
         blocked = client.post("/api/recommend", json=payload)
         assert blocked.status_code == 429
         assert "დღიური" in blocked.json()["detail"]
+
+    def test_recommend_not_blocked_when_ai_review_daily_quota_exhausted(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setenv("DAILY_AI_LIMIT", "1")
+        monkeypatch.setenv("GEMINI_API_KEY", "")
+        main_module.ai_rate_limiter.max_requests = 100
+        main_module.daily_ai_quota.reset()
+        main_module.recommend_daily_quota.reset()
+
+        ai_payload = {
+            "make": "Toyota",
+            "model": "Camry",
+            "auction": "copart",
+            "hammer_price_usd": 8500,
+            "origin_state": "GA",
+            "model_year": 2022,
+            "engine_cc": 2500,
+            "fuel_type": "hybrid",
+            "usd_to_gel_rate": 2.60,
+        }
+        assert client.post("/api/ai-review", json=ai_payload).status_code == 200
+        assert client.post("/api/ai-review", json=ai_payload).status_code == 429
+
+        # Budget recommender keeps working with its independent quota
+        rec_res = client.post(
+            "/api/recommend",
+            json={"query": "ჰიბრიდი $14,000", "usd_to_gel_rate": 2.60},
+        )
+        assert rec_res.status_code == 200
 
 
 def test_frontend_seo_disclaimer_lead_cta_and_contrast() -> None:
@@ -696,9 +729,148 @@ def test_frontend_production_bugfix_markers() -> None:
         "3,000-დან $200,000-მდე",
     ):
         assert marker in html, f"Missing marker: {marker}"
-    # Initial init() must not auto-call handleAi()
+    # Initial init(), handleSmartFill(), and paste handler must NOT auto-call handleAi()
     init_tail = html[html.index("async function init()"):]
     assert "handleAi();" not in init_tail[init_tail.index("applyQueryParams()"):]
+    smart_fn = html[html.index("async function handleSmartFill()"):html.index("function renderStrip()")]
+    assert "handleAi()" not in smart_fn
+    paste_block = html[html.index('addEventListener("paste"'):html.index('privacyOpenBtn')]
+    assert "handleAi()" not in paste_block
+
+    for extra_marker in (
+        'id="awaitingPriceBox"',
+        'id="breakdownWrap"',
+        "setAwaitingPriceState(",
+        "restoreResultVisibility()",
+        "result-empty",
+        "result-body-hidden",
+        "normalizeSourceLayer(",
+        "შეიყვანე აუქციონის ფასი, რომ დაითვალოს ჯამი და ვერდიქტი",
+        'trackEvent("smart_fill"',
+        'id="leadWhatsappBtn"',
+        "უფასოა • პარტნიორი ბროკერი დაგიკავშირდება სამუშაო საათებში ზუსტი გაანგარიშებით",
+        'id="demoBadge"',
+        "მაგალითი",
+        'id="quickFuelRow"',
+        "DUAL_FUEL_MODELS",
+        'id="specEstHint"',
+        "font-size: 15px",
+    ):
+        assert extra_marker in html, f"Missing marker: {extra_marker}"
+
+
+def test_lead_lot_url_and_vin_saved_migrated_and_sent_to_telegram(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    legacy_db = tmp_path / "legacy_no_lot.db"
+    with sqlite3.connect(legacy_db) as conn:
+        conn.execute(
+            """
+            CREATE TABLE leads (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                created_at TEXT NOT NULL,
+                name TEXT NOT NULL,
+                phone TEXT NOT NULL,
+                comment TEXT,
+                contact_channel TEXT NOT NULL DEFAULT 'whatsapp',
+                make TEXT,
+                model TEXT,
+                year INTEGER,
+                engine_cc INTEGER,
+                fuel_type TEXT,
+                auction TEXT,
+                bid_usd REAL,
+                target_budget_usd REAL,
+                estimated_total_usd REAL,
+                us_state TEXT,
+                consent_accepted INTEGER NOT NULL,
+                client_ip TEXT
+            )
+            """
+        )
+        conn.commit()
+
+    monkeypatch.setattr(main_module, "LEADS_DB_PATH", legacy_db)
+    main_module.leads_rate_limiter.reset()
+    tg_calls: list[dict] = []
+    monkeypatch.setattr(
+        main_module,
+        "send_telegram_notification",
+        lambda lead: tg_calls.append(lead) or True,
+    )
+
+    res = client.post(
+        "/api/leads",
+        json={
+            "name": "დავით",
+            "phone": "599123456",
+            "contact_channel": "whatsapp",
+            "consent_accepted": True,
+            "make": "Toyota",
+            "model": "Camry",
+            "year": 2022,
+            "lot_url": "https://www.copart.com/lot/12345678/2022-toyota-camry",
+            "vin": "4t1g11ak0nu123456",
+        },
+    )
+    assert res.status_code == 201
+    rows = list_leads(db_path=legacy_db)
+    assert len(rows) == 1
+    assert rows[0]["lot_url"] == "https://www.copart.com/lot/12345678/2022-toyota-camry"
+    assert rows[0]["vin"] == "4T1G11AK0NU123456"
+    assert tg_calls[0]["lot_url"] == rows[0]["lot_url"]
+    assert tg_calls[0]["vin"] == rows[0]["vin"]
+
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "bot-token")
+    monkeypatch.setenv("TELEGRAM_CHAT_ID", "999")
+    sent_texts: list[str] = []
+
+    def ok_handler(request: httpx.Request) -> httpx.Response:
+        sent_texts.append(json.loads(request.content.decode("utf-8"))["text"])
+        return httpx.Response(200, json={"ok": True})
+
+    with httpx.Client(transport=httpx.MockTransport(ok_handler)) as c:
+        assert send_telegram_notification(rows[0], client=c) is True
+    assert "VIN: 4T1G11AK0NU123456" in sent_texts[0]
+    assert "ლოტის ბმული: https://www.copart.com/lot/12345678/2022-toyota-camry" in sent_texts[0]
+
+
+def test_options_exposes_whatsapp_number_when_configured(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("WHATSAPP_NUMBER", "")
+    assert client.get("/api/options").json()["whatsapp_number"] is None
+
+    monkeypatch.setenv("WHATSAPP_NUMBER", "+995 599 11 22 33")
+    assert client.get("/api/options").json()["whatsapp_number"] == "995599112233"
+
+
+def test_smart_fill_analytics_aggregates_source_layers(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    db_path = tmp_path / "decode_layers.db"
+    monkeypatch.setattr(main_module, "LEADS_DB_PATH", db_path)
+    monkeypatch.setenv("ADMIN_API_KEY", "decode-stats-key")
+    main_module.events_rate_limiter.reset()
+
+    for layer in ("copart_live", "slug", "slug", "vin_nhtsa", "catalog", "failed"):
+        r = client.post(
+            "/api/events",
+            json={
+                "event_name": "smart_fill",
+                "source": "direct",
+                "session_id": "s-decode",
+                "meta": {"source_layer": layer, "ok": layer != "failed"},
+            },
+        )
+        assert r.status_code == 201
+
+    stats = client.get("/api/admin/stats", headers={"X-Admin-Key": "decode-stats-key"})
+    assert stats.status_code == 200
+    body = stats.json()
+    expected = {"copart_live": 1, "slug": 2, "vin_nhtsa": 1, "catalog": 1, "failed": 1}
+    assert body["last_7_days"]["decode_source_layers"] == expected
+    assert body["all_time"]["decode_source_layers"] == expected
 
 
 def test_root_injects_cached_nbg_rate_when_available(

@@ -194,6 +194,7 @@ events_rate_limiter = SlidingWindowRateLimiter(max_requests=120, window_seconds=
 leads_rate_limiter = SlidingWindowRateLimiter(max_requests=5, window_seconds=60.0)
 recalls_rate_limiter = SlidingWindowRateLimiter(max_requests=30, window_seconds=60.0)
 daily_ai_quota = DailyAiQuotaTracker()
+recommend_daily_quota = DailyAiQuotaTracker()
 
 _GA4_ID_RE = re.compile(r"^G-[A-Z0-9]{6,16}$")
 
@@ -203,6 +204,14 @@ def _get_ga4_measurement_id() -> str | None:
     raw = os.environ.get("GA4_MEASUREMENT_ID", "").strip().upper()
     if raw and _GA4_ID_RE.match(raw):
         return raw
+    return None
+
+
+def _get_whatsapp_number() -> str | None:
+    load_dotenv_file()
+    digits = re.sub(r"\D+", "", os.environ.get("WHATSAPP_NUMBER", "").strip())
+    if 8 <= len(digits) <= 15:
+        return digits
     return None
 
 
@@ -221,14 +230,19 @@ def _verify_admin_key(x_admin_key: str | None) -> None:
         )
 
 
-def _enforce_rate_limit(request: Request) -> None:
+def _enforce_rate_limit(
+    request: Request,
+    *,
+    quota_tracker: DailyAiQuotaTracker | None = None,
+) -> None:
     client_ip = _get_client_ip(request)
     if not ai_rate_limiter.allow(client_ip):
         raise HTTPException(
             status_code=429,
             detail="მოთხოვნების ლიმიტი ამოიწურა (მაქს. 20 მოთხოვნა წუთში). გთხოვთ სცადოთ ცოტა მოგვიანებით.",
         )
-    if not daily_ai_quota.consume():
+    tracker = quota_tracker if quota_tracker is not None else daily_ai_quota
+    if not tracker.consume():
         raise HTTPException(
             status_code=429,
             detail="დღიური AI მოთხოვნების ლიმიტი ამოიწურა. გთხოვთ სცადოთ ხვალ.",
@@ -339,7 +353,29 @@ class LeadPayload(BaseModel):
     target_budget_usd: float | None = Field(default=None, ge=0)
     estimated_total_usd: float | None = Field(default=None, ge=0)
     us_state: str | None = Field(default=None, max_length=16)
+    lot_url: str | None = Field(default=None, max_length=500)
+    vin: str | None = Field(default=None, max_length=32)
     consent_accepted: bool
+
+    @field_validator("lot_url")
+    @classmethod
+    def validate_lot_url(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip()
+        if not cleaned:
+            return None
+        if not cleaned.lower().startswith(("https://", "http://")):
+            return None
+        return cleaned
+
+    @field_validator("vin")
+    @classmethod
+    def validate_vin(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = re.sub(r"[^A-Za-z0-9]", "", value).upper()
+        return cleaned[:32] if cleaned else None
 
     @field_validator("contact_channel")
     @classmethod
@@ -535,6 +571,7 @@ def get_options() -> dict[str, Any]:
         "default_usd_to_gel_rate": fx.rate,
         "rate_source": fx.source,
         "rate_date": fx.currency_date,
+        "whatsapp_number": _get_whatsapp_number(),
         "default_declaration_year": DEFAULT_CALCULATOR_CONFIG.customs_config.default_declaration_year,
     }
 
@@ -769,7 +806,8 @@ def ai_review(payload: AiReviewPayload, request: Request) -> dict[str, Any]:
 @app.post("/api/recommend")
 def recommend(payload: RecommendPayload, request: Request) -> dict[str, Any]:
     """Recommend realistic US-import vehicles fitting the user's total budget."""
-    _enforce_rate_limit(request)
+    # Separate quota so /api/ai-review exhaustion never blocks budget recommendations.
+    _enforce_rate_limit(request, quota_tracker=recommend_daily_quota)
     try:
         return recommend_cars(
             query=payload.query,
