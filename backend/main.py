@@ -191,6 +191,8 @@ class DailyAiQuotaTracker:
 
 ai_rate_limiter = SlidingWindowRateLimiter(max_requests=20, window_seconds=60.0)
 events_rate_limiter = SlidingWindowRateLimiter(max_requests=120, window_seconds=60.0)
+leads_rate_limiter = SlidingWindowRateLimiter(max_requests=5, window_seconds=60.0)
+recalls_rate_limiter = SlidingWindowRateLimiter(max_requests=30, window_seconds=60.0)
 daily_ai_quota = DailyAiQuotaTracker()
 
 _GA4_ID_RE = re.compile(r"^G-[A-Z0-9]{6,16}$")
@@ -537,8 +539,14 @@ def ai_status() -> dict[str, Any]:
 
 
 @app.get("/api/recalls")
-def vehicle_recalls(make: str, model: str, year: int) -> dict[str, Any]:
+def vehicle_recalls(make: str, model: str, year: int, request: Request) -> dict[str, Any]:
     """Return official US NHTSA recalls for a vehicle make, model, and year."""
+    client_ip = _get_client_ip(request)
+    if not recalls_rate_limiter.allow(client_ip):
+        raise HTTPException(
+            status_code=429,
+            detail="Recall შემოწმების ლიმიტი ამოიწურა (მაქს. 30 მოთხოვნა წუთში).",
+        )
     return get_vehicle_recalls(make=make, model=model, year=year)
 
 
@@ -750,12 +758,19 @@ def live_listings(payload: LiveListingsPayload, request: Request) -> dict[str, A
 @app.post("/api/leads", status_code=201)
 def create_lead(payload: LeadPayload, request: Request) -> Any:
     """Persist a broker quote request lead in SQLite and notify Telegram if configured."""
+    client_ip = _get_client_ip(request)
+    if not leads_rate_limiter.allow(client_ip):
+        raise HTTPException(
+            status_code=429,
+            detail="ზედმეტად ბევრი მოთხოვნა (მაქს. 5 წუთში). გთხოვთ სცადოთ ცოტა მოგვიანებით.",
+        )
+
     # Honeypot anti-spam trap: silently acknowledge bots without storing or notifying.
     if payload.website.strip():
         return JSONResponse(status_code=200, content={"ok": True, "lead_id": None})
 
     lead_data = payload.model_dump(exclude={"website"})
-    lead_data["client_ip"] = _get_client_ip(request)
+    lead_data["client_ip"] = client_ip
     saved = save_lead(lead_data, db_path=LEADS_DB_PATH)
     send_telegram_notification(saved)
     channel_label = CONTACT_CHANNEL_LABELS[saved["contact_channel"]]

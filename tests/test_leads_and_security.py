@@ -30,6 +30,8 @@ client = TestClient(main_module.app)
 class TestLeadsAndAdminApi:
     def setup_method(self) -> None:
         main_module.ai_rate_limiter.reset()
+        main_module.leads_rate_limiter.reset()
+        main_module.recalls_rate_limiter.reset()
         main_module.daily_ai_quota.reset()
 
     def test_phone_normalization(self) -> None:
@@ -187,6 +189,43 @@ class TestLeadsAndAdminApi:
         res = client.get("/api/admin/leads", headers={"X-Admin-Key": "anything"})
         assert res.status_code == 403
 
+    def test_leads_rate_limit_blocks_sixth_request_per_minute(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        db_path = tmp_path / "leads_rl.db"
+        monkeypatch.setattr(main_module, "LEADS_DB_PATH", db_path)
+        monkeypatch.setattr(main_module, "send_telegram_notification", lambda lead: False)
+        main_module.leads_rate_limiter.reset()
+
+        payload = {
+            "name": "გიორგი",
+            "phone": "599123456",
+            "contact_channel": "whatsapp",
+            "consent_accepted": True,
+        }
+        for _ in range(5):
+            assert client.post("/api/leads", json=payload).status_code == 201
+        blocked = client.post("/api/leads", json=payload)
+        assert blocked.status_code == 429
+        assert "5" in blocked.json()["detail"]
+
+    def test_recalls_rate_limit_blocks_thirty_first_request_per_minute(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(
+            main_module,
+            "get_vehicle_recalls",
+            lambda make, model, year: {"count": 0, "recalls": [], "source": "mock"},
+        )
+        main_module.recalls_rate_limiter.reset()
+
+        for _ in range(30):
+            res = client.get("/api/recalls?make=Toyota&model=Camry&year=2022")
+            assert res.status_code == 200
+        blocked = client.get("/api/recalls?make=Toyota&model=Camry&year=2022")
+        assert blocked.status_code == 429
+        assert "30" in blocked.json()["detail"]
+
     @pytest.mark.parametrize(
         "bad_payload",
         [
@@ -240,6 +279,8 @@ class TestLeadsAndAdminApi:
 class TestProxyIpTrustAndDailyAiQuota:
     def setup_method(self) -> None:
         main_module.ai_rate_limiter.reset()
+        main_module.leads_rate_limiter.reset()
+        main_module.recalls_rate_limiter.reset()
         main_module.daily_ai_quota.reset()
         self._orig_rate = main_module.ai_rate_limiter.max_requests
 
@@ -330,24 +371,23 @@ def test_frontend_seo_disclaimer_lead_cta_and_contrast() -> None:
     ):
         assert marker in html
 
-    # Lead CTA card must be placed directly below Executive Hero card (above reliability & AI accordion)
+    # Lead CTA card must be placed inside/directly below Executive Hero card (above reliability & AI accordions)
     hero_pos = html.index('id="heroCard"')
     lead_pos = html.index('id="leadCtaCard"')
-    rel_pos = html.index('id="reliabilityCard"')
+    details_pos = html.index('id="detailsAccordion"')
+    rel_pos = html.index('id="reliabilityAccordion"')
     ai_pos = html.index('id="aiAccordion"')
-    assert hero_pos < lead_pos < rel_pos < ai_pos
+    assert hero_pos < lead_pos < details_pos < rel_pos < ai_pos
 
-    # AUTO DEAL CHECK 2.0 Automotive FinTech elements
+    # 1-input -> 1-answer royal-blue FinTech elements
     for ux_marker in (
-        "გაიგე რეალური ფასი, სანამ აუქციონზე ივაჭრებ",
-        "2026 წლის განბაჟება, ტრანსპორტირება, აუქციონის საკომისიო და რემონტი",
-        "ფასით დათვლა",
+        "გაიგე მანქანის ზუსტი ფასი თბილისამდე",
+        "ჩასვი Copart / IAAI ლინკი ან აირჩიე მოდელი",
+        'class="search-pill"',
         "ბიუჯეტით მაქს. ბიდი",
-        "სულ საქართველოში (რემონტით)",
-        "მიიღე ზუსტი შეთავაზება",
-        "გინდა ზუსტი ფასი და უსაფრთხო ჩამოყვანა?",
-        "გაქვს ლოტის ფოტო? დააზუსტე რემონტი AI-ით",
-        "ჯერ არ აგირჩევია მანქანა? ბიუჯეტით შერჩევა",
+        "მიიღე ზუსტი შეთავაზება ბროკერისგან",
+        "გაქვს ფოტო? დააზუსტე რემონტი AI-ით",
+        "ბიუჯეტით შერჩევა",
         'id="mobileStickyBar"',
         'id="mobileStickyCta"',
         'id="calcWakeupBanner"',
@@ -405,18 +445,17 @@ def test_frontend_seo_disclaimer_lead_cta_and_contrast() -> None:
         "Copart / IAAI ლინკი ან VIN",
         "დაზიანების ან ლოტის აღწერა (არასავალდებულო)",
         "min-height: 78px",
-        "position: static",
         "grid-template-columns: 1fr 1fr",
         "getTbilisiDateStr",
         'id="aiRepairBreakdown"',
         "ai-disclaimer",
         "AI შეფასება საორიენტაციოა და შესაძლოა შეიცავდეს უზუსტობას",
         "ოფიციალური / ცოცხალი",
-        "შედარება მოცემულია სუფთა/აღდგენილი მანქანების საბაზრო ფასთან",
+        "შედარება მოცემულია სუფთა/აღდგენილი მანქანების",
         "<strong>AUTO DEAL CHECK</strong> ·",
         'min="5000" max="35000" step="500"',
         'id="reliabilityCard"',
-        "რას მიაქციო ყურადღება",
+        "მოდელის სუსტი წერტილები",
         "გადათვალე 2020 წელზე",
         "მაქს. გონივრული ბიდი",
         "closest_alternatives",
@@ -424,17 +463,18 @@ def test_frontend_seo_disclaimer_lead_cta_and_contrast() -> None:
         'id="smartPhotoGallery"',
         'id="recallsBox"',
         "/api/recalls",
-        "addEventListener(\"paste\"",
+        'addEventListener("paste"',
         "სავარაუდოდ ~",
         "მსუბუქი სცენარი:",
         "buildMyAutoUrl(",
         "hero-band",
-        "linear-gradient(135deg, #1d4ed8",
+        "linear-gradient(135deg, #0f2557",
         'id="priceRangeSlider"',
         'min="2000" max="25000" step="250"',
-        'id="vinToggleBtn"',
         'class="year-chip"',
-        "hero-top-panel",
+        "result-top",
+        "quiet-links-row",
+        "fill='%232563eb'",
     ):
         assert feat_marker in html, f"Missing feature marker: {feat_marker}"
     assert "2.70" not in html
@@ -442,7 +482,7 @@ def test_frontend_seo_disclaimer_lead_cta_and_contrast() -> None:
     assert "overrideCamryHybrid: true" not in html
     assert "site:myauto.ge" not in html
     assert "მოძებნე რეალური მანქანები საქართველოში" not in html
-    assert html.index('id="heroNumbersWrap"') < html.index('id="verdictText"') < html.index('class="hero-actions-row"')
+    assert html.index('id="heroNumbersWrap"') < html.index('id="verdictText"') < html.index('class="quiet-links-row"')
 
 
 def test_root_injects_cached_nbg_rate_when_available(
