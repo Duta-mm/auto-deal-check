@@ -25,6 +25,7 @@ from backend.ai.advisor import (
     load_dotenv_file,
 )
 from backend.auctions.decoder import smart_analyze_input
+from backend.auctions.recalls import get_vehicle_recalls
 from backend.auctions.fees import (
     AuctionHouse,
     BidMode,
@@ -533,6 +534,12 @@ def refresh_fx_rate() -> dict[str, Any]:
 def ai_status() -> dict[str, Any]:
     """Return Gemini API key load status and live connectivity diagnostic."""
     return check_gemini_status()
+
+
+@app.get("/api/recalls")
+def vehicle_recalls(make: str, model: str, year: int) -> dict[str, Any]:
+    """Return official US NHTSA recalls for a vehicle make, model, and year."""
+    return get_vehicle_recalls(make=make, model=model, year=year)
 
 
 @app.post("/api/smart-fill")

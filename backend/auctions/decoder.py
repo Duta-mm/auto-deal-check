@@ -417,6 +417,52 @@ def _extract_state_code(raw_state: str | None, yard_name: str | None = None) -> 
     return None
 
 
+_ALLOWED_PHOTO_HOSTS: frozenset[str] = frozenset({"cs.copart.com", "vis.iaai.com"})
+
+
+def _extract_copart_photo_urls(details: dict[str, Any], *, limit: int = 4) -> list[str]:
+    """Extract up to 4 allowlisted HTTPS image URLs from Copart lot JSON."""
+    candidates: list[str] = []
+
+    raw_tims = details.get("tims")
+    if isinstance(raw_tims, str) and raw_tims.strip():
+        candidates.append(raw_tims.strip())
+
+    for key in ("lotImages", "lot_images", "imageUrls", "images"):
+        val = details.get(key)
+        if not isinstance(val, list):
+            continue
+        for item in val:
+            if isinstance(item, str) and item.strip():
+                candidates.append(item.strip())
+            elif isinstance(item, dict):
+                for sub_key in ("url", "fullUrl", "highResUrl", "thumbnailUrl", "link"):
+                    sub = item.get(sub_key)
+                    if isinstance(sub, str) and sub.strip():
+                        candidates.append(sub.strip())
+                        break
+
+    allowed: list[str] = []
+    seen: set[str] = set()
+    for url in candidates:
+        if url.startswith("//"):
+            url = f"https:{url}"
+        try:
+            parsed = urlparse(url)
+        except ValueError:
+            continue
+        host = (parsed.hostname or "").lower()
+        if parsed.scheme != "https" or host not in _ALLOWED_PHOTO_HOSTS:
+            continue
+        if url in seen:
+            continue
+        seen.add(url)
+        allowed.append(url)
+        if len(allowed) >= limit:
+            break
+    return allowed
+
+
 def fetch_copart_lot_details(
     lot_id: str,
     *,
@@ -502,6 +548,7 @@ def fetch_copart_lot_details(
         "state": state_code,
         "primary_damage": primary_damage,
         "title_type": title_type,
+        "photo_urls": _extract_copart_photo_urls(details),
     }
 
 
@@ -754,11 +801,14 @@ def smart_analyze_input(
         if fields.get("hammer_price_usd") is None:
             hints.append("გთხოვთ დააზუსტოთ აუქციონის მიმდინარე ფსონი ($).")
 
+        photo_urls = fields.pop("photo_urls", []) if isinstance(fields.get("photo_urls"), list) else []
+
         return {
             "input_type": "url",
             "ok": True,
             "source_layer": source_layer,
             "fields": fields,
+            "photo_urls": photo_urls,
             "hints": hints,
             "damage_warning": damage_warning,
             "error": None,

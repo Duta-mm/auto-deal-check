@@ -20,8 +20,47 @@ DEFAULT_LIVE_SEARCH_TIMEOUT = 18.0
 _GEORGIAN_KEYWORDS = ("myauto", "autospot", "autopapa", "auto.ge", "მანქან", "ავტო")
 _COPART_KEYWORDS = ("copart", "iaai")
 
+# Verified MyAuto.ge manufacturer IDs (direct fallback when exact model ID is missing).
+MYAUTO_MAN_IDS: dict[str, str] = {
+    "acura": "1",
+    "audi": "2",
+    "bmw": "3",
+    "chevrolet": "5",
+    "chrysler": "6",
+    "dodge": "9",
+    "ford": "12",
+    "gmc": "13",
+    "honda": "14",
+    "hyundai": "16",
+    "infiniti": "17",
+    "jeep": "19",
+    "kia": "20",
+    "land rover": "21",
+    "lexus": "23",
+    "mazda": "24",
+    "mercedes-benz": "25",
+    "mercedes": "25",
+    "mini": "26",
+    "mitsubishi": "27",
+    "nissan": "30",
+    "porsche": "33",
+    "subaru": "39",
+    "suzuki": "40",
+    "toyota": "41",
+    "volkswagen": "42",
+    "vw": "42",
+    "volvo": "43",
+    "tesla": "224",
+}
+
 # Verified MyAuto.ge mansNModels IDs (extend strictly with confirmed IDs).
 MYAUTO_MANS_MODELS: dict[tuple[str, str], str] = {
+    ("honda", "civic"): "14.348",
+    ("honda", "hr-v"): "14.358",
+    ("honda", "hrv"): "14.358",
+    ("hyundai", "santa fe"): "16.404",
+    ("subaru", "outback"): "39.1698",
+    ("subaru", "crosstrek"): "39.1925",
     ("toyota", "camry"): "41.1089",
 }
 
@@ -43,24 +82,28 @@ def build_myauto_search_url(
     model: str | None,
     year: int | None = None,
 ) -> str:
-    """Build a filtered MyAuto.ge URL for known models or a direct Google site search."""
+    """Build a 100% direct MyAuto.ge filtered URL (never Google Search)."""
     norm_make = (make or "").strip().lower()
     norm_model = (model or "").strip().lower()
-    model_id = MYAUTO_MANS_MODELS.get((norm_make, norm_model))
 
-    if model_id:
-        year_params = ""
-        if year is not None:
-            year_params = f"&yearFrom={year - 1}&yearTo={year + 1}"
-        return (
-            "https://www.myauto.ge/ka/s/iyideba-manqanebi"
-            f"?vehicleType=0&bargainType=0&mansNModels={model_id}{year_params}&currId=1"
-        )
+    target_id = MYAUTO_MANS_MODELS.get((norm_make, norm_model))
+    if not target_id and norm_model:
+        # Handle trim suffixes (e.g. "HR-V LX" -> "hr-v", "Santa Fe Sport" -> "santa fe")
+        for (m_make, m_model), m_id in MYAUTO_MANS_MODELS.items():
+            if m_make == norm_make and (norm_model.startswith(m_model) or m_model in norm_model):
+                target_id = m_id
+                break
+    if not target_id:
+        target_id = MYAUTO_MAN_IDS.get(norm_make)
 
-    terms = " ".join(str(x).strip() for x in (year, make, model) if x)
-    if not terms:
-        return "https://www.myauto.ge/ka/s/iyideba-manqanebi?vehicleType=0&bargainType=0&currId=1"
-    return f"https://www.google.com/search?q={quote_plus('site:myauto.ge ' + terms)}"
+    year_params = ""
+    if year is not None:
+        year_params = f"&yearFrom={year - 1}&yearTo={year + 1}"
+    man_param = f"&mansNModels={target_id}" if target_id else ""
+    return (
+        "https://www.myauto.ge/ka/s/iyideba-manqanebi"
+        f"?vehicleType=0&bargainType=0{man_param}{year_params}&currId=1"
+    )
 
 
 def build_direct_search_links(

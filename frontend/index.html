@@ -2337,6 +2337,71 @@
       color: #64748b;
     }
 
+    .ai-repair-bd-scenarios {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      margin-top: -2px;
+    }
+
+    /* Copart photo mini-gallery under smart-fill */
+    .smart-photo-gallery {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .smart-photo-gallery img {
+      width: 100%;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+
+    /* NHTSA official recalls section inside reliability card */
+    .recalls-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #CBD5E1;
+      background: #F8FAFC;
+      font-size: 0.81rem;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .recalls-box.clean {
+      background: #ECFDF5;
+      border-color: #A7F3D0;
+      color: #065F46;
+    }
+
+    .recalls-box.warn {
+      background: #FFFBEB;
+      border-color: #FCD34D;
+      color: #92400E;
+    }
+
+    .recalls-head {
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .recalls-list {
+      margin: 0;
+      padding-left: 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 0.78rem;
+    }
+
     /* Reliability / Known Issues Card */
     .reliability-card {
       display: flex;
@@ -3677,6 +3742,7 @@
           </button>
         </div>
         <div id="smartPill" class="smart-pill" role="status"></div>
+        <div id="smartPhotoGallery" class="smart-photo-gallery hidden" aria-label="ლოტის ფოტოები"></div>
       </section>
 
       <!-- Core Inputs: Only Vehicle/Model, Year, Auction Price or Budget -->
@@ -4145,6 +4211,7 @@
         </div>
         <ul id="relIssuesList" class="reliability-issues"></ul>
         <div id="relPreBuyBox" class="reliability-check"></div>
+        <div id="recallsBox" class="recalls-box hidden" role="status"></div>
       </section>
 
       <!-- AI Advisor Card -->
@@ -4199,6 +4266,7 @@
               <h4>დაზიანების დეტალური რემონტი (თბილისის ფასებით)</h4>
               <span id="aiRepairBdTotal" class="ai-repair-bd-total"></span>
             </div>
+            <div id="aiRepairBdScenarios" class="ai-repair-bd-scenarios"></div>
             <div id="aiRepairBdItems" class="ai-repair-items"></div>
             <div id="aiHiddenRisksBox" class="ai-hidden-risks hidden">
               <strong>შესაძლო დამალული დაზიანებები</strong>
@@ -4914,6 +4982,137 @@
       };
     }
 
+    const MYAUTO_MAN_IDS = {
+      acura: "1", audi: "2", bmw: "3", chevrolet: "5", chrysler: "6", dodge: "9",
+      ford: "12", gmc: "13", honda: "14", hyundai: "16", infiniti: "17", jeep: "19",
+      kia: "20", "land rover": "21", lexus: "23", mazda: "24", "mercedes-benz": "25",
+      mercedes: "25", mini: "26", mitsubishi: "27", nissan: "30", porsche: "33",
+      subaru: "39", suzuki: "40", toyota: "41", volkswagen: "42", vw: "42",
+      volvo: "43", tesla: "224",
+    };
+
+    const MYAUTO_MANS_MODELS = {
+      "honda|civic": "14.348",
+      "honda|hr-v": "14.358",
+      "honda|hrv": "14.358",
+      "hyundai|santa fe": "16.404",
+      "subaru|outback": "39.1698",
+      "subaru|crosstrek": "39.1925",
+      "toyota|camry": "41.1089",
+    };
+
+    function buildMyAutoUrl(make, model, year) {
+      const mk = String(make || "").trim().toLowerCase();
+      const mdl = String(model || "").trim().toLowerCase();
+      let targetId = MYAUTO_MANS_MODELS[`${mk}|${mdl}`];
+      if (!targetId && mdl) {
+        for (const [key, id] of Object.entries(MYAUTO_MANS_MODELS)) {
+          const [km, kmd] = key.split("|");
+          if (km === mk && (mdl.startsWith(kmd) || mdl.includes(kmd))) {
+            targetId = id;
+            break;
+          }
+        }
+      }
+      if (!targetId) targetId = MYAUTO_MAN_IDS[mk] || "";
+      const y = Number(year);
+      const yParams = y > 1990 ? `&yearFrom=${y - 1}&yearTo=${y + 1}` : "";
+      const mParam = targetId ? `&mansNModels=${targetId}` : "";
+      return `https://www.myauto.ge/ka/s/iyideba-manqanebi?vehicleType=0&bargainType=0${mParam}${yParams}&currId=1`;
+    }
+
+    const recallsCache = new Map();
+    let recallsTimer = null;
+
+    function renderRecallsBox(data) {
+      const box = $("recallsBox");
+      if (!box) return;
+      if (!data || !data.available) {
+        box.classList.add("hidden");
+        box.innerHTML = "";
+        return;
+      }
+      const count = Number(data.recall_count || 0);
+      box.innerHTML = "";
+      const head = document.createElement("div");
+      head.className = "recalls-head";
+      if (count === 0) {
+        box.className = "recalls-box clean";
+        setIconText(head, SVG_ICONS.checkSm, "NHTSA ოფიციალური შემოწმება: აქტიური ქარხნული Recall არ ფიქსირდება");
+        box.appendChild(head);
+        return;
+      }
+      box.className = "recalls-box warn";
+      setIconText(head, SVG_ICONS.alertSm, `NHTSA ოფიციალური შემოწმება: ${count} ქარხნული Recall`);
+      box.appendChild(head);
+      const items = Array.isArray(data.top_recalls) ? data.top_recalls : [];
+      if (items.length > 0) {
+        const ul = document.createElement("ul");
+        ul.className = "recalls-list";
+        for (const r of items) {
+          const li = document.createElement("li");
+          const comp = r.component || "კომპონენტი";
+          const code = r.nhtsa_campaign_number ? ` (${r.nhtsa_campaign_number})` : "";
+          li.textContent = `${comp}${code}`;
+          ul.appendChild(li);
+        }
+        box.appendChild(ul);
+      }
+    }
+
+    function scheduleRecallsCheck(make, model, year) {
+      const mk = String(make || "").trim();
+      const mdl = String(model || "").trim();
+      const yr = Number(year);
+      if (!mk || !mdl || !yr) {
+        renderRecallsBox(null);
+        return;
+      }
+      const key = `${mk.toLowerCase()}|${mdl.toLowerCase()}|${yr}`;
+      if (recallsCache.has(key)) {
+        renderRecallsBox(recallsCache.get(key));
+        return;
+      }
+      clearTimeout(recallsTimer);
+      recallsTimer = setTimeout(async () => {
+        try {
+          const res = await fetch(`/api/recalls?make=${encodeURIComponent(mk)}&model=${encodeURIComponent(mdl)}&year=${yr}`);
+          if (!res.ok) return;
+          const data = await res.json();
+          recallsCache.set(key, data);
+          if (String(state.make || "").trim().toLowerCase() === mk.toLowerCase()
+            && String(state.model || "").trim().toLowerCase() === mdl.toLowerCase()
+            && Number($("model_year").value) === yr) {
+            renderRecallsBox(data);
+          }
+        } catch (e) {}
+      }, 350);
+    }
+
+    function renderSmartPhotos(urls) {
+      const gallery = $("smartPhotoGallery");
+      if (!gallery) return;
+      gallery.innerHTML = "";
+      const list = Array.isArray(urls) ? urls.filter((u) => typeof u === "string" && u.startsWith("https://")).slice(0, 4) : [];
+      if (list.length === 0) {
+        gallery.classList.add("hidden");
+        return;
+      }
+      for (const url of list) {
+        const a = document.createElement("a");
+        a.href = url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        const img = document.createElement("img");
+        img.src = url;
+        img.alt = "აუქციონის ფოტო";
+        img.loading = "lazy";
+        a.appendChild(img);
+        gallery.appendChild(a);
+      }
+      gallery.classList.remove("hidden");
+    }
+
     const HISTORY_KEY = "adc_recent_calculations_v1";
 
     const state = {
@@ -5460,12 +5659,7 @@
       const yr = data.customs.model_year;
       const copartQ = encodeURIComponent([yr, mkMdl].filter(Boolean).join(" "));
       $("heroCopartLink").href = `https://www.copart.com/lotSearchResults?free=true&query=${copartQ}`;
-      if (state.make.toLowerCase() === "toyota" && state.model.toLowerCase() === "camry") {
-        $("heroMyAutoLink").href = `https://www.myauto.ge/ka/s/iyideba-manqanebi?vehicleType=0&bargainType=0&mansNModels=41.1089&yearFrom=${yr - 1}&yearTo=${yr + 1}&currId=1`;
-      } else {
-        const myautoSiteQ = encodeURIComponent(`site:myauto.ge ${[yr, mkMdl].filter(Boolean).join(" ")}`);
-        $("heroMyAutoLink").href = `https://www.google.com/search?q=${myautoSiteQ}`;
-      }
+      $("heroMyAutoLink").href = buildMyAutoUrl(state.make, state.model, yr);
 
       // Market hint in left panel & no_market_data inline MyAuto actions
       const noMarketBox = $("noMarketActions");
@@ -5474,10 +5668,7 @@
         noMarketBox.classList.add("hidden");
       } else if (mc && mc.verdict === "no_market_data") {
         $("marketHint").textContent = "სურვილისამებრ (MyAuto)";
-        const query = encodeURIComponent(
-          `site:myauto.ge ${[state.make, state.model, data.customs.model_year].filter(Boolean).join(" ")}`
-        );
-        $("myAutoSearchLink").href = `https://www.google.com/search?q=${query}`;
+        $("myAutoSearchLink").href = buildMyAutoUrl(state.make, state.model, data.customs.model_year);
         noMarketBox.classList.remove("hidden");
       } else {
         $("marketHint").textContent = "სურვილისამებრ (MyAuto)";
@@ -5706,6 +5897,7 @@
         }
         $("relPreBuyBox").textContent = `ბიდამდე შეამოწმე: ${rel.pre_buy_check || ""}`;
         relCard.classList.remove("hidden");
+        scheduleRecallsCheck(state.make, state.model, data.customs.model_year);
       } else if (relCard) {
         relCard.classList.add("hidden");
       }
@@ -6021,18 +6213,19 @@
           $("aiNotesInput").value = f.primary_damage;
         }
 
+        renderSmartPhotos(data.photo_urls || []);
         highlightPresetChip("");
         $("presetSelect").value = "";
         updateActiveModelLabel();
 
-        const hintTail = Array.isArray(data.hints) && data.hints.length > 0
-          ? ` — ${data.hints.join(" ")}`
-          : "";
-        showSmartPill(
-          `ამოიცნო: ${summary.join(" · ") || "მონაცემები შეივსო"}${hintTail} · დეტალური რემონტის დასათვლელად ატვირთე 1–3 ფოტო და დააჭირე AI ანალიზს`,
-          true
-        );
-        runCalculation(true);
+        const needsBid = !(typeof f.hammer_price_usd === "number" && f.hammer_price_usd > 0);
+        const carShort = [f.year, f.make, f.model].filter(Boolean).join(" ") || summary.join(" · ") || "მონაცემები შეივსო";
+        const stateTail = f.state ? ` · ${f.state}` : "";
+        const actionTail = needsBid ? " — დააზუსტე აუქციონის ფასი" : "";
+        showSmartPill(`ამოიცნო: ${carShort}${stateTail}${actionTail}`, true);
+
+        await runCalculation(true);
+        handleAiReview();
       } catch (err) {
         showSmartPill("სერვერთან დაკავშირება ვერ მოხერხდა.", false);
       } finally {
@@ -6190,7 +6383,14 @@
           row.append(partSpan, priceSpan);
           bdItems.appendChild(row);
         }
-        bdTotal.textContent = `ჯამი: ${fmtUsd(bd.estimated_total_min_usd || 0)} – ${fmtUsd(bd.estimated_total_max_usd || 0)}`;
+        const bdMin = Number(bd.estimated_total_min_usd || 0);
+        const bdMax = Number(bd.estimated_total_max_usd || bdMin);
+        const bdMid = Math.round(((bdMin + bdMax) / 2) / 10) * 10;
+        bdTotal.textContent = `სავარაუდოდ ~${fmtUsd(bdMid)}`;
+        const scenEl = $("aiRepairBdScenarios");
+        if (scenEl) {
+          scenEl.textContent = `მსუბუქი სცენარი: ${fmtUsd(bdMin)} · ფარული დაზიანებით: ${fmtUsd(bdMax)}`;
+        }
         const hrs = Array.isArray(bd.hidden_risks) ? bd.hidden_risks : [];
         hrList.innerHTML = "";
         if (hrs.length > 0) {
@@ -6549,7 +6749,7 @@
 
         const myautoBtn = document.createElement("a");
         myautoBtn.className = "btn-myauto-link";
-        myautoBtn.href = rec.myauto_search_url || `https://www.google.com/search?q=${encodeURIComponent(`site:myauto.ge ${rec.year} ${rec.make} ${rec.model}`)}`;
+        myautoBtn.href = rec.myauto_search_url || buildMyAutoUrl(rec.make, rec.model, rec.year);
         myautoBtn.target = "_blank";
         myautoBtn.rel = "noopener noreferrer";
         setDotText(myautoBtn, "#EA580C", "MyAuto-ზე ნახვა");
@@ -6696,6 +6896,33 @@
 
       $("aiPhotoInput").addEventListener("change", handleAiPhotoSelect);
       $("aiAnalyzeBtn").addEventListener("click", handleAiReview);
+
+      // Ctrl+V clipboard image paste support -> auto-attach to AI photos and re-analyze
+      document.addEventListener("paste", (ev) => {
+        const items = ev.clipboardData && ev.clipboardData.items ? Array.from(ev.clipboardData.items) : [];
+        const imgItem = items.find((it) => it.kind === "file" && ["image/jpeg", "image/png", "image/webp"].includes(it.type));
+        if (!imgItem) return;
+        const file = imgItem.getAsFile();
+        if (!file) return;
+        if (file.size > 4 * 1024 * 1024) {
+          showAiError("ჩასმული ფოტო უნდა იყოს 4 MB-ზე ნაკლები.");
+          return;
+        }
+        if (state.aiImages.length >= 3) {
+          showAiError("მაქსიმუმ 3 ფოტოს ატვირთვაა დაშვებული.");
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = String(reader.result || "");
+          state.aiImages.push({ mime_type: file.type, data_base64: dataUrl, preview_url: dataUrl });
+          renderPhotoStrip();
+          clearAiError();
+          showSmartPill(`ჩასმულია ფოტო (${state.aiImages.length}/3) — AI ანალიზი განახლდება...`, true);
+          handleAiReview();
+        };
+        reader.readAsDataURL(file);
+      });
 
       // Lead capture contact channel pills
       document.querySelectorAll('input[name="leadChannel"]').forEach((radio) => {
