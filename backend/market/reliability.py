@@ -695,7 +695,32 @@ _DEFAULT_PROFILE: dict[str, Any] = {
 }
 
 
-def get_model_reliability(make: str | None, model: str | None) -> dict[str, Any]:
+_HYBRID_ISSUE_MARKERS = ("ჰიბრიდ", "ბატარე", "ინვერტორ", "cablegate")
+
+
+def _filter_issues_for_fuel(
+    issues: list[str],
+    model: str | None,
+    fuel_type: str | None,
+) -> list[str]:
+    """Exclude hybrid-only reliability bullets when the selected car is non-hybrid petrol/diesel."""
+    ft = (fuel_type or "").strip().lower()
+    mdl = (model or "").strip().lower()
+    if ft in {"", "hybrid", "electric"} or "hybrid" in mdl or "prius" in mdl:
+        return list(issues)
+    filtered = [
+        item for item in issues if not any(marker in item.lower() for marker in _HYBRID_ISSUE_MARKERS)
+    ]
+    return filtered or [
+        "აუქციონის ფოტოებზე შესაძლოა არ ჩანდეს ფარული მექანიკური დაზიანება.",
+    ]
+
+
+def get_model_reliability(
+    make: str | None,
+    model: str | None,
+    fuel_type: str | None = None,
+) -> dict[str, Any]:
     """Return practical Georgian reliability notes for a vehicle make/model."""
     mk = (make or "").strip().lower()
     mdl = (model or "").strip().lower()
@@ -707,7 +732,7 @@ def get_model_reliability(make: str | None, model: str | None) -> dict[str, Any]
                     "matched_scope": "model",
                     "reliability_score": profile["reliability_score"],
                     "parts_availability_ge": profile["parts_availability_ge"],
-                    "known_issues": list(profile["known_issues"]),
+                    "known_issues": _filter_issues_for_fuel(profile["known_issues"], model, fuel_type),
                     "pre_buy_check": profile["pre_buy_check"],
                 }
 
@@ -718,7 +743,7 @@ def get_model_reliability(make: str | None, model: str | None) -> dict[str, Any]
                     "matched_scope": "brand",
                     "reliability_score": profile["reliability_score"],
                     "parts_availability_ge": profile["parts_availability_ge"],
-                    "known_issues": list(profile["known_issues"]),
+                    "known_issues": _filter_issues_for_fuel(profile["known_issues"], model, fuel_type),
                     "pre_buy_check": profile["pre_buy_check"],
                 }
 

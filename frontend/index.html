@@ -92,6 +92,15 @@
     .brand-mark { width: 34px; height: 34px; border-radius: 10px; background: rgba(255, 255, 255, 0.16); display: grid; place-items: center; flex-shrink: 0; }
     .brand-name { font-size: 1rem; font-weight: 600; white-space: nowrap; }
 
+    .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
+    .header-cmp-btn {
+      min-height: 44px; padding: 0 13px; border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.32); background: #ffffff;
+      color: var(--accent); font-family: inherit; font-size: 13px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
+    }
+    .header-cmp-btn:hover { background: #eff6ff; }
     .fx-badge {
       display: inline-flex;
       align-items: center;
@@ -161,15 +170,44 @@
     .hero-chip:hover { background: rgba(255, 255, 255, 0.24); }
     .hero-chip.active { background: #ffffff; color: var(--accent); border-color: #ffffff; font-weight: 600; }
     .hero-select {
-      max-width: 190px;
+      max-width: 210px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       background: rgba(255, 255, 255, 0.14);
       border: 1px solid rgba(255, 255, 255, 0.26);
       color: #ffffff;
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .hero-select:hover { background: rgba(255, 255, 255, 0.24); }
-    .hero-select option { color: var(--text); background: #ffffff; }
+    .hero-select.active { background: #ffffff; color: var(--accent); border-color: #ffffff; font-weight: 600; }
+
+    /* Searchable Model Picker Modal */
+    .model-search-input {
+      width: 100%; min-height: 48px; padding: 0 14px; border-radius: 12px;
+      border: 1px solid var(--border-input); background: var(--surface-soft);
+      font-family: inherit; font-size: 16px; color: var(--text); margin-bottom: 12px;
+    }
+    .model-search-input:focus { outline: none; border-color: var(--accent); background: #ffffff; box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14); }
+    .model-custom-btn {
+      width: 100%; min-height: 48px; padding: 0 14px; border-radius: 12px;
+      border: none; background: var(--accent); color: #ffffff; font-family: inherit;
+      font-size: 14.5px; font-weight: 600; cursor: pointer; margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .model-custom-btn:hover { background: var(--accent-hover); }
+    .model-picker-list { display: flex; flex-direction: column; gap: 14px; max-height: 55vh; overflow-y: auto; padding-right: 2px; }
+    .model-group-title { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 6px; }
+    .model-group-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+    .model-opt-btn {
+      min-height: 44px; padding: 6px 11px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface-soft);
+      color: var(--text); font-family: inherit; font-size: 13.5px; font-weight: 500;
+      cursor: pointer; text-align: left; display: flex; flex-direction: column; justify-content: center;
+    }
+    .model-opt-btn:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-hover); }
+    .model-opt-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .model-opt-sub { font-size: 13px; color: var(--muted); font-weight: 400; }
 
     .smart-pill {
       display: none; margin: 12px auto 0; max-width: 100%; padding: 9px 14px; border-radius: 11px;
@@ -251,8 +289,27 @@
     }
 
     .controls-card.price-empty .slider-col { display: none; }
-    .price-slider { width: 100%; height: 8px; accent-color: var(--accent); cursor: pointer; }
-    .slider-scale { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .slider-col { display: flex; flex-direction: column; gap: 4px; }
+    .slider-track-wrap { position: relative; padding-bottom: 26px; }
+    .price-slider {
+      width: 100%; height: 8px; -webkit-appearance: none; appearance: none;
+      background: #e2e8f0; border-radius: 999px; cursor: pointer; display: block; margin: 10px 0 0;
+    }
+    .price-slider::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 20px; height: 20px; border-radius: 50%;
+      background: var(--accent); border: 2px solid #ffffff; box-shadow: 0 2px 6px rgba(29, 78, 216, 0.35); cursor: pointer;
+    }
+    .price-slider::-moz-range-thumb {
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--accent); border: 2px solid #ffffff; box-shadow: 0 2px 6px rgba(29, 78, 216, 0.35); cursor: pointer;
+    }
+    .slider-bubble {
+      position: absolute; top: 28px; left: 50%; transform: translateX(-50%);
+      padding: 2px 8px; border-radius: 999px; background: var(--text); color: #ffffff;
+      font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap;
+      pointer-events: none; line-height: 1.3;
+    }
+    .slider-scale { display: flex; justify-content: space-between; font-size: 13px; color: #94a3b8; font-variant-numeric: tabular-nums; }
 
     .year-block { display: flex; flex-direction: column; gap: 6px; }
     .year-lbl { font-size: 13px; font-weight: 600; color: var(--muted); }
@@ -284,9 +341,18 @@
     .field label, .field-label { font-size: 13px; font-weight: 500; color: var(--muted); display: flex; justify-content: space-between; gap: 6px; }
     .label-hint { font-size: 13px; color: var(--muted); }
 
-    input[type="text"], input[type="number"], input[type="tel"], select, textarea {
+    input[type="text"], input[type="number"], input[type="tel"], input[type="search"], select, textarea {
       width: 100%; min-height: 44px; padding: 8px 12px; border-radius: var(--radius-sm);
       border: 1px solid var(--border-input); background: #ffffff; color: var(--text); font-family: inherit; font-size: 16px;
+    }
+    select {
+      appearance: none; -webkit-appearance: none;
+      padding-right: 36px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 11px center;
+      background-size: 16px 16px;
+      cursor: pointer;
     }
     input:disabled { background: #f1f5f9; color: var(--muted); }
 
@@ -314,15 +380,28 @@
     .history-row-actions { display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0; }
     .history-row button { min-width: 36px; min-height: 44px; border: none; background: transparent; color: var(--muted); cursor: pointer; display: grid; place-items: center; padding: 0; }
 
-    /* ===== Right Card: Idle Preview (State A) ===== */
+    /* ===== Right Card: Idle WOW Card (No link yet!) ===== */
     .idle-preview-card { padding: 28px 26px; display: flex; flex-direction: column; gap: 16px; }
-    .idle-eyebrow { font-size: 13px; font-weight: 600; color: var(--accent); display: inline-flex; align-items: center; gap: 6px; }
-    .idle-preview-card h2 { margin: 0; font-size: 1.25rem; font-weight: 600; color: var(--text); }
-    .idle-preview-card p { margin: 0; font-size: 15px; color: var(--muted); }
+    .idle-preview-card h2 { margin: 0; font-size: 1.32rem; font-weight: 700; color: var(--text); line-height: 1.3; }
+    .idle-preview-card p { margin: 0; font-size: 15px; color: var(--muted); line-height: 1.55; }
+    .idle-cta-stack { display: flex; flex-direction: column; gap: 10px; }
+    .idle-btn-primary {
+      width: 100%; min-height: 50px; padding: 0 18px; border: none; border-radius: 13px;
+      background: var(--accent); color: #ffffff; font-family: inherit; font-size: 15px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 4px 14px rgba(29, 78, 216, 0.22);
+    }
+    .idle-btn-primary:hover { background: var(--accent-hover); }
+    .idle-btn-secondary {
+      width: 100%; min-height: 48px; padding: 0 18px; border: 1px solid var(--border-input); border-radius: 13px;
+      background: #ffffff; color: var(--text); font-family: inherit; font-size: 14.5px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .idle-btn-secondary:hover { background: var(--surface-soft); border-color: var(--accent); color: var(--accent); }
     .idle-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-    .idle-tile { padding: 14px; border-radius: 14px; background: var(--surface-soft); }
+    .idle-tile { padding: 13px; border-radius: 14px; background: var(--surface-soft); }
     .idle-tile span { display: block; font-size: 13px; color: var(--muted); }
-    .idle-tile strong { display: block; font-size: 1rem; font-weight: 600; color: var(--text); margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .idle-tile strong { display: block; font-size: 0.96rem; font-weight: 600; color: var(--text); margin-top: 3px; font-variant-numeric: tabular-nums; }
 
     /* ===== Right Card: 3-Tab Result Card (Pure White, Calm) ===== */
     .result-card { padding: 24px 24px 20px; display: flex; flex-direction: column; gap: 18px; }
@@ -404,8 +483,9 @@
     .ai-honest-box { padding: 14px; border-radius: 12px; background: var(--surface-soft); display: flex; flex-direction: column; gap: 10px; font-size: 14px; color: var(--text-secondary); }
     .ai-honest-box p { margin: 0; line-height: 1.5; }
     .btn-ai-secondary {
-      min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border-input);
-      background: #ffffff; color: var(--text); font-family: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
+      width: 100%; min-height: 46px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border-input);
+      background: #ffffff; color: var(--text); font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
     }
     .btn-ai-secondary:hover { background: #f1f5f9; }
     .ai-notes-area { min-height: 76px; resize: vertical; }
@@ -579,10 +659,7 @@
     .footer-link:hover { color: var(--accent); }
     .footer-link.accent { color: var(--accent); font-weight: 600; }
 
-    /* Floating Compare & Toast (non-overlapping!) */
-    .compare-floating-bar { position: fixed; right: 20px; bottom: 84px; z-index: 65; display: flex; align-items: center; gap: 6px; padding: 6px; border-radius: 14px; background: var(--text); color: #fff; box-shadow: var(--shadow-lg); }
-    .cmp-open-btn { min-height: 44px; padding: 0 14px; border: none; border-radius: 10px; background: var(--accent); color: #fff; font-family: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
-    .cmp-clear-btn { min-height: 44px; min-width: 44px; border: none; border-radius: 10px; background: rgba(255, 255, 255, 0.14); color: #fff; font-size: 1.1rem; cursor: pointer; display: grid; place-items: center; }
+    /* Toast (top-center, non-overlapping!) */
     .compare-toast { position: fixed; left: 50%; top: 16px; transform: translateX(-50%); z-index: 95; background: var(--text); color: #fff; padding: 10px 18px; border-radius: 12px; font-size: 13.5px; font-weight: 500; box-shadow: var(--shadow-lg); max-width: calc(100vw - 24px); text-align: center; }
 
     /* Clean Bottom Sheet / Modals (NO green background!) */
@@ -628,8 +705,8 @@
     .cmp-load-btn { flex: 1; min-height: 44px; border: none; border-radius: 10px; background: var(--accent); color: #fff; font-family: inherit; font-weight: 600; cursor: pointer; }
     .cmp-rm-btn { min-height: 44px; padding: 0 12px; border: 1px solid var(--border-input); border-radius: 10px; background: #fff; color: var(--red); font-family: inherit; font-weight: 600; cursor: pointer; }
 
-    .rec-search-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
-    .rec-textarea { min-height: 52px; }
+    .rec-search-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: stretch; }
+    .rec-textarea { min-height: 52px; height: 52px; resize: none; padding: 12px 14px; line-height: 1.4; }
     .rec-examples { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 12px; }
     .chip-sm { min-height: 44px; padding: 0 13px; border-radius: 999px; border: 1px solid var(--border-input); background: #fff; color: var(--text-secondary); font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
     .rec-filters { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 10px; align-items: end; }
@@ -646,7 +723,7 @@
     .btn-open-calc { min-height: 44px; border: none; border-radius: 10px; background: var(--accent); color: #fff; font-family: inherit; font-weight: 600; cursor: pointer; margin-top: auto; }
     .closest-alt-banner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 11px 13px; border-radius: 10px; background: var(--surface-soft); color: var(--text-secondary); margin-top: 10px; }
     .btn-bump-budget { min-height: 44px; padding: 0 14px; border: none; border-radius: 10px; background: var(--accent); color: #fff; font-family: inherit; font-weight: 600; cursor: pointer; }
-    .btn-rec-go { min-height: 44px; padding: 0 16px; border: none; border-radius: 10px; background: var(--accent); color: #fff; font-family: inherit; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn-rec-go { min-height: 52px; height: 52px; padding: 0 18px; border: none; border-radius: 10px; background: var(--accent); color: #fff; font-family: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
 
     /* Mobile Glass Sticky Bar */
     .mobile-sticky-bar { display: none; }
@@ -674,8 +751,7 @@
       .footer-actions { display: grid; grid-template-columns: 1fr; width: 100%; gap: 2px; }
       .footer-link { width: 100%; border-bottom: 1px solid var(--border); }
       .footer-link:last-child { border-bottom: none; }
-      .compare-floating-bar { left: 12px; right: 12px; bottom: calc(92px + env(safe-area-inset-bottom)); justify-content: space-between; }
-      .compare-floating-bar .cmp-open-btn { flex: 1; justify-content: center; }
+      .header-cmp-btn { padding: 0 11px; }
 
       /* Bottom Sheet style on mobile */
       .modal-backdrop.sheet-mobile { align-items: flex-end; padding: 0; }
@@ -726,12 +802,18 @@
         <span class="brand-name">BidCheck</span>
       </a>
 
-      <div id="nbgBadge" class="fx-badge">
-        <span id="nbgDot" class="fx-dot"></span>
-        <span id="nbgText">NBG კურსი იტვირთება...</span>
-        <button id="fxRefreshBtn" class="fx-refresh-btn" type="button" title="კურსის განახლება" aria-label="ეროვნული ბანკის კურსის განახლება">
-          <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+      <div class="topbar-right">
+        <button id="headerCompareBtn" type="button" class="header-cmp-btn hidden" aria-label="შედარების სიის გახსნა">
+          <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="18" x="3" y="3" rx="1"/><rect width="7" height="18" x="14" y="3" rx="1"/></svg>
+          <span id="headerCompareLabel">შედარება (0)</span>
         </button>
+        <div id="nbgBadge" class="fx-badge">
+          <span id="nbgDot" class="fx-dot"></span>
+          <span id="nbgText">NBG კურსი იტვირთება...</span>
+          <button id="fxRefreshBtn" class="fx-refresh-btn" type="button" title="კურსის განახლება" aria-label="ეროვნული ბანკის კურსის განახლება">
+            <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          </button>
+        </div>
       </div>
     </header>
 
@@ -752,9 +834,10 @@
 
       <div class="hero-chips-row">
         <div id="presetChips" style="display:contents;"></div>
-        <select id="presetSelect" class="hero-select" aria-label="სხვა მოდელის არჩევა">
-          <option value="">სხვა მოდელი ▾</option>
-        </select>
+        <button id="modelPickerBtn" type="button" class="hero-select" aria-haspopup="dialog" aria-controls="modelPickerModal">
+          <span id="modelPickerBtnLabel">სხვა მოდელი</span>
+          <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
       </div>
     </div>
   </div>
@@ -789,7 +872,10 @@
               <input id="hammer_price_usd" class="price-big-input" type="number" inputmode="numeric" min="500" max="150000" step="250" value="" placeholder="მაგ. 9500" aria-label="აუქციონის ფასი" />
             </div>
             <div id="sliderCol" class="slider-col">
-              <input id="priceRangeSlider" class="price-slider" type="range" min="2000" max="25000" step="250" value="9500" aria-label="ფასის სლაიდერი" />
+              <div class="slider-track-wrap">
+                <input id="priceRangeSlider" class="price-slider" type="range" min="2000" max="25000" step="250" value="9500" aria-label="ფასის სლაიდერი" />
+                <div id="sliderBubble" class="slider-bubble">$9,500</div>
+              </div>
               <div class="slider-scale"><span id="sliderMinLbl">$2,000</span><span id="sliderMaxLbl">$25,000</span></div>
             </div>
           </div>
@@ -876,19 +962,24 @@
 
       <!-- Right Column: Idle Preview OR Clean 3-Tab Result Card -->
       <div class="col-right">
-        <section id="idlePreviewCard" class="card idle-preview-card" aria-label="ასე გამოიყურება შედეგი">
-          <span class="idle-eyebrow">
-            <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-            <span>ასე გამოიყურება შედეგი</span>
-          </span>
-          <h2>ჩასვი Copart / IAAI ლინკი ან აირჩიე მოდელი ზემოდან</h2>
-          <p>10 წამში ნახავ სრულ ხარჯთაღრიცხვას, 2026 წლის განბაჟებას, AI რემონტს და რისკების შემოწმებას.</p>
+        <section id="idlePreviewCard" class="card idle-preview-card" aria-label="ჯერ არ გაქვს Copart-ის ლინკი?">
+          <h2>ჯერ არ გაქვს Copart-ის ლინკი?</h2>
+          <p>აირჩიე მოდელი ზემოდან, სცადე რეალისტურ მაგალითზე ან მოძებნე მანქანა შენს ბიუჯეტში.</p>
+          <div class="idle-cta-stack">
+            <button id="tryExampleLotBtn" type="button" class="idle-btn-primary">
+              <span>სცადე რეალური ლოტის მაგალითზე</span>
+              <span aria-hidden="true">→</span>
+            </button>
+            <button id="idleBudgetRecBtn" type="button" class="idle-btn-secondary">
+              <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <span>რა მანქანა მომივა ჩემი ბიუჯეტით?</span>
+            </button>
+          </div>
           <div class="idle-metrics">
-            <div class="idle-tile"><span>სავარაუდო სულ</span><strong>$14,500 – $15,900</strong></div>
             <div class="idle-tile"><span>2026 განბაჟება</span><strong>კანონი №1477 + RS.ge</strong></div>
             <div class="idle-tile"><span>AI შეფასება</span><strong>რემონტი და რისკები</strong></div>
+            <div class="idle-tile"><span>ჩამოსვლის ვადა</span><strong>5–8 კვირა</strong></div>
           </div>
-          <p style="font-size:13px;">ფასი მოცემულია ავტოდილერის/ბროკერის საკომისიოს გარეშე · ჩამოსვლის ვადა: 5–8 კვირა.</p>
         </section>
 
         <section id="heroCard" class="card result-card">
@@ -1019,10 +1110,10 @@
                   </div>
                   <div class="excluded-box">
                     <p><strong>ფასი მოცემულია ავტოდილერის/ბროკერის საკომისიოს გარეშე.</strong></p>
-                    <p><strong>რა არ შედის ამ ჯამში:</strong> რემონტი (ნაჩვენებია ცალკე), ბროკერის საკომისიო, საწყობის/გვიანი აყვანის ჯარიმა, დაზღვევა და ექსპერტიზა/რეგისტრაცია.</p>
+                    <p><strong>რა არ შედის ამ ჯამში:</strong> ბროკერის საკომისიო, საწყობის/გვიანი აყვანის ჯარიმა, დაზღვევა და ექსპერტიზა/რეგისტრაცია.</p>
                     <p><strong>ჩამოსვლის ვადა:</strong> დაახლოებით 5–8 კვირა (აშშ-ის პორტის და სეზონის მიხედვით).</p>
                   </div>
-                  <div id="dataSourcesBar" class="sources-bar hidden" aria-label="მონაცემების სანდოობა"></div>
+                  <div id="dataSourcesBar" class="hidden" aria-hidden="true"></div>
                 </div>
               </div>
 
@@ -1181,17 +1272,23 @@
     </div>
   </footer>
 
-  <!-- Floating Compare Bar -->
-  <div id="compareFloatingBar" class="compare-floating-bar hidden" role="region" aria-label="ავტომობილების შედარება">
-    <button id="compareOpenBtn" type="button" class="cmp-open-btn">
-      <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="18" x="3" y="3" rx="1"/><rect width="7" height="18" x="14" y="3" rx="1"/></svg>
-      <span id="compareOpenLabel">შედარება (0/3)</span>
-    </button>
-    <button id="compareClearQuickBtn" type="button" class="cmp-clear-btn" aria-label="გასუფთავება">×</button>
-  </div>
-
   <div id="termPopover" class="term-popover hidden" role="tooltip"></div>
   <div id="compareToast" class="compare-toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Searchable Model Picker Modal -->
+  <div id="modelPickerModal" class="modal-backdrop sheet-mobile hidden" role="dialog" aria-modal="true" aria-labelledby="modelPickerTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="modelPickerTitle">აირჩიე ან ჩაწერე მოდელი</h2>
+        <button id="modelPickerCloseBtn" type="button" class="modal-close" aria-label="დახურვა">×</button>
+      </div>
+      <div class="modal-body">
+        <input id="modelSearchInput" class="model-search-input" type="search" placeholder="მოძებნე ან ჩაწერე (მაგ. BMW X5, Porsche Macan)..." autocomplete="off" />
+        <button id="modelCustomApplyBtn" type="button" class="model-custom-btn hidden"></button>
+        <div id="modelPickerList" class="model-picker-list"></div>
+      </div>
+    </div>
+  </div>
 
   <!-- Clean Broker Bottom Sheet / Modal (#leadModal) -->
   <div id="leadModal" class="modal-backdrop sheet-mobile hidden" role="dialog" aria-modal="true" aria-labelledby="leadModalTitle">
@@ -1562,9 +1659,43 @@
       document.querySelectorAll(".year-chip").forEach((c) => c.classList.toggle("active", preset ? c.dataset.year === y : c.dataset.year === "other"));
       $("model_year").classList.toggle("hidden", preset);
     }
+    function updateSliderBubble() {
+      const sl = $("priceRangeSlider"), b = $("sliderBubble");
+      if (!sl || !b) return;
+      const min = Number(sl.min || 0), max = Number(sl.max || 100), val = Number(sl.value || min);
+      const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+      const offset = 10 - pct * 0.2;
+      b.textContent = fmtUsd(val);
+      b.style.left = `calc(${pct.toFixed(2)}% + ${offset.toFixed(2)}px)`;
+    }
     function syncPriceSlider(v) {
       const sl = $("priceRangeSlider"), min = Number(sl.min), max = Number(sl.max);
       sl.value = Math.min(max, Math.max(min, Math.round(Number(v || min) / 250) * 250));
+      updateSliderBubble();
+    }
+    function roundPercentagesExact100(values) {
+      const total = values.reduce((a, b) => a + Math.max(0, Number(b || 0)), 0);
+      if (total <= 0) return values.map(() => 0);
+      const raw = values.map((v) => (Math.max(0, Number(v || 0)) / total) * 100);
+      const floors = raw.map((x) => Math.floor(x));
+      let rem = 100 - floors.reduce((a, b) => a + b, 0);
+      const order = raw.map((x, i) => ({ i, frac: x - floors[i] })).sort((a, b) => b.frac - a.frac);
+      for (let k = 0; k < order.length && rem > 0; k++, rem--) floors[order[k].i] += 1;
+      return floors;
+    }
+    function resetToIdle() {
+      state.calcSeq++; state.aiSeq++; state.smartSeq++;
+      state.awaitingAiAfterPrice = false; clearTimeout(state.aiDebounceTimer); clearTimeout(state.debounceTimer);
+      state.make = ""; state.model = ""; state.hasLotSource = false; state.explicitDamageChosen = false;
+      state.lastLotUrl = null; state.lastVin = null; state.fuelEngineSource = "manual";
+      state.lastResult = null; state.lastMaxBid = null;
+      setDemoState(false);
+      $("smartInput").value = ""; $("smartPill").className = "smart-pill"; $("smartPill").textContent = "";
+      $("hammer_price_usd").value = ""; $("autoBidNotice").classList.add("hidden"); $("maxBidBanner").classList.add("hidden");
+      $("aiNotesInput").value = ""; clearFormError(); clearAiResult(); $("aiEmptyState").classList.remove("hidden");
+      renderSmartPhotos([]); syncModelSelection("", ""); updateQuickFuelUI(); updateControlsEmptyClass();
+      updateWhatsappLeadBtn(); updateMobileSticky(); updateTabIndicators(); updateLeadSummaryAndButton();
+      setUiState("idle");
     }
     function syncBuyerProfileOptions(pref) {
       const list = (state.buyerProfilesCatalog && state.buyerProfilesCatalog[$("auction").value || "copart"]) || [];
@@ -1647,11 +1778,16 @@
       inp.min = isMb ? "3000" : "500"; inp.max = isMb ? "200000" : "150000";
       $("sliderMinLbl").textContent = isMb ? "$5,000" : "$2,000"; $("sliderMaxLbl").textContent = isMb ? "$35,000" : "$25,000";
       if (state.make || state.model) {
-        const restored = isMb ? state.savedBudgetUsd : state.savedBidUsd;
-        inp.value = Math.round(Number(restored || (isMb ? 14000 : 9500)));
+        const curNum = Number(restoredVal(isMb));
+        inp.value = Math.round(curNum > 0 ? curNum : (isMb ? 14000 : 9500));
         syncPriceSlider(inp.value); updateControlsEmptyClass();
         runCalc(true);
-      } else { inp.value = ""; updateControlsEmptyClass(); }
+      } else {
+        inp.value = ""; updateControlsEmptyClass();
+      }
+    }
+    function restoredVal(isMb) {
+      return isMb ? (state.savedBudgetUsd >= 3000 ? state.savedBudgetUsd : 14000) : (state.savedBidUsd >= 500 ? state.savedBidUsd : 9500);
     }
 
     function renderSmartPhotos(urls) {
@@ -1673,17 +1809,137 @@
     }
 
     function syncModelSelection(make, model) {
-      const mk = String(make || "").trim().toLowerCase(), mdl = String(model || "").trim().toLowerCase(), firstWord = mdl.split(/\s+/)[0] || "", mr = $("presetSelect");
+      const mk = String(make || "").trim().toLowerCase(), mdl = String(model || "").trim().toLowerCase(), firstWord = mdl.split(/\s+/)[0] || "";
+      const pickerBtn = $("modelPickerBtn"), pickerLbl = $("modelPickerBtnLabel");
       const matches = (p) => {
         const pm = String(p.make || "").trim().toLowerCase(), pmd = String(p.model || "").trim().toLowerCase();
         if (!mk || !mdl || pm !== mk) return false;
         return mdl === pmd || mdl.startsWith(`${pmd} `) || firstWord === pmd || pmd.startsWith(`${firstWord} `);
       };
       const chipMatch = state.presets.find((p) => POPULAR_CHIP_IDS.includes(p.id) && matches(p));
-      if (chipMatch) { mr.value = ""; document.querySelectorAll(".hero-chip").forEach((c) => c.classList.toggle("active", c.dataset.id === chipMatch.id)); return; }
-      const dropMatch = state.presets.find((p) => !POPULAR_CHIP_IDS.includes(p.id) && matches(p));
+      if (chipMatch) {
+        document.querySelectorAll(".hero-chip").forEach((c) => c.classList.toggle("active", c.dataset.id === chipMatch.id));
+        if (pickerBtn && pickerLbl) { pickerBtn.classList.remove("active"); pickerLbl.textContent = "სხვა მოდელი"; }
+        return;
+      }
       document.querySelectorAll(".hero-chip").forEach((c) => c.classList.remove("active"));
-      mr.value = dropMatch && [...mr.options].some((o) => o.value === dropMatch.id) ? dropMatch.id : "";
+      if (pickerBtn && pickerLbl) {
+        if (mk || mdl) {
+          pickerBtn.classList.add("active");
+          pickerLbl.textContent = [make, model].filter(Boolean).join(" ").trim();
+        } else {
+          pickerBtn.classList.remove("active");
+          pickerLbl.textContent = "სხვა მოდელი";
+        }
+      }
+    }
+
+    function openModelPicker() {
+      $("modelSearchInput").value = "";
+      renderModelPickerList("");
+      $("modelPickerModal").classList.remove("hidden");
+      setTimeout(() => $("modelSearchInput").focus(), 90);
+    }
+    function closeModelPicker() { $("modelPickerModal").classList.add("hidden"); }
+
+    function applyCustomModel(rawText) {
+      const cleaned = String(rawText || "").trim().replace(/\s+/g, " ");
+      if (!cleaned) return;
+      const parts = cleaned.split(" ");
+      const mk = parts[0], mdl = parts.slice(1).join(" ") || parts[0];
+      state.awaitingAiAfterPrice = false; clearTimeout(state.aiDebounceTimer);
+      state.hasLotSource = false; state.explicitDamageChosen = false;
+      $("smartInput").value = ""; $("smartPill").className = "smart-pill"; $("smartPill").textContent = "";
+      clearFormError(); $("autoBidNotice").classList.add("hidden"); $("aiNotesInput").value = "";
+      clearAiResult(); $("aiEmptyState").classList.remove("hidden");
+      state.make = mk; state.model = mdl;
+      state.lastLotUrl = null; state.lastVin = null; state.fuelEngineSource = "manual";
+      setDemoState(false); renderSmartPhotos([]); syncModelSelection(mk, mdl);
+      const inp = $("hammer_price_usd"), curNum = Number(inp.value);
+      if (!inp.value.trim() || !Number.isFinite(curNum) || curNum <= 0) {
+        const defVal = state.calcMode === "max_bid" ? (state.savedBudgetUsd || 14000) : (state.savedBidUsd || 9500);
+        inp.value = Math.round(defVal); syncPriceSlider(inp.value);
+      }
+      updateQuickFuelUI(); updateControlsEmptyClass(); updateTabIndicators();
+      closeModelPicker();
+      runCalc(true); scrollToResultOnMobile();
+    }
+
+    function renderModelPickerList(query) {
+      const q = String(query || "").trim().toLowerCase();
+      const customBtn = $("modelCustomApplyBtn"), listEl = $("modelPickerList");
+      listEl.innerHTML = "";
+      const filtered = state.presets.filter((p) => {
+        if (!q) return true;
+        return `${p.make} ${p.model} ${p.label || ""}`.toLowerCase().includes(q);
+      });
+      if (q && q.length >= 2) {
+        customBtn.classList.remove("hidden");
+        customBtn.innerHTML = "";
+        const s1 = document.createElement("span"); s1.textContent = `გამოთვალე: ${String(query).trim()}`;
+        const s2 = document.createElement("span"); s2.textContent = "→";
+        customBtn.append(s1, s2);
+      } else {
+        customBtn.classList.add("hidden");
+      }
+      const groups = new Map();
+      for (const p of filtered) {
+        if (!groups.has(p.make)) groups.set(p.make, []);
+        groups.get(p.make).push(p);
+      }
+      if (!groups.size) {
+        const empty = document.createElement("p");
+        empty.style.cssText = "margin:4px 0;color:var(--muted);font-size:14px;";
+        empty.textContent = "კატალოგში ვერ მოიძებნა — დააჭირე ზედა ლურჯ ღილაკს და დაგითვლით ნებისმიერ მოდელზე.";
+        listEl.appendChild(empty);
+        return;
+      }
+      for (const [mk, items] of groups.entries()) {
+        const sec = document.createElement("div");
+        const h = document.createElement("h3"); h.className = "model-group-title"; h.textContent = mk;
+        const grid = document.createElement("div"); grid.className = "model-group-grid";
+        for (const p of items) {
+          const b = document.createElement("button"); b.type = "button";
+          const isCur = state.make.toLowerCase() === String(p.make).toLowerCase() && state.model.toLowerCase() === String(p.model).toLowerCase();
+          b.className = `model-opt-btn${isCur ? " active" : ""}`;
+          const t = document.createElement("span"); t.textContent = p.model;
+          const s = document.createElement("span"); s.className = "model-opt-sub"; s.textContent = `${p.model_year} · ${p.fuel_type === "electric" ? "EV" : p.fuel_type === "hybrid" ? "ჰიბრიდი" : "ბენზინი"}`;
+          b.append(t, s);
+          b.addEventListener("click", () => {
+            closeModelPicker();
+            if (isCur) resetToIdle();
+            else { applyPreset(p); scrollToResultOnMobile(); }
+          });
+          grid.appendChild(b);
+        }
+        sec.append(h, grid); listEl.appendChild(sec);
+      }
+    }
+
+    async function loadExampleLot() {
+      const camry = state.presets.find((x) => x.id === "toyota-camry") || state.presets[0];
+      if (camry) {
+        if (state.calcMode === "max_bid") setCalcMode("bid");
+        await applyPreset({
+          ...camry,
+          model: "Camry SE",
+          model_year: 2022,
+          fuel_type: "petrol",
+          engine_cc: 2500,
+          hammer_price_usd: 8900,
+          origin_state: "GA",
+          repair_mid_usd: 1850,
+        }, { isDemo: true });
+      } else {
+        applyCustomModel("Toyota Camry SE");
+      }
+      state.hasLotSource = true;
+      state.explicitDamageChosen = true;
+      $("aiNotesInput").value = "Front End damage — front bumper, grille and hood";
+      $("aiAnalyzeBtn").classList.remove("hidden");
+      updateTabIndicators();
+      scrollToResultOnMobile();
+      handleAi();
     }
 
     function applyPreset(p, opts = {}) {
@@ -1706,6 +1962,7 @@
       $("origin_state").value = p.origin_state;
       state.savedBidUsd = Number(p.hammer_price_usd);
       if (state.calcMode === "bid") { $("hammer_price_usd").value = p.hammer_price_usd; syncPriceSlider(p.hammer_price_usd); }
+      else { const bVal = Number(state.savedBudgetUsd >= 3000 ? state.savedBudgetUsd : 14000); state.savedBudgetUsd = bVal; $("hammer_price_usd").value = bVal; syncPriceSlider(bVal); }
       $("repair_mid_usd").value = p.repair_mid_usd; setDamageType("front_end", false);
       $("airbags_deployed").checked = false; $("custom_market_price_usd").value = ""; $("title_type").value = "salvage"; $("steering").value = "lhd"; $("is_inoperable").checked = false;
       renderSmartPhotos([]); syncModelSelection(p.make, p.model); updateQuickFuelUI(); updateControlsEmptyClass(); updateTabIndicators();
@@ -1767,11 +2024,16 @@
       l.push(it); saveCmp(l); trackEvent("compare_add", { count: l.length }); showToast(`დაემატა შედარებაში (${l.length}/3)`); renderHist();
     }
     function updateCompareUI() {
-      const l = loadCmp(); $("compareOpenLabel").textContent = `შედარება (${l.length}/3)`;
-      $("compareFloatingBar").classList.toggle("hidden", !l.length);
+      const l = loadCmp();
+      const hdrBtn = $("headerCompareBtn"), hdrLbl = $("headerCompareLabel");
+      if (hdrBtn && hdrLbl) {
+        hdrLbl.textContent = `შედარება (${l.length})`;
+        hdrBtn.classList.toggle("hidden", !l.length);
+      }
       const cur = curCmpItem(), ex = Boolean(cur && l.some((x) => x.key === cur.key));
       $("compareAddBtn").classList.toggle("compare-active", ex);
-      setIconText($("compareAddBtn"), ex ? SVG.check : SVG.compare, ex ? "დამატებ." : "შედარება");
+      const label = l.length ? (ex ? `დამატ. (${l.length})` : `შედარება (${l.length})`) : "შედარება";
+      setIconText($("compareAddBtn"), ex ? SVG.check : SVG.compare, label);
     }
     function loadCar(it) {
       state.awaitingAiAfterPrice = false; clearTimeout(state.aiDebounceTimer);
@@ -1844,12 +2106,9 @@
     }
     function addDetailGroup(tb, txt) { const tr = document.createElement("tr"); tr.className = "tbl-group"; const td = document.createElement("td"); td.colSpan = 3; td.textContent = txt; tr.appendChild(td); tb.appendChild(tr); }
 
-    function renderSources(srcs) {
-      const bar = $("dataSourcesBar"); bar.innerHTML = "";
-      if (!Array.isArray(srcs) || !srcs.length) { bar.classList.add("hidden"); return; }
-      bar.innerHTML = '<span class="source-item"><span class="src-dot official"></span>ოფიციალური / ცოცხალი</span><span class="source-item"><span class="src-dot estimated"></span>სავარაუდო</span>';
-      for (const s of srcs) { const sp = document.createElement("span"); sp.className = "source-item"; sp.innerHTML = `<span class="src-dot ${s.confidence || "estimated"}"></span>`; const tx = document.createElement("span"); tx.textContent = s.label; sp.appendChild(tx); bar.appendChild(sp); }
-      bar.classList.remove("hidden");
+    function renderSources() {
+      const bar = $("dataSourcesBar");
+      if (bar) { bar.innerHTML = ""; bar.classList.add("hidden"); }
     }
 
     function renderRecalls(data) {
@@ -1891,9 +2150,18 @@
       $("heroCard").classList.remove("loading");
       $("heroVehicle").textContent = [data.customs.model_year, data.vehicle_label || [state.make, state.model].filter(Boolean).join(" ")].filter(Boolean).join(" ");
 
-      const b = $("verdictBadge"); b.className = `verdict-badge ${mc ? mc.verdict : ""}`; b.innerHTML = "";
+      const isMaxBidMode = state.calcMode === "max_bid" && Boolean(state.lastMaxBid);
+      const b = $("verdictBadge");
       const vd = document.createElement("span"); vd.className = "verdict-dot";
-      const vt = document.createElement("span"); vt.textContent = stripEmoji(mc ? mc.verdict_label : "მზადაა") || "მზადაა";
+      const vt = document.createElement("span");
+      b.innerHTML = "";
+      if (isMaxBidMode) {
+        b.className = "verdict-badge great_deal";
+        vt.textContent = "ბიუჯეტში ჯდება";
+      } else {
+        b.className = `verdict-badge ${mc ? mc.verdict : ""}`;
+        vt.textContent = stripEmoji(mc ? mc.verdict_label : "მზადაა") || "მზადაა";
+      }
       b.append(vd, vt);
 
       const lowUsd = Number(data.all_in_total.low?.usd || (data.all_in_total.mid.usd * 0.96));
@@ -1905,11 +2173,22 @@
         ? `≈ ${fmtUsd(data.all_in_total.mid.usd)} · დიაპაზონი: ${fmtGel(lowGel)} – ${fmtGel(highGel)}`
         : `≈ ${fmtGel(data.all_in_total.mid.gel)} · დიაპაზონი: ${fmtUsd(lowUsd)} – ${fmtUsd(highUsd)}`;
 
-      const vSub = $("verdictText"); vSub.className = `verdict-sub-line ${mc ? mc.verdict : ""}`;
-      if (mc && mc.savings_usd !== null) {
-        const s = isGel ? fmtGel(Math.abs(mc.savings_usd) * fx) : fmtUsd(Math.abs(mc.savings_usd));
-        vSub.textContent = mc.savings_usd >= 0 ? `ბაზართან შედარებით ~${s}-ით იაფია (${mc.savings_pct}%) · შეფასებითია` : `ბაზართან შედარებით ~${s}-ით ძვირია · შეფასებითია`;
-      } else vSub.textContent = mc ? mc.verdict_description : "";
+      const vSub = $("verdictText");
+      if (isMaxBidMode) {
+        const mbBid = Number(state.lastMaxBid.max_auction_bid_usd || 0);
+        const mktRef = mc && mc.market_median_usd ? Number(mc.market_median_usd) : 0;
+        const lowBidWarn = mktRef > 0 && mbBid < mktRef * 0.40;
+        vSub.className = `verdict-sub-line${lowBidWarn ? "" : " great_deal"}`;
+        vSub.textContent = lowBidWarn
+          ? `მაქს. ბიდი: ${fmtUsd(mbBid)} · დაბალი ბიდის გამო აუქციონზე მოსალოდნელია უფრო მძიმე დაზიანება`
+          : `მაქს. ბიდი: ${fmtUsd(mbBid)} · რეზერვი: ${fmtUsd(state.lastMaxBid.remaining_reserve_usd || 0)}`;
+      } else {
+        vSub.className = `verdict-sub-line ${mc ? mc.verdict : ""}`;
+        if (mc && mc.savings_usd !== null) {
+          const s = isGel ? fmtGel(Math.abs(mc.savings_usd) * fx) : fmtUsd(Math.abs(mc.savings_usd));
+          vSub.textContent = mc.savings_usd >= 0 ? `ბაზართან შედარებით ~${s}-ით იაფია (${mc.savings_pct}%) · შეფასებითია` : `ბაზართან შედარებით ~${s}-ით ძვირია · შეფასებითია`;
+        } else vSub.textContent = mc ? mc.verdict_description : "";
+      }
 
       const mcBar = $("marketCompareBar");
       if (mc && mc.market_median_usd) {
@@ -1948,12 +2227,12 @@
       $("customsFormulaText").textContent = formulaStr; $("customsFormulaLine").classList.remove("hidden");
 
       const cU = Number(data.hammer_price.usd) + Number(data.auction_fees_total.usd), sU = Number(data.shipping_total.mid.usd), cuU = Number(data.customs_total.usd), rU = Number(data.repair.mid.usd), sum = Math.max(cU + sU + cuU + rU, 1);
-      const pct = (v) => `${Math.round((v / sum) * 100)}%`;
+      const [pCar, pShip, pCust, pRep] = roundPercentagesExact100([cU, sU, cuU, rU]);
       $("barCar").style.width = `${(cU / sum) * 100}%`; $("barShip").style.width = `${(sU / sum) * 100}%`; $("barCustoms").style.width = `${(cuU / sum) * 100}%`; $("barRepair").style.width = `${(rU / sum) * 100}%`;
-      $("grpCarUsd").textContent = isGel ? fmtGel(toGel(cU)) : fmtUsd(cU); $("grpCarPct").textContent = pct(cU);
-      $("grpShipUsd").textContent = isGel ? fmtGel(toGel(sU)) : fmtUsd(sU); $("grpShipPct").textContent = pct(sU);
-      $("grpCustomsUsd").textContent = isGel ? fmtGel(toGel(cuU)) : fmtUsd(cuU); $("grpCustomsPct").textContent = pct(cuU);
-      $("grpRepairUsd").textContent = isGel ? fmtGel(toGel(rU)) : fmtUsd(rU); $("grpRepairPct").textContent = pct(rU);
+      $("grpCarUsd").textContent = isGel ? fmtGel(toGel(cU)) : fmtUsd(cU); $("grpCarPct").textContent = `${pCar}%`;
+      $("grpShipUsd").textContent = isGel ? fmtGel(toGel(sU)) : fmtUsd(sU); $("grpShipPct").textContent = `${pShip}%`;
+      $("grpCustomsUsd").textContent = isGel ? fmtGel(toGel(cuU)) : fmtUsd(cuU); $("grpCustomsPct").textContent = `${pCust}%`;
+      $("grpRepairUsd").textContent = isGel ? fmtGel(toGel(rU)) : fmtUsd(rU); $("grpRepairPct").textContent = `${pRep}%`;
 
       if (state.useDamageEstimate && data.repair) $("repair_mid_usd").value = Math.round(data.repair.mid.usd);
 
@@ -1979,7 +2258,11 @@
         $("relPartsBadge").className = `rel-badge ${pt === "ძვირი" ? "warn" : "high"}`;
         $("relPartsBadge").textContent = `ნაწილები თბილისში: ${pt}`;
         const ul = $("relIssuesList"); ul.innerHTML = "";
-        for (const x of rel.known_issues || []) { const li = document.createElement("li"); li.textContent = x; ul.appendChild(li); }
+        const mdlLow = String(state.model || "").toLowerCase();
+        const filterHybrid = cu.fuel_type !== "hybrid" && cu.fuel_type !== "electric" && !mdlLow.includes("hybrid") && !mdlLow.includes("prius");
+        const hybMarkers = ["ჰიბრიდ", "ბატარე", "ინვერტორ", "cablegate"];
+        const issues = (rel.known_issues || []).filter((x) => !filterHybrid || !hybMarkers.some((m) => String(x).toLowerCase().includes(m)));
+        for (const x of issues) { const li = document.createElement("li"); li.textContent = x; ul.appendChild(li); }
         $("relPreBuyBox").textContent = `ბიდამდე შეამოწმე: ${rel.pre_buy_check || ""}`;
         scheduleRecalls(state.make, state.model, cu.model_year);
       }
@@ -2314,7 +2597,14 @@
       $("repair_mid_usd").addEventListener("input", () => { setDemoState(false); state.useDamageEstimate = false; if (state.make || state.model) scheduleCalc(); });
       $("airbags_deployed").addEventListener("change", () => { setDemoState(false); state.useDamageEstimate = true; if (state.make || state.model) scheduleCalc(); });
       $("auction").addEventListener("change", () => { setDemoState(false); syncBuyerProfileOptions(); if (state.make || state.model) scheduleCalc(); });
-      $("presetSelect").addEventListener("change", (e) => { const p = state.presets.find((x) => x.id === e.target.value); if (p) applyPreset(p); });
+      $("tryExampleLotBtn").addEventListener("click", loadExampleLot);
+      $("idleBudgetRecBtn").addEventListener("click", () => $("recModal").classList.remove("hidden"));
+      $("modelPickerBtn").addEventListener("click", openModelPicker);
+      $("modelPickerCloseBtn").addEventListener("click", closeModelPicker);
+      $("modelPickerModal").addEventListener("click", (e) => { if (e.target === $("modelPickerModal")) closeModelPicker(); });
+      $("modelSearchInput").addEventListener("input", (e) => renderModelPickerList(e.target.value));
+      $("modelSearchInput").addEventListener("keydown", (e) => { if (e.key === "Enter" && $("modelSearchInput").value.trim().length >= 2) { e.preventDefault(); applyCustomModel($("modelSearchInput").value); } });
+      $("modelCustomApplyBtn").addEventListener("click", () => applyCustomModel($("modelSearchInput").value));
       document.querySelectorAll(".seg-btn").forEach((b) => b.addEventListener("click", () => { setDemoState(false); state.fuelEngineSource = "manual"; setFuel(b.dataset.fuel); if (state.make || state.model) scheduleCalc(); }));
       document.querySelectorAll(".repair-pill").forEach((b) => b.addEventListener("click", () => { setDamageType(b.dataset.damage, true); updateTabIndicators(); if (state.make || state.model) scheduleCalc(); }));
       document.querySelectorAll(".cur-btn").forEach((b) => b.addEventListener("click", () => {
@@ -2336,11 +2626,11 @@
       $("shareBtn").addEventListener("click", async () => { try { await navigator.clipboard.writeText(buildShareUrl()); } catch (e) {} setIconText($("shareBtn"), SVG.check, "კოპ."); setTimeout(() => setIconText($("shareBtn"), SVG.link, "ლინკი"), 1700); });
       $("pdfExportBtn").addEventListener("click", exportPdf);
       $("compareAddBtn").addEventListener("click", () => toggleCmp(curCmpItem()));
-      $("compareOpenBtn").addEventListener("click", () => { renderCmpModal(); $("compareModal").classList.remove("hidden"); trackEvent("compare_open"); });
+      $("headerCompareBtn").addEventListener("click", () => { renderCmpModal(); $("compareModal").classList.remove("hidden"); trackEvent("compare_open"); });
       $("compareCloseBtn").addEventListener("click", () => $("compareModal").classList.add("hidden"));
       $("compareModal").addEventListener("click", (e) => { if (e.target === $("compareModal")) $("compareModal").classList.add("hidden"); });
       const clr = () => { saveCmp([]); renderCmpModal(); renderHist(); };
-      $("compareClearQuickBtn").addEventListener("click", clr); $("compareClearModalBtn").addEventListener("click", clr);
+      $("compareClearModalBtn").addEventListener("click", clr);
 
       /* Lead Bottom Sheet Modal (ONE clean path!) */
       const openLeadModal = () => {
@@ -2416,7 +2706,9 @@
         activeTipBtn = btn;
       }));
       document.addEventListener("click", (e) => { if (activeTipBtn && !termPop.contains(e.target)) hideTip(); });
-      document.addEventListener("keydown", (e) => { if (e.key === "Escape") { hideTip(); closeLeadModal(); $("compareModal").classList.add("hidden"); $("privacyModal").classList.add("hidden"); $("recModal").classList.add("hidden"); } });
+      window.addEventListener("scroll", hideTip, { passive: true });
+      window.addEventListener("resize", hideTip, { passive: true });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") { hideTip(); closeLeadModal(); closeModelPicker(); $("compareModal").classList.add("hidden"); $("privacyModal").classList.add("hidden"); $("recModal").classList.add("hidden"); } });
 
       $("fxRefreshBtn").addEventListener("click", async () => {
         const b = $("fxRefreshBtn"), prev = $("nbgText").textContent; let ok = false; b.classList.add("spinning"); b.disabled = true;
@@ -2444,9 +2736,17 @@
         for (const s of opts.states) { const o = document.createElement("option"); o.value = s.code; o.textContent = `${s.code} — ${s.exit_port_label} (~$${s.inland_mid_usd})`; st.appendChild(o); }
         st.value = "GA";
         state.presets = pre.presets || []; const byId = new Map(state.presets.map((x) => [x.id, x]));
-        const ch = $("presetChips"), mr = $("presetSelect"); ch.innerHTML = ""; mr.innerHTML = '<option value="">სხვა მოდელი ▾</option>';
-        for (const id of POPULAR_CHIP_IDS) { const p = byId.get(id); if (!p) continue; const b = document.createElement("button"); b.type = "button"; b.className = "hero-chip"; b.dataset.id = p.id; b.textContent = p.model; b.addEventListener("click", () => { mr.value = ""; applyPreset(p); }); ch.appendChild(b); }
-        for (const p of state.presets) { if (POPULAR_CHIP_IDS.includes(p.id)) continue; const o = document.createElement("option"); o.value = p.id; o.textContent = `${p.label} (${p.model_year})`; mr.appendChild(o); }
+        const ch = $("presetChips"); ch.innerHTML = "";
+        for (const id of POPULAR_CHIP_IDS) {
+          const p = byId.get(id); if (!p) continue;
+          const b = document.createElement("button"); b.type = "button"; b.className = "hero-chip"; b.dataset.id = p.id; b.textContent = p.model;
+          b.addEventListener("click", () => {
+            if (b.classList.contains("active")) resetToIdle();
+            else { applyPreset(p); scrollToResultOnMobile(); }
+          });
+          ch.appendChild(b);
+        }
+        updateSliderBubble();
         renderHist(); updateCompareUI(); trackEvent("page_view");
         if (applyQueryParams()) { setUiState("result"); updateControlsEmptyClass(); setDemoState(false); syncModelSelection(state.make, state.model); await runCalc(true); }
         else { state.make = ""; state.model = ""; setDemoState(false); $("hammer_price_usd").value = ""; updateControlsEmptyClass(); setUiState("idle"); }

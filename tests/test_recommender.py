@@ -394,3 +394,18 @@ class TestModelReliability:
         mb_calc = mb_res.json()["calculation"]
         assert mb_calc["reliability"]["matched_scope"] == "model"
         assert any("1.5T" in x for x in mb_calc["reliability"]["known_issues"])
+
+    def test_petrol_filters_out_hybrid_and_cablegate_issues(self) -> None:
+        from backend.market.reliability import get_model_reliability
+
+        rav4_petrol = get_model_reliability("Toyota", "RAV4", fuel_type="petrol")
+        assert all("cablegate" not in x.lower() and "ჰიბრიდ" not in x.lower() for x in rav4_petrol["known_issues"])
+
+        rav4_hybrid = get_model_reliability("Toyota", "RAV4", fuel_type="hybrid")
+        assert any("cablegate" in x.lower() for x in rav4_hybrid["known_issues"])
+
+        camry_petrol = get_model_reliability("Toyota", "Camry", fuel_type="petrol")
+        assert all("ბატარე" not in x.lower() and "ჰიბრიდ" not in x.lower() for x in camry_petrol["known_issues"])
+
+        camry_hybrid = get_model_reliability("Toyota", "Camry", fuel_type="hybrid")
+        assert any("ბატარე" in x.lower() for x in camry_hybrid["known_issues"])

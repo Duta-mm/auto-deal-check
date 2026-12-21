@@ -695,7 +695,7 @@ def _run_calculation_and_comparison(
     response["vehicle_label"] = payload.vehicle_label.strip() if payload.vehicle_label else None
     mc_dict = market_comparison.to_dict()
     response["market_comparison"] = mc_dict
-    response["reliability"] = get_model_reliability(resolved_make, resolved_model)
+    response["reliability"] = get_model_reliability(resolved_make, resolved_model, payload.fuel_type)
     return response, mc_dict
 
 
