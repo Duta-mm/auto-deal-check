@@ -591,7 +591,7 @@ def test_frontend_seo_disclaimer_lead_cta_and_contrast() -> None:
         "hero-band",
         "linear-gradient(135deg, #0f2557",
         'id="priceRangeSlider"',
-        'min="2000" max="25000" step="250"',
+        'min="2000" max="25000" step="100"',
         'class="year-chip"',
         "result-head",
         "share-grid",
@@ -618,8 +618,8 @@ def test_gemini_prompt_forbids_cyrillic_and_russian_words() -> None:
     )
     assert "BidCheck" in prompt
     assert "AUTO DEAL CHECK" not in prompt
-    assert "წერე მხოლოდ სუფთა ქართულით" in prompt
-    assert "არანაირი რუსული სიტყვები ან კირილიცა" in prompt
+    assert "წერე მხოლოდ სუფთა, ბუნებრივი ქართული ავტოტერმინოლოგიით" in prompt
+    assert "არანაირი რუსული სიტყვები, კირილიცა" in prompt
     assert "მკაცრად აკრძალულია ინგლისური კოდის ტოკენების, snake_case" in prompt
     assert "is_operable: true" in prompt
     assert "front_end" in prompt
@@ -781,7 +781,11 @@ def test_frontend_production_bugfix_markers() -> None:
     for marker in (
         "savedBidUsd",
         "savedBudgetUsd",
-        "ბმულიდან მანქანა ვერ ამოიცნო",
+        "ვერ ამოვიცანით",
+        "normalizeSearchKa(",
+        "splitMakeModelNoDup(",
+        "გზა და საკომისიო",
+        "single-card",
         'id="aiInitialBtn"',
         "clearAiResult()",
         "clearStaleResult()",
@@ -806,9 +810,11 @@ def test_frontend_production_bugfix_markers() -> None:
         "setAwaitingPriceState(",
         "scheduleAutoAi(700)",
         "normalizeSourceLayer(",
-        "ჯერ არ გაქვს Copart-ის ლინკი?",
-        "სცადე რეალური ლოტის მაგალითზე",
-        "რა მანქანა მომივა ჩემი ბიუჯეტით?",
+        "დაიწყე გამოთვლა",
+        "მაგალითის ნახვა (2022 Camry)",
+        "ბიუჯეტით შერჩევა",
+        "აირბაგები, ლანჟერონები და ძარა ფოტოებზე",
+        "ტაითლის ტიპი (Clean Title / Salvage)",
         'id="idlePreviewCard"',
         'id="marketCompareBar"',
         "cost-legend-row",

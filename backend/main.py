@@ -59,6 +59,7 @@ from backend.market.fx import (
 from backend.market.live_search import search_live_georgian_listings
 from backend.market.recommender import recommend_cars
 from backend.market.reliability import get_model_reliability
+from backend.market.search import resolve_vehicle_query
 from backend.shipping.rates import (
     DEFAULT_SHIPPING_CONFIG,
     DestinationPort,
@@ -618,10 +619,42 @@ def vehicle_recalls(make: str, model: str, year: int, request: Request) -> dict[
 
 @app.post("/api/smart-fill")
 def smart_fill(payload: SmartFillPayload) -> dict[str, Any]:
-    """3-layer smart extraction from Copart/IAAI URL, VIN, or pasted lot text."""
+    """3-layer smart extraction from Copart/IAAI URL, VIN, pasted lot text, or KA/EN car query."""
     try:
         return smart_analyze_input(payload.input_text)
     except ValueError as exc:
+        match = resolve_vehicle_query(payload.input_text)
+        if match is not None:
+            entry = match.get("entry")
+            if match["kind"] == "model" and entry is not None:
+                return {
+                    "ok": True,
+                    "input_type": "catalog_query",
+                    "source_layer": "catalog_fallback",
+                    "fields": {
+                        "make": entry["make"],
+                        "model": entry["model"],
+                        "year": match["year"] or entry["default_year"],
+                        "engine_cc": entry["default_engine_cc"],
+                        "fuel_type": entry["default_fuel_type"],
+                        "vehicle_size": entry["default_vehicle_size"],
+                        "auction": entry["default_auction"],
+                        "state": entry["default_state"],
+                        "hammer_price_usd": entry["default_hammer_price_usd"],
+                        "repair_mid_usd": entry["default_repair_mid_usd"],
+                        "primary_damage": None,
+                    },
+                    "photo_urls": [],
+                }
+            if match["kind"] == "brand":
+                return {
+                    "ok": True,
+                    "input_type": "brand_query",
+                    "source_layer": "catalog_fallback",
+                    "brand_only": True,
+                    "fields": {"make": match["make"], "model": None, "year": match["year"]},
+                    "photo_urls": [],
+                }
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 

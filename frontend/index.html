@@ -190,12 +190,12 @@
     }
     .model-search-input:focus { outline: none; border-color: var(--accent); background: #ffffff; box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14); }
     .model-custom-btn {
-      width: 100%; min-height: 48px; padding: 0 14px; border-radius: 12px;
-      border: none; background: var(--accent); color: #ffffff; font-family: inherit;
-      font-size: 14.5px; font-weight: 600; cursor: pointer; margin-bottom: 12px;
+      width: 100%; min-height: 46px; padding: 0 14px; border-radius: 12px;
+      border: 1px solid var(--border-input); background: #ffffff; color: var(--text); font-family: inherit;
+      font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 12px;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .model-custom-btn:hover { background: var(--accent-hover); }
+    .model-custom-btn:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-hover); }
     .model-picker-list { display: flex; flex-direction: column; gap: 14px; max-height: 55vh; overflow-y: auto; padding-right: 2px; }
     .model-group-title { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 6px; }
     .model-group-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
@@ -695,7 +695,8 @@
     /* Compare & Recommender */
     .compare-grid-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
     .compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
-    .compare-car-card { border-radius: 14px; background: var(--surface-soft); padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .compare-grid.single-card { grid-template-columns: minmax(0, 360px); justify-content: center; }
+    .compare-car-card { border-radius: 14px; background: var(--surface-soft); padding: 14px; display: flex; flex-direction: column; gap: 8px; max-width: 100%; }
     .compare-car-card.best-card { box-shadow: inset 0 0 0 1.5px var(--accent); background: var(--accent-soft); }
     .cmp-badge-best { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 13px; font-weight: 600; }
     .cmp-car-title { margin: 0; font-size: 0.96rem; font-weight: 600; color: var(--text); }
@@ -869,11 +870,11 @@
             <span id="priceFieldLabel" class="price-lbl">აუქციონის ფასი</span>
             <div class="price-num-wrap">
               <span class="price-sign">$</span>
-              <input id="hammer_price_usd" class="price-big-input" type="number" inputmode="numeric" min="500" max="150000" step="250" value="" placeholder="მაგ. 9500" aria-label="აუქციონის ფასი" />
+              <input id="hammer_price_usd" class="price-big-input" type="number" inputmode="numeric" min="500" max="150000" step="100" value="" placeholder="მაგ. 9500" aria-label="აუქციონის ფასი" />
             </div>
             <div id="sliderCol" class="slider-col">
               <div class="slider-track-wrap">
-                <input id="priceRangeSlider" class="price-slider" type="range" min="2000" max="25000" step="250" value="9500" aria-label="ფასის სლაიდერი" />
+                <input id="priceRangeSlider" class="price-slider" type="range" min="2000" max="25000" step="100" value="9500" aria-label="ფასის სლაიდერი" />
                 <div id="sliderBubble" class="slider-bubble">$9,500</div>
               </div>
               <div class="slider-scale"><span id="sliderMinLbl">$2,000</span><span id="sliderMaxLbl">$25,000</span></div>
@@ -962,17 +963,17 @@
 
       <!-- Right Column: Idle Preview OR Clean 3-Tab Result Card -->
       <div class="col-right">
-        <section id="idlePreviewCard" class="card idle-preview-card" aria-label="ჯერ არ გაქვს Copart-ის ლინკი?">
-          <h2>ჯერ არ გაქვს Copart-ის ლინკი?</h2>
-          <p>აირჩიე მოდელი ზემოდან, სცადე რეალისტურ მაგალითზე ან მოძებნე მანქანა შენს ბიუჯეტში.</p>
+        <section id="idlePreviewCard" class="card idle-preview-card" aria-label="დაიწყე გამოთვლა">
+          <h2>დაიწყე გამოთვლა</h2>
+          <p>ჩასვი Copart/IAAI ლინკი ზემოთ, აირჩიე მოდელი ან შეარჩიე ბიუჯეტის მიხედვით.</p>
           <div class="idle-cta-stack">
-            <button id="tryExampleLotBtn" type="button" class="idle-btn-primary">
-              <span>სცადე რეალური ლოტის მაგალითზე</span>
-              <span aria-hidden="true">→</span>
-            </button>
-            <button id="idleBudgetRecBtn" type="button" class="idle-btn-secondary">
+            <button id="idleBudgetRecBtn" type="button" class="idle-btn-primary">
               <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-              <span>რა მანქანა მომივა ჩემი ბიუჯეტით?</span>
+              <span>ბიუჯეტით შერჩევა</span>
+            </button>
+            <button id="tryExampleLotBtn" type="button" class="idle-btn-secondary">
+              <span>მაგალითის ნახვა (2022 Camry)</span>
+              <span aria-hidden="true">→</span>
             </button>
           </div>
           <div class="idle-metrics">
@@ -1180,8 +1181,8 @@
                 <p class="static-checklist-title">ყიდვამდე გადაამოწმე</p>
                 <ul class="static-checklist-list">
                   <li class="static-checklist-item"><span class="chk-num">1</span><span>VIN ისტორია (Carfax / AutoCheck)</span></li>
-                  <li class="static-checklist-item"><span class="chk-num">2</span><span>აირბაგები და ჩარჩო ფოტოებზე</span></li>
-                  <li class="static-checklist-item"><span class="chk-num">3</span><span>დოკუმენტის ტიპი (Clean Title / Salvage)</span></li>
+                  <li class="static-checklist-item"><span class="chk-num">2</span><span>აირბაგები, ლანჟერონები და ძარა ფოტოებზე</span></li>
+                  <li class="static-checklist-item"><span class="chk-num">3</span><span>ტაითლის ტიპი (Clean Title / Salvage)</span></li>
                   <li class="static-checklist-item"><span class="chk-num">4</span><span>შიდა ტრანსპორტირების ზუსტი ტარიფი აშშ-ის პორტამდე</span></li>
                 </ul>
               </div>
@@ -1283,9 +1284,9 @@
         <button id="modelPickerCloseBtn" type="button" class="modal-close" aria-label="დახურვა">×</button>
       </div>
       <div class="modal-body">
-        <input id="modelSearchInput" class="model-search-input" type="search" placeholder="მოძებნე ან ჩაწერე (მაგ. BMW X5, Porsche Macan)..." autocomplete="off" />
-        <button id="modelCustomApplyBtn" type="button" class="model-custom-btn hidden"></button>
+        <input id="modelSearchInput" class="model-search-input" type="search" placeholder="მოძებნე ქართულად ან ლათინურად (მაგ. პორშე, BMW X5)..." autocomplete="off" />
         <div id="modelPickerList" class="model-picker-list"></div>
+        <button id="modelCustomApplyBtn" type="button" class="model-custom-btn hidden"></button>
       </div>
     </div>
   </div>
@@ -1659,19 +1660,24 @@
       document.querySelectorAll(".year-chip").forEach((c) => c.classList.toggle("active", preset ? c.dataset.year === y : c.dataset.year === "other"));
       $("model_year").classList.toggle("hidden", preset);
     }
-    function updateSliderBubble() {
+    function updateSliderBubble(exactVal) {
       const sl = $("priceRangeSlider"), b = $("sliderBubble");
       if (!sl || !b) return;
       const min = Number(sl.min || 0), max = Number(sl.max || 100), val = Number(sl.value || min);
-      const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+      const rawInp = String($("hammer_price_usd").value || "").trim();
+      const dispVal = exactVal !== undefined && Number.isFinite(Number(exactVal))
+        ? Number(exactVal)
+        : (rawInp && Number.isFinite(Number(rawInp)) && Number(rawInp) > 0 ? Number(rawInp) : val);
+      const pct = max > min ? Math.min(100, Math.max(0, ((val - min) / (max - min)) * 100)) : 0;
       const offset = 10 - pct * 0.2;
-      b.textContent = fmtUsd(val);
+      b.textContent = fmtUsd(dispVal);
       b.style.left = `calc(${pct.toFixed(2)}% + ${offset.toFixed(2)}px)`;
     }
     function syncPriceSlider(v) {
       const sl = $("priceRangeSlider"), min = Number(sl.min), max = Number(sl.max);
-      sl.value = Math.min(max, Math.max(min, Math.round(Number(v || min) / 250) * 250));
-      updateSliderBubble();
+      const exact = Number(v || min);
+      sl.value = Math.min(max, Math.max(min, Math.round(exact / 100) * 100));
+      updateSliderBubble(exact);
     }
     function roundPercentagesExact100(values) {
       const total = values.reduce((a, b) => a + Math.max(0, Number(b || 0)), 0);
@@ -1834,27 +1840,89 @@
       }
     }
 
-    function openModelPicker() {
-      $("modelSearchInput").value = "";
-      renderModelPickerList("");
+    const KA_TO_LAT = {
+      "ა":"a","ბ":"b","გ":"g","დ":"d","ე":"e","ვ":"v","ზ":"z","თ":"t","ი":"i","კ":"k","ლ":"l",
+      "მ":"m","ნ":"n","ო":"o","პ":"p","ჟ":"zh","რ":"r","ს":"s","ტ":"t","უ":"u","ფ":"p","ქ":"k",
+      "ღ":"gh","ყ":"k","შ":"sh","ჩ":"ch","ც":"ts","ძ":"dz","წ":"ts","ჭ":"ch","ხ":"kh","ჯ":"j","ჰ":"h",
+    };
+    const KA_PHRASE_SYN = [
+      ["ლენდ როვერი","land rover"],["ლენდ როვერ","land rover"],["რეინჯ როვერი","range rover"],["რეინჯ როვერ","range rover"],
+      ["რეინჯი","range rover"],["რეინჯ","range rover"],["მერსედეს ბენცი","mercedes-benz"],["მერსედეს ბენც","mercedes-benz"],
+      ["გრანდ ჩეროკი","grand cherokee"],["კოროლა კროსი","corolla cross"],["კოროლა კროს","corolla cross"],
+      ["იქს 1","x1"],["იქს 3","x3"],["იქს 5","x5"],["იქს 6","x6"],["იქს1","x1"],["იქს3","x3"],["იქს5","x5"],["იქს6","x6"],
+      ["რავ 4","rav4"],["რავ4","rav4"],["სიარვი","cr-v"],["ცრვ","cr-v"],["ჰრვ","hr-v"],
+      ["მოდელ 3","model 3"],["მოდელ y","model y"],["მოდელ s","model s"],["მოდელ x","model x"],
+      ["მოდელი 3","model 3"],["მოდელი y","model y"],["მოდელი s","model s"],["მოდელი x","model x"],
+      ["ფ 150","f-150"],["ფ150","f-150"],
+    ];
+    const KA_WORD_SYN = {
+      "პორშე":"porsche","პორშ":"porsche","porshe":"porsche","porsh":"porsche","porche":"porsche",
+      "ბეემვე":"bmw","ბმვ":"bmw","ბემვე":"bmw","beemve":"bmw",
+      "მერსედესი":"mercedes-benz","მერსედეს":"mercedes-benz","მერსი":"mercedes-benz","მერს":"mercedes-benz","mersedes":"mercedes-benz","mersi":"mercedes-benz",
+      "აუდი":"audi","აუდ":"audi","ლექსუსი":"lexus","ლექსუს":"lexus","ლექსო":"lexus","leksus":"lexus",
+      "ტოიოტა":"toyota","ტოიოტ":"toyota","ჰონდა":"honda","ჰონდ":"honda","ჰიუნდაი":"hyundai","ჰიუნდა":"hyundai","hundai":"hyundai",
+      "კია":"kia","ფორდი":"ford","ფორდ":"ford","შევროლე":"chevrolet","შევროლეტ":"chevrolet","შევროლ":"chevrolet","chevy":"chevrolet",
+      "მაზდა":"mazda","სუბარუ":"subaru","ნისანი":"nissan","ნისან":"nissan",
+      "ფოლკსვაგენი":"volkswagen","ფოლკსვაგენ":"volkswagen","ვოლკსვაგენი":"volkswagen","ვვ":"volkswagen","vw":"volkswagen",
+      "ჯიპი":"jeep","ჯიპ":"jeep","ტესლა":"tesla","ტესლ":"tesla","დოჯი":"dodge","დოჯ":"dodge","ვოლვო":"volvo",
+      "მიცუბიში":"mitsubishi","მიცუბიშ":"mitsubishi","აკურა":"acura","ინფინიტი":"infiniti","ინფინიტ":"infiniti","ჯიემსი":"gmc","მინი":"mini",
+      "ქემრი":"camry","ქამრი":"camry","კამრი":"camry","კემრი":"camry","kemri":"camry","kamri":"camry",
+      "პრიუსი":"prius","პრიუს":"prius","კოროლა":"corolla","კოროლ":"corolla","ჰაილენდერი":"highlander","სიენა":"sienna",
+      "ტაკომა":"tacoma","ტუნდრა":"tundra","ვენზა":"venza","ავალონი":"avalon","სივიკი":"civic","სივიკ":"civic","აკორდი":"accord","პილოტი":"pilot","ოდისეი":"odyssey",
+      "ელანტრა":"elantra","სონატა":"sonata","ტუსონი":"tucson","ტუსონ":"tucson","ტუკსონი":"tucson","კონა":"kona","პალისადი":"palisade",
+      "ფორტე":"forte","სპორტიჯი":"sportage","სპორტეჯი":"sportage","სორენტო":"sorento","ოპტიმა":"optima","სოული":"soul","ტელურაიდი":"telluride","ნირო":"niro",
+      "კროსტრეკი":"crosstrek","ფორესტერი":"forester","აუტბექი":"outback","იმპრეზა":"impreza","ლეგასი":"legacy",
+      "ფიუჟენი":"fusion","ფიუჟენ":"fusion","ფუჟენი":"fusion","ესკეიპი":"escape","მუსტანგი":"mustang","მუსტანგ":"mustang","ექსპლორერი":"explorer","ეჯი":"edge","ბრონკო":"bronco",
+      "მალიბუ":"malibu","კრუზი":"cruze","ეკვინოქსი":"equinox","როგი":"rogue","ალტიმა":"altima","სენტრა":"sentra","ვრანგლერი":"wrangler",
+      "ჯეტა":"jetta","პასატი":"passat","ტიგუანი":"tiguan","კაიენი":"cayenne","კაიენ":"cayenne","kaieni":"cayenne","kayen":"cayenne",
+      "მაკანი":"macan","მაკან":"macan","makan":"macan","პანამერა":"panamera","ტაიკანი":"taycan","ტაიკან":"taycan",
+      "ჩარჯერი":"charger","ჩელენჯერი":"challenger","დურანგო":"durango","აუტლენდერი":"outlander","კუპერი":"cooper","იქს":"x",
+    };
+    function normalizeSearchKa(txt) {
+      let s = String(txt || "").trim().toLowerCase().replace(/\s+/g, " ");
+      if (!s) return "";
+      for (const [k, v] of KA_PHRASE_SYN) s = s.replaceAll(k, v);
+      const toks = s.split(/[\s,]+/).filter(Boolean).map((tok) => {
+        if (KA_WORD_SYN[tok]) return KA_WORD_SYN[tok];
+        if (tok.endsWith("ი") && tok.length > 3 && KA_WORD_SYN[tok.slice(0, -1)]) return KA_WORD_SYN[tok.slice(0, -1)];
+        return Array.from(tok).map((ch) => KA_TO_LAT[ch] || ch).join("");
+      });
+      return toks.join(" ").replace(/\bx\s+(\d)\b/g, "x$1").replace(/\brav\s+4\b/g, "rav4").replace(/\bf\s+150\b/g, "f-150").trim();
+    }
+    function compactAlnum(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, ""); }
+    function splitMakeModelNoDup(raw) {
+      const parts = String(raw || "").trim().split(/\s+/).filter(Boolean);
+      if (!parts.length) return ["", ""];
+      if (parts.length === 1) return [parts[0], ""];
+      const mk = parts[0], mdl = parts.slice(1).join(" ");
+      return compactAlnum(mk) === compactAlnum(mdl) ? [mk, ""] : [mk, mdl];
+    }
+
+    function openModelPicker(initialQuery = "") {
+      $("modelSearchInput").value = initialQuery || "";
+      renderModelPickerList(initialQuery || "");
       $("modelPickerModal").classList.remove("hidden");
       setTimeout(() => $("modelSearchInput").focus(), 90);
     }
     function closeModelPicker() { $("modelPickerModal").classList.add("hidden"); }
 
     function applyCustomModel(rawText) {
-      const cleaned = String(rawText || "").trim().replace(/\s+/g, " ");
+      const cleaned = normalizeSearchKa(rawText) ? String(rawText || "").trim().replace(/\s+/g, " ") : "";
       if (!cleaned) return;
-      const parts = cleaned.split(" ");
-      const mk = parts[0], mdl = parts.slice(1).join(" ") || parts[0];
+      const [mkRaw, mdlRaw] = splitMakeModelNoDup(cleaned);
+      if (!mkRaw) return;
+      const normMk = normalizeSearchKa(mkRaw).split(" ")[0] || mkRaw;
+      const cap = (s) => s ? (s.length <= 3 ? s.toUpperCase() : s[0].toUpperCase() + s.slice(1)) : "";
+      const mk = cap(normMk), mdl = mdlRaw ? (normalizeSearchKa(mdlRaw) || mdlRaw) : "";
+      if (!mdl) { openModelPicker(mk); return; }
       state.awaitingAiAfterPrice = false; clearTimeout(state.aiDebounceTimer);
       state.hasLotSource = false; state.explicitDamageChosen = false;
       $("smartInput").value = ""; $("smartPill").className = "smart-pill"; $("smartPill").textContent = "";
       clearFormError(); $("autoBidNotice").classList.add("hidden"); $("aiNotesInput").value = "";
       clearAiResult(); $("aiEmptyState").classList.remove("hidden");
-      state.make = mk; state.model = mdl;
+      state.make = mk; state.model = mdl.replace(/\b\w/g, (c) => c.toUpperCase());
       state.lastLotUrl = null; state.lastVin = null; state.fuelEngineSource = "manual";
-      setDemoState(false); renderSmartPhotos([]); syncModelSelection(mk, mdl);
+      setDemoState(false); renderSmartPhotos([]); syncModelSelection(state.make, state.model);
       const inp = $("hammer_price_usd"), curNum = Number(inp.value);
       if (!inp.value.trim() || !Number.isFinite(curNum) || curNum <= 0) {
         const defVal = state.calcMode === "max_bid" ? (state.savedBudgetUsd || 14000) : (state.savedBidUsd || 9500);
@@ -1866,22 +1934,24 @@
     }
 
     function renderModelPickerList(query) {
-      const q = String(query || "").trim().toLowerCase();
+      const rawQ = String(query || "").trim();
+      const normQ = normalizeSearchKa(rawQ);
+      const cQ = compactAlnum(normQ);
       const customBtn = $("modelCustomApplyBtn"), listEl = $("modelPickerList");
       listEl.innerHTML = "";
+      const normToks = normQ.split(/\s+/).filter(Boolean);
       const filtered = state.presets.filter((p) => {
-        if (!q) return true;
-        return `${p.make} ${p.model} ${p.label || ""}`.toLowerCase().includes(q);
+        if (!normQ) return true;
+        const hay = `${p.make} ${p.model} ${p.label || ""}`.toLowerCase();
+        const cHay = compactAlnum(hay);
+        if (hay.includes(normQ) || cHay.includes(cQ)) return true;
+        if (p.make === "Mercedes-Benz" && normQ.startsWith("mercedes") && cHay.includes(compactAlnum(normQ.replace("mercedes", "mercedesbenz")))) return true;
+        return normToks.length > 0 && normToks.every((t) => hay.includes(t) || cHay.includes(compactAlnum(t)));
       });
-      if (q && q.length >= 2) {
-        customBtn.classList.remove("hidden");
-        customBtn.innerHTML = "";
-        const s1 = document.createElement("span"); s1.textContent = `გამოთვალე: ${String(query).trim()}`;
-        const s2 = document.createElement("span"); s2.textContent = "→";
-        customBtn.append(s1, s2);
-      } else {
-        customBtn.classList.add("hidden");
-      }
+      const exactFound = filtered.some((p) => {
+        const cFull = compactAlnum(`${p.make} ${p.model}`), cMdl = compactAlnum(p.model), cMk = compactAlnum(p.make);
+        return cQ === cFull || cQ === cMdl || cQ === cMk || (p.make === "Mercedes-Benz" && cQ === "mercedes");
+      });
       const groups = new Map();
       for (const p of filtered) {
         if (!groups.has(p.make)) groups.set(p.make, []);
@@ -1890,29 +1960,40 @@
       if (!groups.size) {
         const empty = document.createElement("p");
         empty.style.cssText = "margin:4px 0;color:var(--muted);font-size:14px;";
-        empty.textContent = "კატალოგში ვერ მოიძებნა — დააჭირე ზედა ლურჯ ღილაკს და დაგითვლით ნებისმიერ მოდელზე.";
+        empty.textContent = "კატალოგში ვერ მოიძებნა — დააჭირე ქვედა ღილაკს და დაგითვლი.";
         listEl.appendChild(empty);
-        return;
-      }
-      for (const [mk, items] of groups.entries()) {
-        const sec = document.createElement("div");
-        const h = document.createElement("h3"); h.className = "model-group-title"; h.textContent = mk;
-        const grid = document.createElement("div"); grid.className = "model-group-grid";
-        for (const p of items) {
-          const b = document.createElement("button"); b.type = "button";
-          const isCur = state.make.toLowerCase() === String(p.make).toLowerCase() && state.model.toLowerCase() === String(p.model).toLowerCase();
-          b.className = `model-opt-btn${isCur ? " active" : ""}`;
-          const t = document.createElement("span"); t.textContent = p.model;
-          const s = document.createElement("span"); s.className = "model-opt-sub"; s.textContent = `${p.model_year} · ${p.fuel_type === "electric" ? "EV" : p.fuel_type === "hybrid" ? "ჰიბრიდი" : "ბენზინი"}`;
-          b.append(t, s);
-          b.addEventListener("click", () => {
-            closeModelPicker();
-            if (isCur) resetToIdle();
-            else { applyPreset(p); scrollToResultOnMobile(); }
-          });
-          grid.appendChild(b);
+      } else {
+        for (const [mk, items] of groups.entries()) {
+          const sec = document.createElement("div");
+          const h = document.createElement("h3"); h.className = "model-group-title"; h.textContent = mk;
+          const grid = document.createElement("div"); grid.className = "model-group-grid";
+          for (const p of items) {
+            const b = document.createElement("button"); b.type = "button";
+            const isCur = state.make.toLowerCase() === String(p.make).toLowerCase() && state.model.toLowerCase() === String(p.model).toLowerCase();
+            b.className = `model-opt-btn${isCur ? " active" : ""}`;
+            const t = document.createElement("span"); t.textContent = p.model;
+            const s = document.createElement("span"); s.className = "model-opt-sub"; s.textContent = `${p.model_year} · ${p.fuel_type === "electric" ? "ელექტრო" : p.fuel_type === "hybrid" ? "ჰიბრიდი" : "ბენზინი"}`;
+            b.append(t, s);
+            b.addEventListener("click", () => {
+              closeModelPicker();
+              if (isCur) resetToIdle();
+              else { applyPreset(p); scrollToResultOnMobile(); }
+            });
+            grid.appendChild(b);
+          }
+          sec.append(h, grid); listEl.appendChild(sec);
         }
-        sec.append(h, grid); listEl.appendChild(sec);
+      }
+      // Show calm secondary manual button ONLY at the bottom when exact match is missing
+      const [, customMdl] = splitMakeModelNoDup(rawQ);
+      if (rawQ && rawQ.length >= 2 && !exactFound && customMdl) {
+        customBtn.classList.remove("hidden");
+        customBtn.innerHTML = "";
+        const s1 = document.createElement("span"); s1.textContent = `გამოთვალე ხელით: ${rawQ}`;
+        const s2 = document.createElement("span"); s2.textContent = "→";
+        customBtn.append(s1, s2);
+      } else {
+        customBtn.classList.add("hidden");
       }
     }
 
@@ -2074,6 +2155,7 @@
     }
     function renderCmpModal() {
       const l = loadCmp(), g = $("compareGrid"); g.innerHTML = "";
+      g.classList.toggle("single-card", l.length === 1);
       $("compareEmptyState").classList.toggle("hidden", l.length > 0);
       if (!l.length) return;
       const hi = l.length >= 2, minT = hi ? Math.min(...l.map((x) => Number(x.total_usd))) : null;
@@ -2086,12 +2168,13 @@
         if (isS) { const b = document.createElement("span"); b.className = "cmp-badge-best"; setIconText(b, SVG.check, "საუკეთესო დანაზოგი"); bd.appendChild(b); }
         const h = document.createElement("h3"); h.className = "cmp-car-title"; h.textContent = `${car.year} ${car.make} ${car.model}`;
         const t = document.createElement("div"); t.className = "cmp-total-usd"; t.textContent = `${fmtUsd(car.total_usd)} / ${fmtGel(car.total_gel)}`;
+        const shipAndFees = Math.max(0, Math.round(Number(car.total_usd || 0) - Number(car.bid_usd || 0) - Number(car.customs_usd || 0) - Number(car.repair_usd || 0)));
         const mk = (lb, vl) => { const r = document.createElement("div"); r.className = "cmp-row"; r.innerHTML = "<span></span><strong></strong>"; r.children[0].textContent = lb; r.children[1].textContent = vl; return r; };
         const a = document.createElement("div"); a.className = "cmp-card-actions";
         const lo = document.createElement("button"); lo.type = "button"; lo.className = "cmp-load-btn"; lo.textContent = "გახსნა"; lo.addEventListener("click", () => loadCar(car));
         const rm = document.createElement("button"); rm.type = "button"; rm.className = "cmp-rm-btn"; rm.textContent = "წაშლა"; rm.addEventListener("click", () => { saveCmp(loadCmp().filter((x) => x.key !== car.key)); renderCmpModal(); renderHist(); });
         a.append(lo, rm);
-        card.append(bd, h, t, mk("ბიდი", fmtUsd(car.bid_usd)), mk("განბაჟება", fmtUsd(car.customs_usd)), mk("რემონტი", fmtUsd(car.repair_usd)), a);
+        card.append(bd, h, t, mk("ბიდი", fmtUsd(car.bid_usd)), mk("გზა და საკომისიო", fmtUsd(shipAndFees)), mk("განბაჟება", fmtUsd(car.customs_usd)), mk("რემონტი", fmtUsd(car.repair_usd)), a);
         g.appendChild(card);
       }
     }
@@ -2351,8 +2434,17 @@
           syncModelSelection("", "");
           state.awaitingAiAfterPrice = false; clearTimeout(state.aiDebounceTimer);
           renderSmartPhotos([]); clearAiResult(); $("aiEmptyState").classList.remove("hidden");
-          setAwaitingPriceState("ბმულიდან მანქანა ვერ ამოიცნო — აირჩიე მოდელი ზემოდან ან ჩასვი VIN კოდი", { vehicleLabel: "მანქანა არ არის არჩეული", badgeText: "ვერ ამოიცნო", uiState: "awaiting_price" });
-          showSmartPill(d.detail || d.error || "ბმულიდან მანქანა ვერ ამოიცნო", false);
+          const isUrlOrVin = /^https?:\/\//i.test(inp) || /^[A-HJ-NPR-Z0-9]{17}$/i.test(inp);
+          const failMsg = isUrlOrVin
+            ? "ბმულიდან მანქანა ვერ ამოვიცანით — აირჩიე მოდელი ზემოდან ან ჩასვი VIN კოდი"
+            : "მანქანა ვერ ამოვიცანით — აირჩიე მოდელი სიიდან ან სცადე სხვა სახელი";
+          setAwaitingPriceState(failMsg, { vehicleLabel: "მანქანა არ არის არჩეული", badgeText: "ვერ ამოვიცანით", uiState: "awaiting_price" });
+          showSmartPill(d.detail || d.error || failMsg, false);
+          return;
+        }
+        if (d.brand_only && d.fields && d.fields.make) {
+          showSmartPill(`აირჩიე ${d.fields.make}-ის მოდელი`, true);
+          openModelPicker(d.fields.make);
           return;
         }
         const f = d.fields || {}, hasVehicle = Boolean(f.make || f.model), srcLayer = normalizeSourceLayer(d.source_layer, hasVehicle);
@@ -2363,8 +2455,8 @@
           state.lastLotUrl = null; state.lastVin = null; state.fuelEngineSource = "manual"; setDemoState(false); updateQuickFuelUI();
           state.awaitingAiAfterPrice = false; clearTimeout(state.aiDebounceTimer);
           renderSmartPhotos([]); $("aiNotesInput").value = ""; clearAiResult(); $("aiEmptyState").classList.remove("hidden"); $("recallsBox").classList.add("hidden");
-          setAwaitingPriceState("ბმულიდან მანქანა ვერ ამოიცნო — აირჩიე მოდელი ზემოდან ან ჩასვი VIN კოდი", { vehicleLabel: "მანქანა არ არის არჩეული", badgeText: "ვერ ამოიცნო", uiState: "awaiting_price" });
-          showSmartPill("ბმულიდან მანქანა ვერ ამოიცნო — აირჩიე მოდელი ზემოდან", false);
+          setAwaitingPriceState("ვერ ამოვიცანით — აირჩიე მოდელი ზემოდან ან ჩასვი VIN კოდი", { vehicleLabel: "მანქანა არ არის არჩეული", badgeText: "ვერ ამოვიცანით", uiState: "awaiting_price" });
+          showSmartPill("ვერ ამოვიცანით — აირჩიე მოდელი ზემოდან", false);
           return;
         }
         setDemoState(false);
@@ -2573,6 +2665,7 @@
       $("priceRangeSlider").addEventListener("input", () => {
         setDemoState(false); $("autoBidNotice").classList.add("hidden");
         const v = Number($("priceRangeSlider").value); $("hammer_price_usd").value = v;
+        updateSliderBubble(v);
         if (state.calcMode === "max_bid") state.savedBudgetUsd = v; else state.savedBidUsd = v;
         updateControlsEmptyClass(); if (state.make || state.model) { scheduleCalc(120); if (state.awaitingAiAfterPrice && state.calcMode === "bid" && v >= 500 && v <= 150000) scheduleAutoAi(700); }
       });
@@ -2599,7 +2692,7 @@
       $("auction").addEventListener("change", () => { setDemoState(false); syncBuyerProfileOptions(); if (state.make || state.model) scheduleCalc(); });
       $("tryExampleLotBtn").addEventListener("click", loadExampleLot);
       $("idleBudgetRecBtn").addEventListener("click", () => $("recModal").classList.remove("hidden"));
-      $("modelPickerBtn").addEventListener("click", openModelPicker);
+      $("modelPickerBtn").addEventListener("click", () => openModelPicker(""));
       $("modelPickerCloseBtn").addEventListener("click", closeModelPicker);
       $("modelPickerModal").addEventListener("click", (e) => { if (e.target === $("modelPickerModal")) closeModelPicker(); });
       $("modelSearchInput").addEventListener("input", (e) => renderModelPickerList(e.target.value));
