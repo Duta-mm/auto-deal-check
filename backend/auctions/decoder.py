@@ -469,47 +469,84 @@ def _extract_state_code(raw_state: str | None, yard_name: str | None = None) -> 
     return None
 
 
-_ALLOWED_PHOTO_HOSTS: frozenset[str] = frozenset({"cs.copart.com", "vis.iaai.com"})
+_ALLOWED_PHOTO_HOSTS: frozenset[str] = frozenset(
+    {
+        "cs.copart.com",
+        "vis.iaai.com",
+        "copart.com",
+        "www.copart.com",
+        "iaai.com",
+        "www.iaai.com",
+    }
+)
+
+
+def validate_allowed_photo_url(raw_url: str) -> str:
+    """Validate that a lot photo URL is HTTPS and targets an allowlisted auction CDN host."""
+    url = (raw_url or "").strip()
+    if url.startswith("//"):
+        url = f"https:{url}"
+    if not url:
+        raise ValueError("ფოტოს ბმული ცარიელია.")
+    parsed = urlparse(url)
+    host = (parsed.hostname or "").lower()
+    if parsed.scheme != "https":
+        raise ValueError("დაშვებულია მხოლოდ HTTPS ფოტოს ბმული.")
+    if parsed.username or parsed.password:
+        raise ValueError("არავალიდური ფოტოს ბმული.")
+    if not host or host not in _ALLOWED_PHOTO_HOSTS:
+        raise ValueError("არანებადართული ფოტოს დომენი (SSRF დაცვა).")
+    return url
 
 
 def _extract_copart_photo_urls(details: dict[str, Any], *, limit: int = 4) -> list[str]:
-    """Extract up to 4 allowlisted HTTPS image URLs from Copart lot JSON."""
+    """Extract up to ``limit`` allowlisted HTTPS image URLs from Copart lot JSON."""
     candidates: list[str] = []
 
-    raw_tims = details.get("tims")
-    if isinstance(raw_tims, str) and raw_tims.strip():
-        candidates.append(raw_tims.strip())
+    sources = [details]
+    dyn = details.get("dynamicLotDetails")
+    if isinstance(dyn, dict):
+        sources.append(dyn)
 
-    for key in ("lotImages", "lot_images", "imageUrls", "images"):
-        val = details.get(key)
-        if not isinstance(val, list):
-            continue
-        for item in val:
-            if isinstance(item, str) and item.strip():
-                candidates.append(item.strip())
-            elif isinstance(item, dict):
-                for sub_key in ("url", "fullUrl", "highResUrl", "thumbnailUrl", "link"):
-                    sub = item.get(sub_key)
-                    if isinstance(sub, str) and sub.strip():
-                        candidates.append(sub.strip())
-                        break
+    for src in sources:
+        for single_key in ("tims", "imageUrl", "fullImageUrl", "thb"):
+            raw_single = src.get(single_key)
+            if isinstance(raw_single, str) and raw_single.strip():
+                candidates.append(raw_single.strip())
+
+        for key in ("lotImages", "lot_images", "imageUrls", "images", "la_images"):
+            val = src.get(key)
+            if not isinstance(val, list):
+                continue
+            for item in val:
+                if isinstance(item, str) and item.strip():
+                    candidates.append(item.strip())
+                elif isinstance(item, dict):
+                    for sub_key in ("url", "fullUrl", "highResUrl", "hdUrl", "thumbnailUrl"):
+                        sub = item.get(sub_key)
+                        if isinstance(sub, str) and sub.strip():
+                            candidates.append(sub.strip())
+                            break
+                    raw_link = item.get("link")
+                    if isinstance(raw_link, str) and raw_link.strip():
+                        candidates.append(raw_link.strip())
+                    elif isinstance(raw_link, list):
+                        for lnk in raw_link:
+                            if isinstance(lnk, dict) and isinstance(lnk.get("url"), str) and lnk["url"].strip():
+                                candidates.append(lnk["url"].strip())
+                                break
 
     allowed: list[str] = []
     seen: set[str] = set()
     for url in candidates:
-        if url.startswith("//"):
-            url = f"https:{url}"
         try:
-            parsed = urlparse(url)
+            safe_url = validate_allowed_photo_url(url)
         except ValueError:
             continue
-        host = (parsed.hostname or "").lower()
-        if parsed.scheme != "https" or host not in _ALLOWED_PHOTO_HOSTS:
+        if safe_url in seen:
             continue
-        if url in seen:
-            continue
-        seen.add(url)
-        allowed.append(url)
+        seen.add(safe_url)
+        allowed.append(safe_url)
         if len(allowed) >= limit:
             break
     return allowed
@@ -868,12 +905,15 @@ def smart_analyze_input(
             hints.append("გთხოვთ დააზუსტოთ აუქციონის მიმდინარე ფსონი ($).")
 
         photo_urls = fields.pop("photo_urls", []) if isinstance(fields.get("photo_urls"), list) else []
+        image_urls = photo_urls[:3]
 
         return {
             "input_type": "url",
             "ok": True,
             "source_layer": source_layer,
             "fields": fields,
+            "image_url": image_urls[0] if image_urls else None,
+            "image_urls": image_urls,
             "photo_urls": photo_urls,
             "hints": hints,
             "damage_warning": damage_warning,
@@ -921,6 +961,6 @@ def smart_analyze_input(
         }
 
     raise ValueError(
-        "ტექსტი ვერ ამოიცნო. შეიყვანეთ 17-სიმბოლოიანი VIN კოდი, Copart/IAAI-ის ბმული "
-        "ან დაზიანების აღწერა (მაგ. Front End, Minor Dent, Water/Flood)."
+        "ტექსტი ვერ ამოვიცანით. შეიყვანეთ 17-სიმბოლოიანი VIN კოდი, Copart/IAAI-ის ბმული "
+        "ან მანქანის მოდელი (მაგ. ქემრი 2021, BMW X5)."
     )

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import hmac
 import os
 import re
@@ -12,9 +13,10 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
+import httpx
 from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from pydantic import BaseModel, Field, field_validator
 
 from backend.ai.advisor import (
@@ -24,7 +26,7 @@ from backend.ai.advisor import (
     check_gemini_status,
     load_dotenv_file,
 )
-from backend.auctions.decoder import smart_analyze_input
+from backend.auctions.decoder import smart_analyze_input, validate_allowed_photo_url
 from backend.auctions.recalls import get_vehicle_recalls
 from backend.auctions.fees import (
     AuctionHouse,
@@ -316,6 +318,7 @@ class AiReviewPayload(CalculatePayload):
 
     listing_notes: str = Field(default="", max_length=2000)
     images: list[AiImagePayload] = Field(default_factory=list, max_length=MAX_IMAGES)
+    photo_urls: list[str] = Field(default_factory=list, max_length=MAX_IMAGES)
 
 
 class RecommendPayload(BaseModel):
@@ -605,6 +608,92 @@ def ai_status() -> dict[str, Any]:
     return check_gemini_status()
 
 
+MAX_LOT_PHOTO_BYTES = 5 * 1024 * 1024
+_LOT_PHOTO_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (compatible; BidCheck/1.0)",
+    "Accept": "image/jpeg,image/png,image/webp,image/*;q=0.8",
+}
+
+
+def _fetch_lot_photo_bytes(
+    raw_url: str,
+    *,
+    client: httpx.Client | None = None,
+    timeout: float = 6.0,
+) -> tuple[bytes, str]:
+    """Fetch a single allowlisted Copart/IAAI image safely with SSRF and 5MB caps."""
+    safe_url = validate_allowed_photo_url(raw_url)
+    owns_client = client is None
+    http = client or httpx.Client(timeout=timeout, follow_redirects=False)
+    try:
+        current_url = safe_url
+        for _ in range(3):
+            with http.stream("GET", current_url, headers=_LOT_PHOTO_HEADERS) as resp:
+                if resp.status_code in (301, 302, 303, 307, 308):
+                    loc = resp.headers.get("location") or ""
+                    current_url = validate_allowed_photo_url(loc)
+                    continue
+                if resp.status_code != 200:
+                    raise httpx.HTTPStatusError(
+                        f"Upstream returned {resp.status_code}",
+                        request=resp.request,
+                        response=resp,
+                    )
+                ct = (resp.headers.get("content-type") or "").split(";", 1)[0].strip().lower()
+                if not ct.startswith("image/"):
+                    raise ValueError("მიღებული ფაილი არ არის სურათი.")
+                if ct == "image/jpg":
+                    ct = "image/jpeg"
+                chunks: list[bytes] = []
+                total = 0
+                for chunk in resp.iter_bytes():
+                    total += len(chunk)
+                    if total > MAX_LOT_PHOTO_BYTES:
+                        raise ValueError("ფოტოს ზომა აჭარბებს 5MB ლიმიტს.")
+                    chunks.append(chunk)
+                return b"".join(chunks), ct
+        raise ValueError("ძალიან ბევრი redirect.")
+    finally:
+        if owns_client:
+            http.close()
+
+
+def _download_auto_lot_images(photo_urls: list[str]) -> list[dict[str, str]]:
+    """Safely download up to 3 allowlisted lot photos for automatic Gemini Vision analysis."""
+    collected: list[dict[str, str]] = []
+    allowed_ai_mimes = {"image/jpeg", "image/png", "image/webp"}
+    for raw_url in photo_urls[:MAX_IMAGES]:
+        try:
+            data, mime = _fetch_lot_photo_bytes(raw_url)
+        except (ValueError, httpx.HTTPError):
+            continue
+        if mime not in allowed_ai_mimes or not data:
+            continue
+        collected.append(
+            {
+                "mime_type": mime,
+                "data_base64": base64.b64encode(data).decode("ascii"),
+            }
+        )
+    return collected
+
+
+@app.get("/api/lot-photo")
+def proxy_lot_photo(url: str) -> Response:
+    """Allowlisted SSRF-safe proxy for Copart/IAAI lot photos (5MB cap, 1h cache)."""
+    try:
+        data, media_type = _fetch_lot_photo_bytes(url)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except httpx.HTTPError as exc:
+        raise HTTPException(status_code=502, detail="ლოტის ფოტოს ჩატვირთვა ვერ მოხერხდა.") from exc
+    return Response(
+        content=data,
+        media_type=media_type,
+        headers={"Cache-Control": "public, max-age=3600"},
+    )
+
+
 @app.get("/api/recalls")
 def vehicle_recalls(make: str, model: str, year: int, request: Request) -> dict[str, Any]:
     """Return official US NHTSA recalls for a vehicle make, model, and year."""
@@ -834,6 +923,8 @@ def ai_review(payload: AiReviewPayload, request: Request) -> dict[str, Any]:
             "airbags_deployed": payload.airbags_deployed,
         }
         images = [img.model_dump() for img in payload.images]
+        if not images and payload.photo_urls:
+            images = _download_auto_lot_images(payload.photo_urls)
         return analyze_deal(
             car_data=car_data,
             calculation_result=calc_dict,

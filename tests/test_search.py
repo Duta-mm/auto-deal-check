@@ -110,3 +110,111 @@ def test_advisor_prompt_uses_natural_georgian_auto_terms() -> None:
     assert "ტაითლი" in prompt
     assert "ლანჟერონი" in prompt
     assert "გრუში" in prompt
+
+
+def test_lot_photo_proxy_ssrf_and_allowlisted_success(monkeypatch) -> None:
+    import httpx
+    import backend.main as main_module
+    from backend.auctions.decoder import _extract_copart_photo_urls
+
+    # SSRF / disallowed URLs must return 400
+    for bad_url in (
+        "http://cs.copart.com/photo.jpg",
+        "https://evil.example.com/photo.jpg",
+        "https://127.0.0.1/photo.jpg",
+        "https://169.254.169.254/latest/meta-data/",
+        "https://cs.copart.com.evil.com/photo.jpg",
+    ):
+        res = client.get("/api/lot-photo", params={"url": bad_url})
+        assert res.status_code == 400, f"Expected 400 for {bad_url}, got {res.status_code}"
+
+    # Mocked allowlisted photo fetch returns image + 1h Cache-Control
+    orig_fetch = main_module._fetch_lot_photo_bytes
+
+    def fake_fetch(raw_url: str, **kwargs):
+        assert raw_url == "https://cs.copart.com/v1/AUTH_svc/lot1.jpg"
+        return b"\xff\xd8\xff\xe0fakejpeg", "image/jpeg"
+
+    monkeypatch.setattr(main_module, "_fetch_lot_photo_bytes", fake_fetch)
+    ok_res = client.get("/api/lot-photo", params={"url": "https://cs.copart.com/v1/AUTH_svc/lot1.jpg"})
+    assert ok_res.status_code == 200
+    assert ok_res.headers["content-type"] == "image/jpeg"
+    assert "max-age=3600" in ok_res.headers.get("cache-control", "")
+    assert ok_res.content.startswith(b"\xff\xd8")
+
+    # Real _fetch_lot_photo_bytes enforces redirect SSRF and non-image rejection
+    def bad_redirect_handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(302, headers={"Location": "https://evil.example.com/x.jpg"})
+
+    with httpx.Client(transport=httpx.MockTransport(bad_redirect_handler)) as c:
+        try:
+            orig_fetch("https://cs.copart.com/a.jpg", client=c)
+            raise AssertionError("Should reject redirect to disallowed host")
+        except ValueError:
+            pass
+
+    # Extract up to 3 photos from dynamicLotDetails and nested lotImages links
+    urls = _extract_copart_photo_urls(
+        {
+            "tims": "https://cs.copart.com/p1.jpg",
+            "dynamicLotDetails": {
+                "lotImages": [
+                    {"link": [{"url": "https://cs.copart.com/p2.jpg"}]},
+                    {"fullUrl": "https://vis.iaai.com/p3.jpg"},
+                    {"url": "https://evil.example.com/blocked.jpg"},
+                    {"url": "https://cs.copart.com/p4.jpg"},
+                ]
+            },
+        },
+        limit=3,
+    )
+    assert urls == [
+        "https://cs.copart.com/p1.jpg",
+        "https://cs.copart.com/p2.jpg",
+        "https://vis.iaai.com/p3.jpg",
+    ]
+
+
+def test_ai_review_auto_fetches_lot_photo_urls(monkeypatch) -> None:
+    import backend.main as main_module
+
+    captured: dict = {}
+
+    def fake_download(urls: list[str]) -> list[dict[str, str]]:
+        captured["urls"] = urls
+        return [{"mime_type": "image/jpeg", "data_base64": "ZmFrZQ=="}]
+
+    def fake_analyze(**kwargs):
+        captured["images"] = kwargs["images"]
+        return {
+            "source": "gemini",
+            "risk_level": "medium",
+            "headline": "ტესტი",
+            "pros": ["ა", "ბ"],
+            "risks": ["გ", "დ"],
+            "checklist": ["1", "2", "3"],
+            "photo_notes": "წინასწარი ფოტო-შეფასება.",
+            "repair_breakdown": None,
+        }
+
+    monkeypatch.setattr(main_module, "_download_auto_lot_images", fake_download)
+    monkeypatch.setattr(main_module, "analyze_deal", fake_analyze)
+
+    res = client.post(
+        "/api/ai-review",
+        json={
+            "make": "Toyota",
+            "model": "Camry",
+            "auction": "copart",
+            "hammer_price_usd": 9000,
+            "origin_state": "GA",
+            "model_year": 2022,
+            "engine_cc": 2500,
+            "fuel_type": "petrol",
+            "photo_urls": ["https://cs.copart.com/v1/lot1.jpg"],
+        },
+    )
+    assert res.status_code == 200
+    assert captured["urls"] == ["https://cs.copart.com/v1/lot1.jpg"]
+    assert len(captured["images"]) == 1
+    assert captured["images"][0]["mime_type"] == "image/jpeg"

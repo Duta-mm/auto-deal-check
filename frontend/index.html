@@ -410,10 +410,29 @@
     .result-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .result-identity { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
     .hero-photo-thumb {
-      width: 88px; height: 66px; border-radius: 12px; overflow: hidden; flex-shrink: 0;
+      width: 120px; height: 90px; border-radius: 14px; overflow: hidden; flex-shrink: 0;
       border: 1px solid var(--border); background: var(--surface-soft); display: block;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.10);
     }
     .hero-photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .decoded-specs-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 12px; border-radius: 11px; background: var(--surface-soft);
+      font-size: 13.5px; color: var(--text-secondary); font-weight: 500;
+    }
+    .decoded-specs-edit {
+      min-height: 44px; padding: 0 10px; border: none; background: transparent;
+      color: var(--accent); font-family: inherit; font-size: 13.5px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+    .decoded-specs-edit:hover { text-decoration: underline; }
+    .ai-photo-opt-link {
+      min-height: 44px; padding: 0 4px; border: none; background: transparent;
+      color: var(--muted); font-family: inherit; font-size: 13px; font-weight: 500;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; width: fit-content;
+      text-decoration: underline; text-underline-offset: 3px;
+    }
+    .ai-photo-opt-link:hover { color: var(--accent); }
     .result-title-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
     .hero-vehicle { font-size: 1.12rem; font-weight: 600; color: var(--text); overflow-wrap: break-word; }
     .badges-line { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
@@ -881,7 +900,12 @@
             </div>
           </div>
 
-          <div class="year-block">
+          <div id="decodedSpecsBar" class="decoded-specs-bar hidden">
+            <span id="decodedSpecsText">—</span>
+            <button id="decodedSpecsEditBtn" type="button" class="decoded-specs-edit">შეცვლა</button>
+          </div>
+
+          <div id="yearBlock" class="year-block">
             <span class="year-lbl">წელი</span>
             <div class="year-row" role="group" aria-label="გამოშვების წელი">
               <button type="button" class="year-chip" data-year="2019">2019</button>
@@ -1158,9 +1182,9 @@
               </div>
 
               <div class="ai-controls">
-                <label class="upload-btn" for="aiPhotoInput">
+                <label id="aiUploadWrap" class="ai-photo-opt-link" for="aiPhotoInput">
                   <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-                  <span>ფოტოს დამატება (1–3) ან Ctrl+V</span>
+                  <span>ფოტოს დამატება სურვილისამებრ</span>
                   <input id="aiPhotoInput" type="file" accept="image/jpeg,image/png,image/webp" multiple class="hidden" />
                 </label>
                 <div id="aiPhotoStrip" class="photo-strip hidden"></div>
@@ -1405,7 +1429,7 @@
   </div>
 
   <script>
-    const POPULAR_CHIP_IDS = ["toyota-camry", "toyota-prius", "toyota-rav4", "honda-civic", "hyundai-elantra"];
+    const POPULAR_CHIP_IDS = ["toyota-camry", "toyota-prius", "toyota-rav4"];
     const DUAL_FUEL_MODELS = ["camry", "rav4", "fusion", "escape"];
     const FUEL_LABELS = { petrol: "ბენზინი", hybrid: "ჰიბრიდი", diesel: "დიზელი", electric: "ელექტრო" };
     const BUYER_PROFILE_LABELS_KA = {
@@ -1454,6 +1478,7 @@
       lastLotUrl: null, lastVin: null, whatsappNumber: null,
       isDemoState: false, fuelEngineSource: "manual",
       hasLotSource: false, explicitDamageChosen: false, lastPhotoUrls: [],
+      decodedFromLink: false, specsExpanded: false,
       awaitingAiAfterPrice: false, aiDebounceTimer: null,
       aiImages: [], presets: [], defaultFx: 2.59, defaultFxSource: "nbg",
       debounceTimer: null, leadCtaInView: false, calcSeq: 0, aiSeq: 0, smartSeq: 0,
@@ -1689,18 +1714,50 @@
       for (let k = 0; k < order.length && rem > 0; k++, rem--) floors[order[k].i] += 1;
       return floors;
     }
+    function updateDecodedSpecsUI() {
+      const bar = $("decodedSpecsBar"), txt = $("decodedSpecsText"), yBlk = $("yearBlock"), qfRow = $("quickFuelRow");
+      const collapse = Boolean(state.decodedFromLink && !state.specsExpanded);
+      if (bar && txt) {
+        if (collapse) {
+          const fuelMap = { petrol: "ბენზინი", hybrid: "ჰიბრიდი", diesel: "დიზელი", electric: "ელექტრო" };
+          const eng = state.fuel_type === "electric" ? "ელექტრო" : `${Number($("engine_liters").value || 2.0).toFixed(1)}L`;
+          const yr = $("model_year").value || "";
+          const st = $("origin_state").value || "";
+          txt.textContent = [yr, state.fuel_type === "electric" ? "" : (fuelMap[state.fuel_type] || ""), eng, st].filter(Boolean).join(" · ");
+          bar.classList.remove("hidden");
+        } else {
+          bar.classList.add("hidden");
+        }
+      }
+      if (yBlk) yBlk.classList.toggle("hidden", collapse);
+      if (qfRow && collapse) qfRow.classList.add("hidden");
+      else updateQuickFuelUI();
+    }
+    function updateAiCopyAndPhotoLink() {
+      const honest = $("aiHonestText"), upWrap = $("aiUploadWrap");
+      if (honest) {
+        honest.textContent = (state.lastLotUrl || state.decodedFromLink)
+          ? "მიიღე დეტალური დაზიანებისა და რემონტის შეფასება ამ ლოტზე."
+          : "დაზიანების ზუსტი შეფასებისთვის ჩასვი Copart/IAAI ლინკი ან აღწერე დაზიანება.";
+      }
+      if (upWrap) {
+        // Hide photo upload link completely when lot photos were automatically fetched
+        upWrap.classList.toggle("hidden", state.lastPhotoUrls.length > 0 && state.aiImages.length === 0);
+      }
+    }
     function resetToIdle() {
       state.calcSeq++; state.aiSeq++; state.smartSeq++;
       state.awaitingAiAfterPrice = false; clearTimeout(state.aiDebounceTimer); clearTimeout(state.debounceTimer);
       state.make = ""; state.model = ""; state.hasLotSource = false; state.explicitDamageChosen = false;
+      state.decodedFromLink = false; state.specsExpanded = false;
       state.lastLotUrl = null; state.lastVin = null; state.fuelEngineSource = "manual";
       state.lastResult = null; state.lastMaxBid = null;
       setDemoState(false);
       $("smartInput").value = ""; $("smartPill").className = "smart-pill"; $("smartPill").textContent = "";
       $("hammer_price_usd").value = ""; $("autoBidNotice").classList.add("hidden"); $("maxBidBanner").classList.add("hidden");
       $("aiNotesInput").value = ""; clearFormError(); clearAiResult(); $("aiEmptyState").classList.remove("hidden");
-      renderSmartPhotos([]); syncModelSelection("", ""); updateQuickFuelUI(); updateControlsEmptyClass();
-      updateWhatsappLeadBtn(); updateMobileSticky(); updateTabIndicators(); updateLeadSummaryAndButton();
+      renderSmartPhotos([]); syncModelSelection("", ""); updateDecodedSpecsUI(); updateAiCopyAndPhotoLink();
+      updateControlsEmptyClass(); updateWhatsappLeadBtn(); updateMobileSticky(); updateTabIndicators(); updateLeadSummaryAndButton();
       setUiState("idle");
     }
     function syncBuyerProfileOptions(pref) {
@@ -1796,21 +1853,38 @@
       return isMb ? (state.savedBudgetUsd >= 3000 ? state.savedBudgetUsd : 14000) : (state.savedBidUsd >= 500 ? state.savedBidUsd : 9500);
     }
 
+    function attachLotPhotoFallback(imgEl, rawUrl) {
+      let triedProxy = false;
+      imgEl.onerror = () => {
+        if (!triedProxy && rawUrl) {
+          triedProxy = true;
+          imgEl.src = `/api/lot-photo?url=${encodeURIComponent(rawUrl)}`;
+        }
+      };
+      imgEl.src = rawUrl;
+    }
     function renderSmartPhotos(urls) {
       const g = $("smartPhotoGallery"); g.innerHTML = "";
-      const list = Array.isArray(urls) ? urls.filter((u) => typeof u === "string" && u.startsWith("https://")).slice(0, 4) : [];
+      const list = Array.isArray(urls) ? urls.filter((u) => typeof u === "string" && u.startsWith("https://")).slice(0, 3) : [];
       state.lastPhotoUrls = list;
       const thumb = $("heroPhotoThumb"), thumbImg = $("heroPhotoImg");
       if (thumb && thumbImg) {
         if (list.length) {
-          thumb.href = list[0]; thumbImg.src = list[0];
+          thumb.href = list[0];
+          attachLotPhotoFallback(thumbImg, list[0]);
           thumb.classList.remove("hidden");
         } else {
-          thumb.classList.add("hidden"); thumbImg.removeAttribute("src");
+          thumb.classList.add("hidden"); thumbImg.onerror = null; thumbImg.removeAttribute("src");
         }
       }
+      updateAiCopyAndPhotoLink();
       if (!list.length) { g.classList.add("hidden"); return; }
-      for (const u of list) { const a = document.createElement("a"); a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer"; const img = document.createElement("img"); img.src = u; img.alt = "ლოტის ფოტო"; img.loading = "lazy"; a.appendChild(img); g.appendChild(a); }
+      for (const u of list) {
+        const a = document.createElement("a"); a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer";
+        const img = document.createElement("img"); img.alt = "ლოტის ფოტო"; img.loading = "lazy";
+        attachLotPhotoFallback(img, u);
+        a.appendChild(img); g.appendChild(a);
+      }
       g.classList.remove("hidden");
     }
 
@@ -1917,6 +1991,7 @@
       if (!mdl) { openModelPicker(mk); return; }
       state.awaitingAiAfterPrice = false; clearTimeout(state.aiDebounceTimer);
       state.hasLotSource = false; state.explicitDamageChosen = false;
+      state.decodedFromLink = false; state.specsExpanded = false;
       $("smartInput").value = ""; $("smartPill").className = "smart-pill"; $("smartPill").textContent = "";
       clearFormError(); $("autoBidNotice").classList.add("hidden"); $("aiNotesInput").value = "";
       clearAiResult(); $("aiEmptyState").classList.remove("hidden");
@@ -2027,6 +2102,7 @@
       if (!p) return;
       state.awaitingAiAfterPrice = false; clearTimeout(state.aiDebounceTimer);
       state.hasLotSource = false; state.explicitDamageChosen = false;
+      state.decodedFromLink = false; state.specsExpanded = false;
       $("smartInput").value = "";
       $("smartPill").className = "smart-pill"; $("smartPill").textContent = "";
       clearFormError();
@@ -2046,7 +2122,7 @@
       else { const bVal = Number(state.savedBudgetUsd >= 3000 ? state.savedBudgetUsd : 14000); state.savedBudgetUsd = bVal; $("hammer_price_usd").value = bVal; syncPriceSlider(bVal); }
       $("repair_mid_usd").value = p.repair_mid_usd; setDamageType("front_end", false);
       $("airbags_deployed").checked = false; $("custom_market_price_usd").value = ""; $("title_type").value = "salvage"; $("steering").value = "lhd"; $("is_inoperable").checked = false;
-      renderSmartPhotos([]); syncModelSelection(p.make, p.model); updateQuickFuelUI(); updateControlsEmptyClass(); updateTabIndicators();
+      renderSmartPhotos([]); syncModelSelection(p.make, p.model); updateDecodedSpecsUI(); updateAiCopyAndPhotoLink(); updateControlsEmptyClass(); updateTabIndicators();
       return runCalc(true);
     }
 
@@ -2460,7 +2536,10 @@
           return;
         }
         setDemoState(false);
-        state.hasLotSource = Boolean(f.primary_damage || (Array.isArray(d.photo_urls) && d.photo_urls.length));
+        const lotPhotos = Array.isArray(d.image_urls) && d.image_urls.length ? d.image_urls : (Array.isArray(d.photo_urls) ? d.photo_urls : []);
+        state.decodedFromLink = d.input_type === "url" || d.input_type === "vin";
+        state.specsExpanded = false;
+        state.hasLotSource = Boolean(f.primary_damage || lotPhotos.length);
         state.explicitDamageChosen = Boolean(f.primary_damage);
         state.lastLotUrl = /^https?:\/\//i.test(inp) ? inp : ((d.parsed_url && d.parsed_url.raw_url) || null);
         state.lastVin = (d.vin || f.vin || (/^[A-HJ-NPR-Z0-9]{17}$/i.test(inp) ? inp.toUpperCase() : null)) || null;
@@ -2470,7 +2549,6 @@
         if (f.year) { $("model_year").value = f.year; syncYearChips(f.year); }
         if (f.fuel_type) setFuel(f.fuel_type);
         if (typeof f.engine_cc === "number" && f.fuel_type !== "electric") { $("engine_liters").value = (f.engine_cc / 1000).toFixed(1); $("engineCcHint").textContent = `${f.engine_cc} სმ³`; }
-        updateQuickFuelUI();
         if (f.vehicle_size) $("vehicle_size").value = f.vehicle_size;
         if (f.auction) { $("auction").value = f.auction; syncBuyerProfileOptions(); }
         if (f.title_type) $("title_type").value = f.title_type;
@@ -2478,7 +2556,8 @@
         if (typeof f.repair_mid_usd === "number") { $("repair_mid_usd").value = f.repair_mid_usd; const mp = { light: "minor_cosmetic", medium: "front_end", severe: "heavy_structural" }; if (f.damage_severity && mp[f.damage_severity]) setDamageType(mp[f.damage_severity], Boolean(f.primary_damage)); }
         $("aiNotesInput").value = f.primary_damage || "";
         clearAiResult(); $("aiEmptyState").classList.remove("hidden");
-        renderSmartPhotos(d.photo_urls || []);
+        renderSmartPhotos(lotPhotos);
+        updateDecodedSpecsUI(); updateAiCopyAndPhotoLink();
         const lbl = [f.year, f.make, f.model].filter(Boolean).join(" ");
         const hasPrice = typeof f.hammer_price_usd === "number" && f.hammer_price_usd >= 500;
         const auctionLabel = (f.auction === "iaai") ? "IAAI" : "Copart";
@@ -2554,7 +2633,8 @@
       if (resBox.classList.contains("hidden")) skel.classList.remove("hidden");
       const b = $("aiAnalyzeBtn"), initBtn = $("aiInitialBtn"); b.disabled = true; initBtn.disabled = true;
       try {
-        const r = await fetch("/api/ai-review", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...aiPayload, listing_notes: $("aiNotesInput").value.trim(), images: state.aiImages.map((i) => ({ data_base64: i.data_base64, mime_type: i.mime_type })) }) });
+        const autoPhotoUrls = state.aiImages.length === 0 ? state.lastPhotoUrls.slice(0, 3) : [];
+        const r = await fetch("/api/ai-review", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...aiPayload, listing_notes: $("aiNotesInput").value.trim(), images: state.aiImages.map((i) => ({ data_base64: i.data_base64, mime_type: i.mime_type })), photo_urls: autoPhotoUrls }) });
         const d = await r.json(); if (seq !== state.aiSeq) return;
         if (!r.ok) { clearAiResult(); emptyBox.classList.remove("hidden"); err.textContent = Array.isArray(d.detail) ? (d.detail[0]?.msg || "AI შეცდომა") : (d.detail || "AI შეცდომა"); err.classList.add("show"); return; }
         state.lastAiResult = d;
@@ -2652,6 +2732,7 @@
       $("goAiTabBtn").addEventListener("click", () => switchResultTab("ai"));
       $("detailsToggle").addEventListener("click", () => { const open = $("detailsAccordion").classList.toggle("open"); $("detailsToggle").setAttribute("aria-expanded", String(open)); });
       $("advancedToggle").addEventListener("click", () => { const open = $("advancedAccordion").classList.toggle("open"); $("advancedToggle").setAttribute("aria-expanded", String(open)); });
+      $("decodedSpecsEditBtn").addEventListener("click", () => { state.specsExpanded = true; updateDecodedSpecsUI(); $("advancedAccordion").classList.add("open"); $("advancedToggle").setAttribute("aria-expanded", "true"); });
 
       $("smartBtn").addEventListener("click", handleSmartFill);
       $("smartInput").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); handleSmartFill(); } });
