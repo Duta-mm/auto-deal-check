@@ -60,8 +60,8 @@
         #f1f5fb;
       color: var(--text);
       font-family: "Noto Sans Georgian", system-ui, -apple-system, "Segoe UI", sans-serif;
-      font-size: 15px;
-      line-height: 1.5;
+      font-size: 16px;
+      line-height: 1.55;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -120,7 +120,7 @@
       flex-shrink: 0;
     }
 
-    .brand-name { font-size: 0.96rem; font-weight: 800; letter-spacing: 0.01em; white-space: nowrap; }
+    .brand-name { font-size: 0.98rem; font-weight: 600; letter-spacing: 0.01em; white-space: nowrap; }
 
     .fx-badge {
       display: inline-flex;
@@ -311,6 +311,64 @@
       z-index: 5;
     }
 
+    .main-col[data-ui-state="idle"] .desktop-grid {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 780px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    .main-col[data-ui-state="idle"] .layout-right,
+    .main-col[data-ui-state="idle"] #heroCard,
+    .main-col[data-ui-state="idle"] #detailsAccordion,
+    .main-col[data-ui-state="idle"] #mobileStickyBar { display: none !important; }
+    .main-col[data-ui-state="awaiting_price"] .desktop-grid {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 780px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    .main-col[data-ui-state="awaiting_price"] .layout-right,
+    .main-col[data-ui-state="awaiting_price"] #detailsAccordion,
+    .main-col[data-ui-state="awaiting_price"] #resultBody { display: none !important; }
+    .main-col[data-ui-state="result"] #idlePreviewCard { display: none !important; }
+    .main-col[data-ui-state="awaiting_price"] #idlePreviewCard { display: none !important; }
+
+    .idle-preview-card {
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .idle-preview-eyebrow {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent-hover);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .idle-preview-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .idle-preview-tile {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+    .idle-preview-tile strong {
+      display: block;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+    .idle-preview-tile span { font-size: 13px; color: var(--muted); }
+    .idle-preview-note { margin: 0; font-size: 13px; color: var(--muted); }
+
     .auto-bid-notice {
       margin-bottom: 12px;
       padding: 10px 13px;
@@ -376,7 +434,7 @@
     .side-card-title {
       margin: 0;
       font-size: 0.98rem;
-      font-weight: 800;
+      font-weight: 600;
       color: var(--text);
       display: inline-flex;
       align-items: center;
@@ -402,7 +460,7 @@
       min-height: 44px;
       margin-top: 12px;
       padding: 0 12px;
-      border: 1px dashed var(--border-strong);
+      border: 1px solid var(--border-strong);
       border-radius: 10px;
       background: var(--surface-soft);
       color: var(--accent-hover);
@@ -491,9 +549,37 @@
       outline-offset: 2px;
     }
 
+    .mode-seg-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 12px;
+      background: #e8eef9;
+    }
+    .mode-seg-btn {
+      min-height: 44px;
+      padding: 0 12px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mode-seg-btn.active {
+      background: #ffffff;
+      color: var(--accent-hover);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+    }
+    .controls-card.price-empty .slider-col { display: none; }
+    .controls-card.price-empty .controls-top { grid-template-columns: minmax(0, 1fr); }
+
     .price-sign {
       font-size: 1.45rem;
-      font-weight: 800;
+      font-weight: 600;
       color: var(--accent);
       flex-shrink: 0;
       line-height: 1;
@@ -510,7 +596,7 @@
       color: var(--accent-hover);
       font-family: inherit;
       font-size: 1.45rem;
-      font-weight: 800;
+      font-weight: 600;
       font-variant-numeric: tabular-nums;
       padding: 4px 0;
       outline: none;
@@ -691,18 +777,18 @@
     .result-card.verdict-borderline .result-top { background: linear-gradient(180deg, #fffdf4 0%, #f5f9ff 100%); }
     .result-card.verdict-overpriced .result-top { background: linear-gradient(180deg, #fef6f6 0%, #f5f9ff 100%); }
     .result-card.result-empty .result-top { background: #f8fafc !important; }
-    .result-card.result-empty { opacity: 0.92; border-style: dashed; border-color: var(--border-strong); }
+    .result-card.result-empty { opacity: 0.96; border: 1px solid var(--border-strong); }
     .result-card.result-body-hidden .result-body { display: none; }
-    .demo-badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; background: var(--amber-soft); border: 1px solid var(--amber-border); color: var(--amber-text); font-size: 13px; font-weight: 700; white-space: nowrap; }
+    .demo-badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; background: var(--amber-soft); border: 1px solid var(--amber-border); color: var(--amber-text); font-size: 13px; font-weight: 600; white-space: nowrap; }
     .spec-est-hint { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; background: #f1f5f9; border: 1px solid var(--border-strong); color: var(--muted); font-size: 13px; font-weight: 600; white-space: nowrap; }
     .awaiting-price-box {
-      padding: 16px 14px;
+      padding: 14px 16px;
       border-radius: 12px;
-      border: 1px dashed #93c5fd;
+      border: 1px solid #bfdbfe;
       background: #eff6ff;
       color: #1e3a8a;
-      font-size: 0.94rem;
-      font-weight: 700;
+      font-size: 0.95rem;
+      font-weight: 600;
       overflow-wrap: break-word;
       word-break: normal;
     }
@@ -732,12 +818,40 @@
     .max-bid-banner { margin-bottom: 12px; padding: 10px 14px; border-radius: 12px; background: var(--accent-soft); border: 1px solid #bfdbfe; }
     .max-bid-banner.fail { background: var(--red-soft); border-color: var(--red-border); color: var(--red); }
     .mb-lbl { font-size: 13px; font-weight: 700; color: var(--accent-hover); }
-    .mb-val { font-size: 1.45rem; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+    .mb-val { font-size: 1.45rem; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
     .mb-sub { font-size: 13px; color: var(--muted); }
 
-    .hero-price-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 14px; }
-    .hero-usd { font-size: 2.9rem; font-weight: 800; color: #1d4ed8; line-height: 1.08; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; }
-    .hero-gel { font-size: 1.2rem; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .hero-price-row { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+    .hero-usd { font-size: clamp(40px, 6vw, 44px); font-weight: 800; color: #1d4ed8; line-height: 1.08; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; }
+    .hero-gel { font-size: 1.02rem; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+    .market-compare-bar {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .mc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+    .mc-track { height: 10px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+    .mc-fill { height: 100%; border-radius: 999px; background: var(--accent); transition: width 0.25s ease; }
+    .mc-fill.great_deal { background: #059669; }
+    .mc-fill.borderline { background: var(--amber); }
+    .mc-fill.overpriced { background: var(--red); }
+    .mc-range { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
     .hero-one-line { margin: 8px 0 0; font-size: 0.88rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; overflow-wrap: break-word; word-break: normal; max-width: 100%; }
     .hero-one-line strong { color: var(--text); font-weight: 700; }
@@ -818,7 +932,7 @@
       color: var(--accent-hover);
       font-family: inherit;
       font-size: 13px;
-      font-weight: 800;
+      font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -845,7 +959,7 @@
       gap: 2px 6px;
       margin-top: 6px;
       padding-top: 6px;
-      border-top: 1px dashed var(--border);
+      border-top: 1px solid var(--border);
       font-size: 13px;
       color: var(--muted);
     }
@@ -912,18 +1026,29 @@
     .seg.customs { background: #0ea5e9; }
     .seg.repair { background: #f59e0b; }
 
+    /* 4 clean cost legend rows (dot + label + right amount & %) */
     .four-nums-line {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 8px;
+      display: flex;
+      flex-direction: column;
       margin-top: 10px;
-      text-align: center;
       font-variant-numeric: tabular-nums;
     }
 
-    .mini-stat-lbl { font-size: 13px; color: var(--muted); font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
-    .mini-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
-    .mini-stat-val { font-size: 0.96rem; font-weight: 800; color: var(--text); margin-top: 1px; }
+    .cost-legend-row {
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 2px;
+      border-bottom: 1px solid var(--border);
+    }
+    .cost-legend-row:last-child { border-bottom: none; }
+    .mini-stat-lbl { font-size: 14px; color: var(--text-secondary); font-weight: 500; display: inline-flex; align-items: center; gap: 8px; }
+    .mini-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .mini-stat-right { display: inline-flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+    .mini-stat-val { font-size: 15px; font-weight: 600; color: var(--text); }
+    .mini-stat-pct { font-size: 13px; font-weight: 500; color: var(--muted); min-width: 34px; text-align: right; }
 
     /* Big Emerald Broker CTA Button */
     .lead-cta-wrap { display: flex; flex-direction: column; gap: 10px; }
@@ -983,14 +1108,16 @@
     .btn-lead-submit { min-height: 46px; border: none; border-radius: 10px; background: var(--cta); color: #fff; font-family: inherit; font-size: 0.92rem; font-weight: 700; cursor: pointer; }
     .lead-success { padding: 10px 13px; border-radius: 10px; background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; font-size: 0.84rem; font-weight: 700; display: flex; align-items: center; gap: 7px; }
 
-    /* Quiet Icon-Links under CTA */
+    /* Quiet Icon-Links under CTA — single clean row */
     .quiet-links-row {
       display: flex;
       align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 6px 18px;
-      padding-top: 2px;
+      justify-content: space-between;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      gap: 4px;
+      padding-top: 4px;
+      -webkit-overflow-scrolling: touch;
     }
 
     .quiet-action {
@@ -1006,7 +1133,10 @@
       cursor: pointer;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 5px;
+      white-space: nowrap;
+      flex: 1 0 auto;
       transition: color 0.15s, background 0.15s;
     }
     .quiet-action:hover { color: var(--accent); background: var(--accent-soft); }
@@ -1059,7 +1189,7 @@
     tr.tbl-sub td { color: var(--muted); padding-left: 14px; }
     tr.tbl-total td { font-weight: 700; color: var(--text); }
     tr.tbl-repair td { background: var(--amber-soft); font-weight: 700; color: var(--amber-text); }
-    tr.tbl-grand td { background: #eff6ff; font-weight: 800; color: var(--text); }
+    tr.tbl-grand td { background: #eff6ff; font-weight: 600; color: var(--text); }
     .cost-src-badge { display: inline-block; margin-left: 5px; padding: 1px 6px; border-radius: 999px; background: #f1f5f9; border: 1px solid var(--border-strong); color: var(--muted); font-size: 13px; font-weight: 600; white-space: nowrap; }
 
     /* Reliability & Recalls */
@@ -1095,9 +1225,9 @@
     .ai-repair-bd { background: var(--surface-soft); border: 1px solid var(--border-strong); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 6px; min-width: 0; max-width: 100%; }
     .ai-repair-bd-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
     .ai-repair-bd-head h4 { margin: 0; font-size: 0.82rem; font-weight: 700; }
-    .ai-repair-bd-total { font-size: 0.92rem; font-weight: 800; color: var(--amber-text); font-variant-numeric: tabular-nums; }
+    .ai-repair-bd-total { font-size: 0.94rem; font-weight: 600; color: var(--amber-text); font-variant-numeric: tabular-nums; }
     .ai-repair-bd-scenarios { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; overflow-wrap: break-word; word-break: normal; }
-    .ai-repair-row { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px dashed var(--border-strong); font-size: 13px; min-width: 0; }
+    .ai-repair-row { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 13px; min-width: 0; }
     .ai-repair-row > span:first-child { min-width: 0; overflow-wrap: break-word; word-break: normal; }
     .ai-repair-row:last-child { border-bottom: none; }
     .ai-repair-price { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -1115,13 +1245,53 @@
     .ai-photo-notes { display: flex; align-items: flex-start; gap: 7px; background: var(--amber-soft); border: 1px solid var(--amber-border); border-radius: 10px; padding: 9px 11px; font-size: 13px; color: var(--amber-text); }
     .ai-disclaimer { margin: 10px 0 0; font-size: 13px; color: #64748b; }
 
-    /* History pill row (only when >= 2) */
+    /* Compact History (max 3 recent, horizontal scroll, >=12px gap between + and x) */
     .history-card { padding: 12px 16px; }
-    .history-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 13px; font-weight: 700; color: var(--muted); }
+    .history-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
     .history-clear { min-height: 44px; padding: 0 10px; border: none; background: transparent; color: var(--muted); font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
-    .history-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-    .history-chip { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; padding: 0 4px 0 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-soft); font-size: 13px; font-weight: 600; color: var(--text-secondary); cursor: pointer; font-variant-numeric: tabular-nums; }
-    .history-chip button { border: none; background: transparent; color: var(--muted); cursor: pointer; min-width: 34px; min-height: 44px; display: grid; place-items: center; border-radius: 50%; padding: 0; }
+    .history-chips { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 10px; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+    .history-chip { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 6px 0 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-soft); font-size: 13px; font-weight: 500; color: var(--text-secondary); cursor: pointer; font-variant-numeric: tabular-nums; white-space: nowrap; flex-shrink: 0; }
+    .history-chip-actions { display: inline-flex; align-items: center; gap: 12px; }
+    .history-chip button { border: none; background: transparent; color: var(--muted); cursor: pointer; min-width: 36px; min-height: 44px; display: grid; place-items: center; border-radius: 50%; padding: 0; }
+
+    /* Closing Royal-Blue Broker Banner before Footer */
+    .closing-banner {
+      max-width: 1180px;
+      width: 100%;
+      margin: 4px auto 16px;
+      padding: 0 20px;
+    }
+    .closing-banner-inner {
+      border-radius: var(--radius);
+      padding: 24px 26px;
+      background: linear-gradient(135deg, #0f2557 0%, #1d4ed8 55%, #2563eb 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px 20px;
+      box-shadow: var(--shadow);
+    }
+    .closing-banner-text h3 { margin: 0; font-size: 1.12rem; font-weight: 600; color: #ffffff; }
+    .closing-banner-text p { margin: 4px 0 0; font-size: 14px; color: rgba(255, 255, 255, 0.88); }
+    .btn-closing-cta {
+      min-height: 48px;
+      padding: 0 22px;
+      border: none;
+      border-radius: 12px;
+      background: #ffffff;
+      color: #1d4ed8;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+    .btn-closing-cta:hover { background: #eff6ff; }
 
     /* Wake-up skeleton */
     .wakeup-banner { display: flex; align-items: center; gap: 9px; padding: 9px 12px; border-radius: 10px; background: var(--accent-soft); border: 1px solid #93c5fd; color: #1e3a8a; font-size: 0.82rem; font-weight: 600; margin-bottom: 10px; }
@@ -1156,7 +1326,7 @@
     .modal-card { width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; background: #fff; border-radius: var(--radius); box-shadow: 0 24px 55px rgba(15, 23, 42, 0.25); }
     .modal-card.wide { max-width: 920px; }
     .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: #fff; z-index: 2; }
-    .modal-head h2 { margin: 0; font-size: 1rem; font-weight: 800; }
+    .modal-head h2 { margin: 0; font-size: 1rem; font-weight: 600; }
     .modal-close { width: 44px; height: 44px; min-width: 44px; min-height: 44px; border-radius: 9px; border: 1px solid var(--border); background: #fff; color: var(--text); font-size: 1.2rem; cursor: pointer; display: grid; place-items: center; }
     .modal-body { padding: 18px 20px; font-size: 0.86rem; color: var(--text-secondary); }
     .modal-body p { margin: 0 0 10px; }
@@ -1166,9 +1336,9 @@
     .compare-car-card { border: 1px solid var(--border); border-radius: 12px; background: var(--surface-soft); padding: 14px; display: flex; flex-direction: column; gap: 8px; }
     .compare-car-card.best-card { border-color: var(--cta); background: #f0fdf4; }
     .cmp-badge-best { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: var(--cta); color: #fff; font-size: 13px; font-weight: 700; }
-    .cmp-car-title { margin: 0; font-size: 0.96rem; font-weight: 800; color: var(--text); }
-    .cmp-total-usd { font-size: 1.25rem; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
-    .cmp-row { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; border-bottom: 1px dashed var(--border); padding-bottom: 4px; font-variant-numeric: tabular-nums; }
+    .cmp-car-title { margin: 0; font-size: 0.96rem; font-weight: 600; color: var(--text); }
+    .cmp-total-usd { font-size: 1.25rem; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+    .cmp-row { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; border-bottom: 1px solid var(--border); padding-bottom: 4px; font-variant-numeric: tabular-nums; }
     .cmp-row-val.save { color: var(--cta); font-weight: 700; }
     .cmp-row-val.over { color: var(--red); font-weight: 700; }
     .cmp-card-actions { display: flex; gap: 8px; margin-top: auto; }
@@ -1182,12 +1352,12 @@
     .rec-filters { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 10px; align-items: end; }
     .rec-budget-row { display: flex; align-items: center; gap: 10px; min-height: 44px; }
     .rec-budget-row input[type="range"] { flex: 1; accent-color: var(--accent); }
-    .rec-budget-val { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .rec-budget-val { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .rec-advisor-banner { margin: 12px 0; padding: 10px 13px; border-radius: 10px; background: var(--accent-soft); border: 1px solid #bfdbfe; color: #1e3a8a; font-size: 0.83rem; }
     .rec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; margin-top: 10px; }
     .rec-card { border: 1px solid var(--border); border-radius: 12px; background: var(--surface-soft); padding: 13px; display: flex; flex-direction: column; gap: 8px; }
     .rec-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .rec-card-title { margin: 0; font-size: 0.94rem; font-weight: 800; }
+    .rec-card-title { margin: 0; font-size: 0.94rem; font-weight: 600; }
     .rec-savings-pill { padding: 3px 8px; border-radius: 999px; background: #ecfdf5; color: #065f46; font-size: 13px; font-weight: 700; white-space: nowrap; }
     .over-budget-pill { padding: 3px 8px; border-radius: 999px; background: var(--red-soft); color: var(--red); font-size: 13px; font-weight: 700; white-space: nowrap; }
     .btn-open-calc { min-height: 44px; border: none; border-radius: 9px; background: var(--accent); color: #fff; font-family: inherit; font-weight: 700; cursor: pointer; margin-top: auto; }
@@ -1199,28 +1369,30 @@
     .mobile-sticky-bar { display: none; }
 
     @media (max-width: 768px) {
-      body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+      body { padding-bottom: 24px; }
+      body.has-sticky-bar { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
       .hero-band { padding-bottom: 56px; }
       .topbar { padding: 11px 14px; flex-wrap: wrap; gap: 8px; }
       .fx-badge { max-width: 100%; font-size: 13px; }
       .hero-center { margin-top: 16px; padding: 0 14px; max-width: 100%; }
-      .hero-center h1 { font-size: 23px; }
-      .hero-center p { font-size: 13.5px; margin-bottom: 16px; }
+      .hero-center h1 { font-size: 24px; }
+      .hero-center p { font-size: 14px; margin-bottom: 16px; }
       .search-pill { grid-template-columns: 1fr; padding: 6px; width: 100%; max-width: 100%; }
       .search-pill button { width: 100%; min-width: 0; justify-content: center; }
-      .main-col { margin-top: -34px; padding: 0 14px 20px; gap: 13px; max-width: 100%; }
-      .desktop-grid { gap: 13px; }
-      .controls-card { padding: 15px; }
+      .main-col { margin-top: -34px; padding: 0 14px 16px; gap: 16px; max-width: 100%; }
+      .desktop-grid { gap: 16px; }
+      .idle-preview-grid { grid-template-columns: 1fr; }
+      .controls-card { padding: 16px; }
       .controls-top { grid-template-columns: 1fr; gap: 10px; }
       .price-head-col { min-width: 0; }
       .price-big-input { width: 100%; }
       .year-chips { flex-wrap: wrap; width: 100%; }
-      .year-chip { padding: 0 10px; }
+      .year-chip { padding: 0 11px; }
       .result-top { padding: 18px 16px 15px; }
-      .result-body { padding: 16px; gap: 14px; }
+      .result-body { padding: 16px; gap: 16px; }
       .side-card { padding: 16px; }
-      .hero-usd { font-size: 2.2rem; }
-      .four-nums-line { grid-template-columns: repeat(2, 1fr); gap: 8px 6px; }
+      .hero-usd { font-size: 40px; }
+      .mc-top { flex-direction: column; align-items: flex-start; gap: 3px; }
       .field-grid { grid-template-columns: 1fr; }
       .repair-pills { grid-template-columns: repeat(3, 1fr); }
       .lead-fields-row { grid-template-columns: 1fr; }
@@ -1229,7 +1401,13 @@
       .ai-controls .upload-btn, .ai-controls .btn-ai { width: 100%; }
       .rec-search-row, .rec-filters { grid-template-columns: 1fr; }
       .compare-grid { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(256px, 84%); }
+      .closing-banner { padding: 0 14px; }
+      .closing-banner-inner { padding: 20px 18px; }
+      .btn-closing-cta { width: 100%; justify-content: center; }
       .site-footer { padding: 14px 14px calc(24px + env(safe-area-inset-bottom)); }
+      .footer-actions { display: grid; grid-template-columns: 1fr; gap: 4px; width: 100%; }
+      .footer-link { justify-content: flex-start; width: 100%; border-bottom: 1px solid var(--border); padding: 0 2px; }
+      .footer-link:last-child { border-bottom: none; }
       .compare-floating-bar { left: 12px; right: 12px; bottom: 82px; justify-content: space-between; }
       .compare-floating-bar .cmp-open-btn { flex: 1; justify-content: center; }
       .mobile-sticky-bar {
@@ -1242,8 +1420,8 @@
       }
       .mobile-sticky-bar.visible { transform: translateY(0); opacity: 1; pointer-events: auto; }
       .mobile-sticky-lbl { font-size: 13px; color: var(--muted); font-weight: 600; display: block; line-height: 1.1; }
-      .mobile-sticky-total { font-size: 1.18rem; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
-      .mobile-sticky-cta { min-height: 44px; padding: 0 15px; border: none; border-radius: 10px; background: var(--cta); color: #fff; font-family: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+      .mobile-sticky-total { font-size: 1.18rem; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+      .mobile-sticky-cta { min-height: 44px; padding: 0 15px; border: none; border-radius: 10px; background: var(--cta); color: #fff; font-family: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
     }
 
     /* Print A4 PDF */
@@ -1310,8 +1488,8 @@
     </div>
   </div>
 
-  <!-- Centered Main: Both columns visible on load, no model preselected -->
-  <main id="mainCol" class="main-col">
+  <!-- Centered Main: Clean A / B / C states -->
+  <main id="mainCol" class="main-col" data-ui-state="idle">
     <!-- Print-only A4 report header -->
     <div id="printReportHeader" class="print-report-header">
       <div>
@@ -1331,20 +1509,23 @@
       <!-- Left Column: Price & Year + Result Card + Details Accordion + History -->
       <div class="layout-left">
         <!-- Card 1: Price & Year Compact Strip -->
-        <section class="card controls-card" aria-label="ფასი და წელი">
+        <section id="controlsCard" class="card controls-card price-empty" aria-label="ფასი და წელი">
+      <div class="mode-seg-toggle" role="group" aria-label="გამოთვლის რეჟიმი">
+        <button type="button" class="mode-seg-btn active" id="modeBidBtn" data-mode="bid">ფასით დათვლა</button>
+        <button type="button" class="mode-seg-btn" id="modeMaxBidBtn" data-mode="max_bid">ბიუჯეტით</button>
+      </div>
       <div class="controls-top">
         <div class="price-head-col">
           <div class="price-lbl-row">
             <span id="priceFieldLabel">აუქციონის ფასი</span>
-            <button type="button" class="mode-switch-link" id="modeMaxBidBtn" data-mode="max_bid">ბიუჯეტით მაქს. ბიდი</button>
           </div>
           <div class="price-num-wrap">
             <span class="price-sign">$</span>
-            <input id="hammer_price_usd" class="price-big-input" type="number" min="500" max="150000" step="250" value="9500" aria-label="აუქციონის ფასი" />
+            <input id="hammer_price_usd" class="price-big-input" type="number" inputmode="numeric" min="500" max="150000" step="250" value="" placeholder="მაგ. 9500" aria-label="აუქციონის ფასი" />
           </div>
         </div>
 
-        <div class="slider-col">
+        <div id="sliderCol" class="slider-col">
           <input id="priceRangeSlider" class="price-slider" type="range" min="2000" max="25000" step="250" value="9500" aria-label="ფასის სლაიდერი" />
           <div class="slider-scale">
             <span id="sliderMinLbl">$2,000</span>
@@ -1462,6 +1643,21 @@
       </div>
     </section>
 
+    <!-- State A: Clean Example Preview Card (no eternal loading skeleton) -->
+    <section id="idlePreviewCard" class="card idle-preview-card" aria-label="ასე გამოიყურება შედეგი">
+      <span class="idle-preview-eyebrow">
+        <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span>ასე გამოიყურება შედეგი</span>
+      </span>
+      <p style="margin:0; font-size:15px; color:var(--text);">ჩასვი Copart / IAAI ლინკი ან აირჩიე მოდელი ზემოდან — 10 წამში მიიღებ სრულ ხარჯთაღრიცხვას.</p>
+      <div class="idle-preview-grid">
+        <div class="idle-preview-tile"><span>სავარაუდო სულ</span><strong>$14,500 – $15,900</strong></div>
+        <div class="idle-preview-tile"><span>2026 განბაჟება</span><strong>კანონი №1477 + RS.ge</strong></div>
+        <div class="idle-preview-tile"><span>AI შეფასება</span><strong>რემონტი და რისკები</strong></div>
+      </div>
+      <p class="idle-preview-note">ფასი მოცემულია ავტოდილერის/ბროკერის საკომისიოს გარეშე · ჩამოსვლის ვადა: 5–8 კვირა.</p>
+    </section>
+
     <!-- Card 2: Single Served Answer (3 Things Visible!) -->
     <section id="heroCard" class="card result-card">
       <div class="result-top">
@@ -1506,6 +1702,14 @@
           <p class="hero-one-line" id="heroSummaryLine">რემონტის გარეშე: <strong id="heroLanded">—</strong> <span id="redLineInline"></span></p>
           <p id="verdictText" class="verdict-sub-line">მიმდინარეობს ხარჯების დათვლა...</p>
           <p id="salvageCompareNote" class="verdict-sub-line hidden" style="font-size:13px;">შედარება მოცემულია სუფთა/აღდგენილი მანქანების ფასთან — Salvage ისტორია გასაყიდ ფასს ამცირებს.</p>
+          <div id="marketCompareBar" class="market-compare-bar hidden" aria-label="ქართულ ბაზართან შედარება">
+            <div class="mc-top">
+              <span id="mcTitle">ქართულ ბაზართან შედარება</span>
+              <span id="mcValue">—</span>
+            </div>
+            <div class="mc-track"><div id="mcFill" class="mc-fill" style="width:0%;"></div></div>
+            <div id="mcRange" class="mc-range"></div>
+          </div>
         </div>
 
         <div id="heroInsight" class="hero-insight hidden"></div>
@@ -1529,10 +1733,22 @@
             <div id="barRepair" class="seg repair" style="width: 15%;" title="რემონტი"></div>
           </div>
           <div class="four-nums-line">
-            <div><span class="mini-stat-lbl"><span class="mini-dot" style="background:#2563eb;"></span>მანქანა</span><div id="grpCarUsd" class="mini-stat-val">—</div></div>
-            <div><span class="mini-stat-lbl"><span class="mini-dot" style="background:#6366f1;"></span>გზა</span><div id="grpShipUsd" class="mini-stat-val">—</div></div>
-            <div><span class="mini-stat-lbl"><span class="mini-dot" style="background:#0ea5e9;"></span>განბაჟება</span><div id="grpCustomsUsd" class="mini-stat-val">—</div></div>
-            <div><span class="mini-stat-lbl"><span class="mini-dot" style="background:#f59e0b;"></span>რემონტი</span><div id="grpRepairUsd" class="mini-stat-val">—</div></div>
+            <div class="cost-legend-row">
+              <span class="mini-stat-lbl"><span class="mini-dot" style="background:#2563eb;"></span>მანქანა + აუქციონი</span>
+              <span class="mini-stat-right"><span id="grpCarUsd" class="mini-stat-val">—</span><span id="grpCarPct" class="mini-stat-pct">—</span></span>
+            </div>
+            <div class="cost-legend-row">
+              <span class="mini-stat-lbl"><span class="mini-dot" style="background:#6366f1;"></span>ტრანსპორტირება</span>
+              <span class="mini-stat-right"><span id="grpShipUsd" class="mini-stat-val">—</span><span id="grpShipPct" class="mini-stat-pct">—</span></span>
+            </div>
+            <div class="cost-legend-row">
+              <span class="mini-stat-lbl"><span class="mini-dot" style="background:#0ea5e9;"></span>განბაჟება და RS.ge</span>
+              <span class="mini-stat-right"><span id="grpCustomsUsd" class="mini-stat-val">—</span><span id="grpCustomsPct" class="mini-stat-pct">—</span></span>
+            </div>
+            <div class="cost-legend-row">
+              <span class="mini-stat-lbl"><span class="mini-dot" style="background:#f59e0b;"></span>რემონტი (ცალკე)</span>
+              <span class="mini-stat-right"><span id="grpRepairUsd" class="mini-stat-val">—</span><span id="grpRepairPct" class="mini-stat-pct">—</span></span>
+            </div>
           </div>
           <div id="customsFormulaLine" class="customs-formula-line hidden">
             <span id="customsFormulaText"></span>
@@ -1754,6 +1970,20 @@
       <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
     </button>
   </div>
+
+  <!-- Closing Royal-Blue Broker Banner before Footer -->
+  <section id="closingBanner" class="closing-banner" aria-label="ბროკერის კონსულტაცია">
+    <div class="closing-banner-inner">
+      <div class="closing-banner-text">
+        <h3>გჭირდება რეალური გადამოწმება?</h3>
+        <p>დაუკავშირდი პარტნიორ ბროკერს ზუსტი გაანგარიშებისთვის და უსაფრთხო ჩამოყვანისთვის.</p>
+      </div>
+      <button id="closingContactBtn" type="button" class="btn-closing-cta">
+        <span>დაუკავშირდი ბროკერს</span>
+        <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </button>
+    </div>
+  </section>
 
   <!-- Quiet Footer -->
   <footer class="site-footer">
@@ -1998,9 +2228,20 @@
       if ($("advSpecEstHint")) $("advSpecEstHint").classList.toggle("hidden", !isEst);
       if ($("specEstHint")) $("specEstHint").classList.toggle("hidden", !isEst);
     }
+    function setUiState(next) {
+      const mc = $("mainCol");
+      if (mc) mc.dataset.uiState = next;
+    }
+    function updateControlsEmptyClass() {
+      const card = $("controlsCard");
+      if (!card) return;
+      const raw = String($("hammer_price_usd").value || "").trim();
+      const num = Number(raw);
+      card.classList.toggle("price-empty", !raw || !Number.isFinite(num) || num <= 0);
+    }
     function revealMainWorkspace() {
       const mc = $("mainCol");
-      if (mc) mc.classList.remove("hidden");
+      if (mc && mc.dataset.uiState === "idle") mc.dataset.uiState = "result";
     }
     function scheduleAutoAi(ms = 700) {
       clearTimeout(state.aiDebounceTimer);
@@ -2060,6 +2301,8 @@
       $("heroCard").classList.remove("loading", "verdict-great_deal", "verdict-borderline", "verdict-overpriced");
       card.classList.toggle("result-empty", Boolean(opts.dimCard));
       card.classList.toggle("result-body-hidden", !opts.keepLeadCta);
+      if (opts.uiState) setUiState(opts.uiState);
+      updateControlsEmptyClass();
       if (opts.vehicleLabel !== undefined) $("heroVehicle").textContent = opts.vehicleLabel;
       const badge = $("verdictBadge");
       badge.className = "verdict-badge no_market_data";
@@ -2111,24 +2354,38 @@
       updateMobileSticky();
       updateCompareUI();
     }
-    function toggleMaxBidMode() {
+    function setCalcMode(nextMode) {
+      const target = nextMode === "max_bid" ? "max_bid" : "bid";
+      if (state.calcMode === target) return;
       setDemoState(false);
-      const curVal = Number($("hammer_price_usd").value);
-      if (Number.isFinite(curVal) && curVal > 0) {
+      const curRaw = String($("hammer_price_usd").value || "").trim();
+      const curVal = Number(curRaw);
+      if (curRaw && Number.isFinite(curVal) && curVal > 0) {
         if (state.calcMode === "max_bid") state.savedBudgetUsd = curVal;
         else state.savedBidUsd = curVal;
       }
-      state.calcMode = state.calcMode === "max_bid" ? "bid" : "max_bid";
+      state.calcMode = target;
       const isMb = state.calcMode === "max_bid";
+      if ($("modeBidBtn")) $("modeBidBtn").classList.toggle("active", !isMb);
       $("modeMaxBidBtn").classList.toggle("active", isMb);
       $("priceFieldLabel").textContent = isMb ? "სრული ბიუჯეტი" : "აუქციონის ფასი";
       const sl = $("priceRangeSlider"), inp = $("hammer_price_usd");
       sl.min = isMb ? "5000" : "2000"; sl.max = isMb ? "35000" : "25000";
       inp.min = isMb ? "3000" : "500"; inp.max = isMb ? "200000" : "150000";
       $("sliderMinLbl").textContent = isMb ? "$5,000" : "$2,000"; $("sliderMaxLbl").textContent = isMb ? "$35,000" : "$25,000";
-      const restored = isMb ? state.savedBudgetUsd : state.savedBidUsd;
-      inp.value = Math.round(Number(restored || (isMb ? 14000 : 9500)));
-      syncPriceSlider(inp.value); scheduleCalc(120);
+      if (state.make || state.model) {
+        const restored = isMb ? state.savedBudgetUsd : state.savedBidUsd;
+        inp.value = Math.round(Number(restored || (isMb ? 14000 : 9500)));
+        syncPriceSlider(inp.value);
+        updateControlsEmptyClass();
+        scheduleCalc(120);
+      } else {
+        inp.value = "";
+        updateControlsEmptyClass();
+      }
+    }
+    function toggleMaxBidMode() {
+      setCalcMode(state.calcMode === "max_bid" ? "bid" : "max_bid");
     }
     function renderSmartPhotos(urls) {
       const g = $("smartPhotoGallery"); g.innerHTML = "";
@@ -2214,7 +2471,9 @@
 
     function updateMobileSticky() {
       const bar = $("mobileStickyBar");
-      if (!state.lastResult || state.leadCtaInView) { bar.classList.remove("visible"); return; }
+      const show = Boolean(state.lastResult && !state.leadCtaInView);
+      document.body.classList.toggle("has-sticky-bar", show);
+      if (!show) { bar.classList.remove("visible"); return; }
       $("mobileStickyTotal").textContent = state.displayCurrency === "gel" ? fmtGel(state.lastResult.all_in_total.mid.gel) : fmtUsd(state.lastResult.all_in_total.mid.usd);
       bar.classList.add("visible");
     }
@@ -2269,8 +2528,9 @@
       runCalc(true); window.scrollTo({ top: 0, behavior: "smooth" });
     }
     function renderHist() {
-      const l = loadHist(), card = $("historyCard"), w = $("historyChips"); w.innerHTML = "";
-      if (l.length < 2) { card.classList.add("hidden"); return; }
+      const l = loadHist().filter((x) => x.make && x.model && Number(x.bid) >= 500).slice(0, 3);
+      const card = $("historyCard"), w = $("historyChips"); w.innerHTML = "";
+      if (!l.length) { card.classList.add("hidden"); return; }
       const cl = loadCmp();
       for (const it of l) {
         const c = document.createElement("span"); c.className = "history-chip";
@@ -2278,11 +2538,13 @@
         lb.addEventListener("click", () => loadCar({ ...it, bid_usd: it.bid, origin_state: it.state }));
         const k = cmpKey({ year: it.year, make: it.make, model: it.model, bid_usd: it.bid, auction: it.auction, origin_state: it.state });
         const inC = cl.some((x) => x.key === k);
+        const acts = document.createElement("span"); acts.className = "history-chip-actions";
         const cb = document.createElement("button"); cb.type = "button"; cb.title = "შედარებაში დამატება"; cb.innerHTML = inC ? SVG.check : SVG.plus;
         cb.addEventListener("click", (e) => { e.stopPropagation(); if (it.total_usd) toggleCmp({ ...it, key: k, bid_usd: it.bid, origin_state: it.state }); else loadCar({ ...it, bid_usd: it.bid, origin_state: it.state }); });
         const db = document.createElement("button"); db.type = "button"; db.textContent = "×";
         db.addEventListener("click", (e) => { e.stopPropagation(); try { localStorage.setItem(HISTORY_KEY, JSON.stringify(loadHist().filter((x) => x.key !== it.key))); } catch (ex) {} renderHist(); });
-        c.append(lb, cb, db); w.appendChild(c);
+        acts.append(cb, db);
+        c.append(lb, acts); w.appendChild(c);
       }
       card.classList.remove("hidden");
     }
@@ -2355,7 +2617,9 @@
     }
 
     function renderResult(data) {
+      setUiState("result");
       restoreResultVisibility();
+      updateControlsEmptyClass();
       state.lastResult = data;
       const fx = Number(data.usd_to_gel_rate), isGel = state.displayCurrency === "gel";
       const toGel = (u) => Number(u) * fx, toUsd = (g) => Number(g) / fx, mc = data.market_comparison;
@@ -2394,6 +2658,23 @@
         vSub.textContent = `${base} · ${honestTail}`;
       } else vSub.textContent = `${mc ? mc.verdict_description : ""} ${honestTail}`.trim();
 
+      const mcBar = $("marketCompareBar");
+      if (mc && mc.market_median_usd) {
+        const impMid = Number(data.all_in_total.mid.usd), mktMed = Number(mc.market_median_usd);
+        const pctWidth = Math.min(100, Math.max(12, Math.round((impMid / Math.max(mktMed, impMid, 1)) * 100)));
+        $("mcTitle").textContent = isGel ? `ქართულ ბაზარზე საშ.: ${fmtGel(mktMed * fx)}` : `ქართულ ბაზარზე საშ.: ${fmtUsd(mktMed)}`;
+        $("mcValue").textContent = isGel ? `შენი ჯამი: ${fmtGel(data.all_in_total.mid.gel)}` : `შენი ჯამი: ${fmtUsd(impMid)}`;
+        const fill = $("mcFill");
+        fill.className = `mc-fill ${mc.verdict || ""}`;
+        fill.style.width = `${pctWidth}%`;
+        $("mcRange").textContent = isGel
+          ? `დიაპაზონი: ${fmtGel(lowGel)} – ${fmtGel(highGel)}`
+          : `დიაპაზონი: ${fmtUsd(lowUsd)} – ${fmtUsd(highUsd)}`;
+        mcBar.classList.remove("hidden");
+      } else {
+        mcBar.classList.add("hidden");
+      }
+
       $("salvageCompareNote").classList.toggle("hidden", !(mc && mc.market_median_usd && $("title_type").value === "salvage"));
 
       const nm = $("noMarketActions");
@@ -2429,13 +2710,14 @@
       $("customsFormulaText").textContent = formulaStr;
       $("customsFormulaLine").classList.remove("hidden");
 
-      // 1 bar + 4 compact numbers
+      // 1 bar + 4 clean legend rows with amounts and %
       const cU = Number(data.hammer_price.usd) + Number(data.auction_fees_total.usd), sU = Number(data.shipping_total.mid.usd), cuU = Number(data.customs_total.usd), rU = Number(data.repair.mid.usd), sum = Math.max(cU + sU + cuU + rU, 1);
+      const pct = (v) => `${Math.round((v / sum) * 100)}%`;
       $("barCar").style.width = `${(cU / sum) * 100}%`; $("barShip").style.width = `${(sU / sum) * 100}%`; $("barCustoms").style.width = `${(cuU / sum) * 100}%`; $("barRepair").style.width = `${(rU / sum) * 100}%`;
-      $("grpCarUsd").textContent = isGel ? fmtGel(toGel(cU)) : fmtUsd(cU);
-      $("grpShipUsd").textContent = isGel ? fmtGel(toGel(sU)) : fmtUsd(sU);
-      $("grpCustomsUsd").textContent = isGel ? fmtGel(toGel(cuU)) : fmtUsd(cuU);
-      $("grpRepairUsd").textContent = isGel ? fmtGel(toGel(rU)) : fmtUsd(rU);
+      $("grpCarUsd").textContent = isGel ? fmtGel(toGel(cU)) : fmtUsd(cU); $("grpCarPct").textContent = pct(cU);
+      $("grpShipUsd").textContent = isGel ? fmtGel(toGel(sU)) : fmtUsd(sU); $("grpShipPct").textContent = pct(sU);
+      $("grpCustomsUsd").textContent = isGel ? fmtGel(toGel(cuU)) : fmtUsd(cuU); $("grpCustomsPct").textContent = pct(cuU);
+      $("grpRepairUsd").textContent = isGel ? fmtGel(toGel(rU)) : fmtUsd(rU); $("grpRepairPct").textContent = pct(rU);
 
       if (state.useDamageEstimate && data.repair) $("repair_mid_usd").value = Math.round(data.repair.mid.usd);
 
@@ -2526,9 +2808,12 @@
         if (seq !== state.calcSeq) return; const d = await res.json();
         if (!res.ok) { showFormError(Array.isArray(d.detail) ? (d.detail[0]?.msg || "შეცდომა") : (d.detail || "შეცდომა")); clearStaleResult(); return; }
         renderResult(d); renderSources(d.data_sources); trackEvent("calculate_success", { make: p.make, model: p.model });
-        const h = loadHist().filter((x) => x.key !== `${p.model_year}-${p.make}-${p.model}-${p.hammer_price_usd}-${p.auction}`);
-        h.unshift({ key: `${p.model_year}-${p.make}-${p.model}-${p.hammer_price_usd}-${p.auction}`, make: p.make || "", model: p.model || "", year: p.model_year, fuel: p.fuel_type, engine_cc: p.engine_cc, bid: p.hammer_price_usd, state: p.origin_state, auction: p.auction, profile: p.buyer_profile, damage: state.damage_type, total_usd: d.all_in_total.mid.usd, total_gel: d.all_in_total.mid.gel, customs_usd: d.customs_total.usd, customs_gel: d.customs_total.gel, repair_usd: d.repair.mid.usd });
-        try { localStorage.setItem(HISTORY_KEY, JSON.stringify(h.slice(0, 8))); } catch (e) {} renderHist();
+        if (p.make && p.model && p.hammer_price_usd >= 500) {
+          const hKey = `${p.model_year}-${p.make}-${p.model}-${p.hammer_price_usd}-${p.auction}`;
+          const h = loadHist().filter((x) => x.key !== hKey && x.make && x.model && Number(x.bid) >= 500);
+          h.unshift({ key: hKey, make: p.make, model: p.model, year: p.model_year, fuel: p.fuel_type, engine_cc: p.engine_cc, bid: p.hammer_price_usd, state: p.origin_state, auction: p.auction, profile: p.buyer_profile, damage: state.damage_type, total_usd: d.all_in_total.mid.usd, total_gel: d.all_in_total.mid.gel, customs_usd: d.customs_total.usd, customs_gel: d.customs_total.gel, repair_usd: d.repair.mid.usd });
+          try { localStorage.setItem(HISTORY_KEY, JSON.stringify(h.slice(0, 3))); } catch (e) {} renderHist();
+        }
       } catch (e) { if (seq === state.calcSeq) showFormError("სერვერთან დაკავშირება ვერ მოხერხდა."); }
       finally { stop(); if (seq === state.calcSeq) { setCalcWakeup(false); $("heroCard").classList.remove("loading"); } }
     }
@@ -2548,7 +2833,7 @@
           renderSmartPhotos([]);
           clearAiResult();
           if ($("aiEmptyState")) $("aiEmptyState").classList.remove("hidden");
-          setAwaitingPriceState("ბმულიდან მანქანა ვერ ამოიცნო — აირჩიე მოდელი ქვემოდან ან ჩასვი VIN კოდი", { dimCard: true, vehicleLabel: "მანქანა არ არის არჩეული", badgeText: "ვერ ამოიცნო", keepLeadCta: true });
+          setAwaitingPriceState("ბმულიდან მანქანა ვერ ამოიცნო — აირჩიე მოდელი ქვემოდან ან ჩასვი VIN კოდი", { dimCard: true, vehicleLabel: "მანქანა არ არის არჩეული", badgeText: "ვერ ამოიცნო", keepLeadCta: false, uiState: "awaiting_price" });
           showSmartPill(d.detail || d.error || "ბმულიდან მანქანა ვერ ამოიცნო — აირჩიე მოდელი ქვემოდან ან ჩასვი VIN კოდი", false);
           return;
         }
@@ -2567,7 +2852,7 @@
           clearAiResult();
           if ($("aiEmptyState")) $("aiEmptyState").classList.remove("hidden");
           $("recallsBox").classList.add("hidden");
-          setAwaitingPriceState("ბმულიდან მანქანა ვერ ამოიცნო — აირჩიე მოდელი ქვემოდან ან ჩასვი VIN კოდი", { dimCard: true, vehicleLabel: "მანქანა არ არის არჩეული", badgeText: "ვერ ამოიცნო", keepLeadCta: true });
+          setAwaitingPriceState("ბმულიდან მანქანა ვერ ამოიცნო — აირჩიე მოდელი ქვემოდან ან ჩასვი VIN კოდი", { dimCard: true, vehicleLabel: "მანქანა არ არის არჩეული", badgeText: "ვერ ამოიცნო", keepLeadCta: false, uiState: "awaiting_price" });
           showSmartPill("ბმულიდან მანქანა ვერ ამოიცნო — აირჩიე მოდელი ქვემოდან ან ჩასვი VIN კოდი", false);
           if ($("presetSelect")) $("presetSelect").focus();
           return;
@@ -2813,25 +3098,42 @@
         if (smartJustFocused) { e.preventDefault(); smartJustFocused = false; }
       });
       $("smartInput").addEventListener("blur", () => { smartJustFocused = false; });
-      $("modeMaxBidBtn").addEventListener("click", toggleMaxBidMode);
+      if ($("modeBidBtn")) $("modeBidBtn").addEventListener("click", () => setCalcMode("bid"));
+      $("modeMaxBidBtn").addEventListener("click", () => setCalcMode("max_bid"));
       $("priceRangeSlider").addEventListener("input", () => {
         setDemoState(false);
         $("autoBidNotice").classList.add("hidden");
         const v = Number($("priceRangeSlider").value);
         $("hammer_price_usd").value = v;
         if (state.calcMode === "max_bid") state.savedBudgetUsd = v; else state.savedBidUsd = v;
+        updateControlsEmptyClass();
         scheduleCalc(120);
         if (state.awaitingAiAfterPrice && state.calcMode === "bid" && v >= 500 && v <= 150000) scheduleAutoAi(700);
       });
       $("hammer_price_usd").addEventListener("input", () => {
         setDemoState(false);
         $("autoBidNotice").classList.add("hidden");
-        const v = Number($("hammer_price_usd").value);
+        const raw = String($("hammer_price_usd").value || "").trim();
+        updateControlsEmptyClass();
+        if (!raw) {
+          clearFormError();
+          if (state.make || state.model) {
+            state.awaitingAiAfterPrice = true;
+            setAwaitingPriceState("შეიყვანე აუქციონის ფასი, რომ დაითვალოს ჯამი და ვერდიქტი.", { vehicleLabel: [ $("model_year").value, state.make, state.model ].filter(Boolean).join(" "), badgeText: "ფასი საჭიროა", keepLeadCta: false, uiState: "awaiting_price" });
+          } else {
+            setUiState("idle");
+          }
+          return;
+        }
+        const v = Number(raw);
         if (Number.isFinite(v) && v > 0) {
           if (state.calcMode === "max_bid") state.savedBudgetUsd = v; else state.savedBidUsd = v;
         }
-        syncPriceSlider($("hammer_price_usd").value); scheduleCalc(120);
-        if (state.awaitingAiAfterPrice && state.calcMode === "bid" && Number.isFinite(v) && v >= 500 && v <= 150000) scheduleAutoAi(700);
+        syncPriceSlider($("hammer_price_usd").value);
+        if (state.make || state.model) {
+          scheduleCalc(120);
+          if (state.awaitingAiAfterPrice && state.calcMode === "bid" && Number.isFinite(v) && v >= 500 && v <= 150000) scheduleAutoAi(700);
+        }
       });
       document.querySelectorAll(".quick-fuel-btn").forEach((btn) => btn.addEventListener("click", () => {
         setDemoState(false);
@@ -2878,7 +3180,10 @@
       $("compareClearQuickBtn").addEventListener("click", clr); $("compareClearModalBtn").addEventListener("click", clr);
 
       const openLead = (scroll = false) => {
-        $("heroCard").classList.remove("result-body-hidden");
+        if ($("mainCol").dataset.uiState === "idle" || $("mainCol").dataset.uiState === "awaiting_price") {
+          setUiState("result");
+          $("heroCard").classList.remove("result-body-hidden");
+        }
         $("leadCtaCard").classList.remove("hidden");
         const f = $("leadForm"), hid = f.classList.contains("hidden"); f.classList.remove("hidden"); $("leadToggleBtn").setAttribute("aria-expanded", "true");
         if (hid) trackEvent("lead_cta_open");
@@ -2887,6 +3192,7 @@
       $("leadToggleBtn").addEventListener("click", () => { const h = $("leadForm").classList.toggle("hidden"); $("leadToggleBtn").setAttribute("aria-expanded", String(!h)); if (!h) trackEvent("lead_cta_open"); });
       $("mobileStickyCta").addEventListener("click", () => openLead(true));
       $("footerContactBtn").addEventListener("click", () => openLead(true));
+      if ($("closingContactBtn")) $("closingContactBtn").addEventListener("click", () => openLead(true));
       document.querySelectorAll('input[name="leadChannel"]').forEach((r) => r.addEventListener("change", () => document.querySelectorAll(".channel-pill").forEach((p) => p.classList.toggle("active", Boolean(p.querySelector("input:checked"))))));
       $("leadForm").addEventListener("submit", async (e) => {
         e.preventDefault(); const err = $("leadError"), ok = $("leadSuccess"); err.classList.remove("show"); ok.classList.add("hidden");
@@ -2993,12 +3299,13 @@
         for (const id of POPULAR_CHIP_IDS) { const p = byId.get(id); if (!p) continue; const b = document.createElement("button"); b.type = "button"; b.className = "hero-chip"; b.dataset.id = p.id; b.textContent = p.model; b.addEventListener("click", () => { mr.value = ""; applyPreset(p); }); ch.appendChild(b); }
         for (const p of state.presets) { if (POPULAR_CHIP_IDS.includes(p.id)) continue; const o = document.createElement("option"); o.value = p.id; o.textContent = `${p.label} (${p.model_year})`; mr.appendChild(o); }
         renderHist(); updateCompareUI(); trackEvent("page_view");
-        if (applyQueryParams()) { revealMainWorkspace(); setDemoState(false); syncModelSelection(state.make, state.model); await runCalc(true); }
+        if (applyQueryParams()) { setUiState("result"); updateControlsEmptyClass(); setDemoState(false); syncModelSelection(state.make, state.model); await runCalc(true); }
         else {
           state.make = ""; state.model = ""; setDemoState(false);
           $("hammer_price_usd").value = "";
+          updateControlsEmptyClass();
           $("dataSourcesBar").classList.add("hidden");
-          setAwaitingPriceState("ჩასვი Copart/IAAI ლინკი ან აირჩიე მოდელი ზემოდან", { dimCard: true, vehicleLabel: "მანქანა არ არის არჩეული", badgeText: "მზადაა", keepLeadCta: true });
+          setUiState("idle");
         }
       } catch (e) { stop(); setCalcWakeup(false); showFormError("სერვერთან დაკავშირება ვერ მოხერხდა."); }
     }
