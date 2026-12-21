@@ -29,8 +29,47 @@ class TestAuctionUrlParser:
         assert parsed.title_type == "clean"
         assert parsed.year == 2022
         assert parsed.make == "Toyota"
-        assert parsed.model == "Camry Se"
+        assert parsed.model == "Camry SE"
         assert parsed.state == "GA"
+
+    def test_copart_canadian_province_and_city_stripped_from_model(self) -> None:
+        url = "https://www.copart.com/lot/77665544/salvage-2019-bmw-x1-xdrive28i-nb-moncton"
+        parsed = parse_auction_url(url)
+        assert parsed.auction == "copart"
+        assert parsed.year == 2019
+        assert parsed.make == "BMW"
+        assert parsed.model == "X1 xDrive28i"
+        assert parsed.state is None
+
+        us_url = "https://www.copart.com/lot/77665545/clean-title-2021-toyota-camry-ny-buffalo"
+        us_parsed = parse_auction_url(us_url)
+        assert us_parsed.make == "Toyota"
+        assert us_parsed.model == "Camry"
+        assert us_parsed.state == "NY"
+
+    def test_copart_live_details_strips_location_suffix_from_model(self) -> None:
+        def handler(request: httpx.Request) -> httpx.Response:
+            return httpx.Response(
+                200,
+                json={
+                    "data": {
+                        "lotDetails": {
+                            "hb": 7200,
+                            "lcy": 2019,
+                            "mkn": "BMW",
+                            "lm": "X1 xdrive28i Nb Moncton",
+                            "ft": "GAS",
+                            "egn": "2.0L 4",
+                        }
+                    }
+                },
+            )
+
+        with _make_mock_client(handler) as c:
+            details = fetch_copart_lot_details("77665544", client=c)
+        assert details is not None
+        assert details["make"] == "BMW"
+        assert details["model"] == "X1 xDrive28i"
 
     def test_copart_salvage_and_two_word_make(self) -> None:
         url = "https://copart.com/lot/99887766/salvage-2020-mercedes-benz-c300-fl-miami-central"

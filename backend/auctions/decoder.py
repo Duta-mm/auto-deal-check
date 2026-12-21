@@ -47,6 +47,61 @@ _US_STATE_CODES: frozenset[str] = frozenset(
     }
 )
 
+_CA_PROVINCE_CODES: frozenset[str] = frozenset(
+    {"AB", "BC", "MB", "NB", "NL", "NS", "NT", "NU", "ON", "PE", "QC", "SK", "YT"}
+)
+_LOCATION_REGION_CODES: frozenset[str] = _US_STATE_CODES | _CA_PROVINCE_CODES
+_TRIM_CASE_MAP: dict[str, str] = {
+    "xdrive": "xDrive",
+    "sdrive": "sDrive",
+    "xdrive28i": "xDrive28i",
+    "xdrive30i": "xDrive30i",
+    "xdrive35i": "xDrive35i",
+    "xdrive40i": "xDrive40i",
+    "xdrive50i": "xDrive50i",
+    "sdrive28i": "sDrive28i",
+    "sdrive30i": "sDrive30i",
+    "awd": "AWD",
+    "fwd": "FWD",
+    "rwd": "RWD",
+    "4wd": "4WD",
+    "gt": "GT",
+    "se": "SE",
+    "le": "LE",
+    "xle": "XLE",
+    "xse": "XSE",
+    "ex": "EX",
+    "lx": "LX",
+}
+
+
+def _format_model_token(token: str) -> str:
+    low = token.lower()
+    if low in _TRIM_CASE_MAP:
+        return _TRIM_CASE_MAP[low]
+    if low.startswith("xdrive") and len(low) > 6:
+        return "xDrive" + low[6:]
+    if low.startswith("sdrive") and len(low) > 6:
+        return "sDrive" + low[6:]
+    if len(token) <= 3 and any(ch.isdigit() for ch in token):
+        return token.upper()
+    return token.capitalize()
+
+
+def _clean_model_location_suffix(raw_model: str | None) -> str | None:
+    """Strip trailing US state / Canadian province + city tokens from Copart model strings."""
+    if not raw_model or not str(raw_model).strip():
+        return None
+    tokens = [t for t in str(raw_model).strip().split() if t]
+    for idx in range(len(tokens) - 1, 0, -1):
+        cand = re.sub(r"[^A-Za-z]", "", tokens[idx]).upper()
+        if len(cand) == 2 and cand in _LOCATION_REGION_CODES:
+            tokens = tokens[:idx]
+            break
+    cleaned = " ".join(_format_model_token(t) for t in tokens if t).strip()
+    return cleaned or None
+
+
 _ACRONYM_MAKES: dict[str, str] = {
     "bmw": "BMW",
     "gmc": "GMC",
@@ -268,9 +323,9 @@ def _parse_slug_details(slug: str) -> dict[str, Any]:
     state_idx: int | None = None
     for idx in range(len(after_year) - 1, 0, -1):
         candidate = after_year[idx].upper()
-        if candidate in _US_STATE_CODES:
+        if candidate in _LOCATION_REGION_CODES:
             state_idx = idx
-            result["state"] = candidate
+            result["state"] = candidate if candidate in _US_STATE_CODES else None
             break
 
     vehicle_tokens = after_year[:state_idx] if state_idx is not None else after_year
@@ -285,10 +340,7 @@ def _parse_slug_details(slug: str) -> dict[str, Any]:
             model_tokens = vehicle_tokens[1:]
 
         if model_tokens:
-            result["model"] = " ".join(
-                t.upper() if len(t) <= 3 and any(ch.isdigit() for ch in t) else t.capitalize()
-                for t in model_tokens
-            )
+            result["model"] = _clean_model_location_suffix(" ".join(model_tokens))
 
     return result
 
@@ -556,7 +608,7 @@ def fetch_copart_lot_details(
         "estimated_retail_usd": erv_val,
         "year": year,
         "make": _format_make(raw_make) if raw_make else None,
-        "model": raw_model or None,
+        "model": _clean_model_location_suffix(raw_model),
         "engine_cc": engine_cc,
         "fuel_type": fuel_type,
         "state": state_code,

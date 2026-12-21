@@ -429,20 +429,27 @@ def test_frontend_seo_disclaimer_lead_cta_and_contrast() -> None:
     ):
         assert marker in html
 
-    # Left column: hero -> lead CTA -> details accordion; Right column: open AI card -> open reliability card
+    # 2-column desktop layout: compact controls -> 3-tab result card -> single CTA button -> #leadModal bottom sheet
     hero_pos = html.index('id="heroCard"')
     lead_pos = html.index('id="leadCtaCard"')
-    details_pos = html.index('id="detailsAccordion"')
-    ai_pos = html.index('id="aiAccordion"')
-    rel_pos = html.index('id="reliabilityAccordion"')
-    assert hero_pos < lead_pos < details_pos < ai_pos < rel_pos
+    modal_pos = html.index('id="leadModal"')
+    assert hero_pos < lead_pos < modal_pos
+    assert html.index('id="rtabCosts"') < html.index('id="rtabAi"') < html.index('id="rtabRisks"')
 
-    # 1-input -> 1-answer royal-blue FinTech elements + wide desktop 2-column layout
+    # Verify large green blocks (#047857 / #ecfdf5) and old brand name are completely removed
+    assert "#047857" not in html.lower()
+    assert "#ecfdf5" not in html.lower()
+    assert "AUTO DEAL CHECK" not in html
+
+    # Double-border elimination on search and price inputs
+    assert "border: none !important; box-shadow: none !important; outline: none !important; background: transparent !important;" in html
+
+    # 3-tab Revolut/Stripe/Apple FinTech elements + wide desktop 2-column layout
     for ux_marker in (
         "გაიგე სავარაუდო სრული ღირებულება თბილისამდე",
         "სავარაუდო სრული ღირებულება თბილისამდე (2026)",
         'property="og:image" content="/og-image.png"',
-        'id="heroRangeLine"',
+        'id="heroSubMeta"',
         'id="customsFormulaLine"',
         'href="https://www.rs.ge"',
         "რა არ შედის ამ ჯამში:",
@@ -452,22 +459,27 @@ def test_frontend_seo_disclaimer_lead_cta_and_contrast() -> None:
         "TERM_TIPS",
         "Buyer Fee",
         "Run &amp; Drive",
-        "საბაზრო შედარება შეფასებითია",
+        "შეფასებითია",
         "ჩასვი Copart / IAAI ლინკი ან აირჩიე მოდელი",
         'class="search-pill"',
         "ფასით დათვლა",
         "ბიუჯეტით",
-        "მიიღე ზუსტი შეთავაზება ბროკერისგან",
-        "AI დაზიანებისა და გარიგების ანალიზი",
-        "+ დაამატე ფოტო ან აღწერა უფრო ზუსტი რემონტისთვის (ან Ctrl+V)",
+        "მიიღე შეთავაზება ბროკერისგან",
+        "AI რემონტი",
         "ბიუჯეტით შერჩევა",
         "overflow-x: hidden",
-        "max-width: 1180px",
-        "grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr)",
+        "max-width: 1120px",
+        "grid-template-columns: minmax(0, 390px) minmax(0, 1fr)",
         "syncModelSelection(",
         "text-decoration: none",
-        'id="aiExtraToggle"',
-        'id="aiExtraDrawer"',
+        'id="tabPanelCosts"',
+        'id="tabPanelAi"',
+        'id="tabPanelRisks"',
+        'id="detailsAccordion"',
+        'id="leadModal"',
+        'class="modal-backdrop sheet-mobile hidden"',
+        "backdrop-filter: blur(16px)",
+        "padding-bottom: calc(140px + env(safe-area-inset-bottom))",
         'id="mobileStickyBar"',
         'id="mobileStickyCta"',
         'id="calcWakeupBanner"',
@@ -486,6 +498,10 @@ def test_frontend_seo_disclaimer_lead_cta_and_contrast() -> None:
         'id="recModal"',
     ):
         assert ux_marker in html, f"Missing UX marker: {ux_marker}"
+
+    # Verify single clean 4-point checklist (no duplicate)
+    assert html.count('id="staticChecklist"') == 1
+    assert html.count('class="static-checklist-item"') == 4
 
     # Verify no UI emoji and no uppercase transform remains in rendered HTML/JS
     import re
@@ -513,7 +529,7 @@ def test_frontend_seo_disclaimer_lead_cta_and_contrast() -> None:
         'id="printReportHeader"',
         "NBG კურსი იტვირთება...",
         "კურსი ხელით (USD → GEL)",
-        "cost-src-badge",
+        "cost-src-tag",
         "შენი ფსონი",
         "ტარიფით",
         "შეფასებითი",
@@ -523,20 +539,17 @@ def test_frontend_seo_disclaimer_lead_cta_and_contrast() -> None:
         "1–2 პარტნიორ ბროკერს",
         "მონაცემების წაშლა",
         "Copart / IAAI ლინკი ან VIN",
-        "დაზიანების ან ლოტის აღწერა (არასავალდებულო)",
-        "min-height: 78px",
-        "grid-template-columns: 1fr 1fr",
+        'aria-label="დაზიანების აღწერა"',
+        "grid-template-columns: repeat(4, minmax(0, 1fr))",
         "getTbilisiDateStr",
         'id="aiRepairBreakdown"',
         "ai-disclaimer",
-        "AI შეფასება საორიენტაციოა და შესაძლოა შეიცავდეს უზუსტობას",
+        "AI შეფასება საორიენტაციოა — საბოლოო გადაწყვეტილებამდე გადაამოწმეთ სპეციალისტთან",
         "ოფიციალური / ცოცხალი",
-        "შედარება მოცემულია სუფთა/აღდგენილი მანქანების",
         "<strong>BidCheck</strong> ·",
         'min="5000" max="35000" step="500"',
         'id="reliabilityCard"',
-        "მოდელის სუსტი წერტილები",
-        "გადათვალე 2020 წელზე",
+        "გადათვალე 2020-ზე",
         "მაქს. გონივრული ბიდი",
         "closest_alternatives",
         "recClosestBox",
@@ -552,8 +565,8 @@ def test_frontend_seo_disclaimer_lead_cta_and_contrast() -> None:
         'id="priceRangeSlider"',
         'min="2000" max="25000" step="250"',
         'class="year-chip"',
-        "result-top",
-        "quiet-links-row",
+        "result-head",
+        "share-grid",
         "fill='%232563eb'",
     ):
         assert feat_marker in html, f"Missing feature marker: {feat_marker}"
@@ -562,7 +575,7 @@ def test_frontend_seo_disclaimer_lead_cta_and_contrast() -> None:
     assert "overrideCamryHybrid: true" not in html
     assert "site:myauto.ge" not in html
     assert "მოძებნე რეალური მანქანები საქართველოში" not in html
-    assert html.index('id="heroNumbersWrap"') < html.index('id="verdictText"') < html.index('class="quiet-links-row"')
+    assert html.index('id="heroNumbersWrap"') < html.index('id="verdictText"') < html.index('id="shareGrid"')
 
 
 def test_gemini_prompt_forbids_cyrillic_and_russian_words() -> None:
@@ -575,8 +588,13 @@ def test_gemini_prompt_forbids_cyrillic_and_russian_words() -> None:
         listing_notes="front end",
         image_count=0,
     )
+    assert "BidCheck" in prompt
+    assert "AUTO DEAL CHECK" not in prompt
     assert "წერე მხოლოდ სუფთა ქართულით" in prompt
     assert "არანაირი რუსული სიტყვები ან კირილიცა" in prompt
+    assert "მკაცრად აკრძალულია ინგლისური კოდის ტოკენების, snake_case" in prompt
+    assert "is_operable: true" in prompt
+    assert "front_end" in prompt
 
 
 def test_m_copart_com_allowed_and_parsed() -> None:
@@ -756,30 +774,24 @@ def test_frontend_production_bugfix_markers() -> None:
     for extra_marker in (
         'id="awaitingPriceBox"',
         'id="autoBidNotice"',
-        'id="breakdownWrap"',
+        'id="detailsBody"',
         "setAwaitingPriceState(",
-        "restoreResultVisibility()",
-        "result-empty",
-        "result-body-hidden",
-        "revealMainWorkspace()",
         "scheduleAutoAi(700)",
-        "estimated_retail_usd",
         "normalizeSourceLayer(",
         "ასე გამოიყურება შედეგი",
-        "ჩასვი Copart / IAAI ლინკი ან აირჩიე მოდელი ზემოდან",
+        "ჩასვი Copart / IAAI ლინკი ან აირჩიე მოდელი",
         'id="idlePreviewCard"',
         'id="marketCompareBar"',
         "cost-legend-row",
         'inputmode="numeric"',
-        'id="closingBanner"',
         "has-sticky-bar",
         "viewport-fit=cover",
-        "ბიდი ჯერ $0-ია — ავტომატურად დავითვალეთ სადამდე ღირს ვაჭრობა",
+        "ბიდი $0-ია · ნაჩვენებია მაქს. გონივრული ბიდი",
         "smartJustFocused",
         "ფასი მოცემულია ავტოდილერის/ბროკერის საკომისიოს გარეშე",
         'trackEvent("smart_fill"',
         'id="leadWhatsappBtn"',
-        "უფასოა • პარტნიორი ბროკერი დაგიკავშირდება სამუშაო საათებში ზუსტი გაანგარიშებით",
+        "უფასოა • პარტნიორი ბროკერი დაგიკავშირდება სამუშაო საათებში",
         'id="demoBadge"',
         "მაგალითი",
         'id="quickFuelRow"',
