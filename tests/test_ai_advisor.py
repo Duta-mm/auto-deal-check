@@ -299,6 +299,67 @@ class TestGeminiAdvisorMocked:
         assert g_bd["items"][0]["part"] == "წინა ბამპერი + შეღებვა"
         assert len(g_bd["hidden_risks"]) == 2
 
+    def test_no_fake_visible_damage_without_photo_or_notes(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setenv("GEMINI_API_KEY", "")
+        calc, market = _sample_calc_and_market()
+        # No photo, no listing_notes, no explicit damage_type -> repair_breakdown MUST be None
+        res_empty = analyze_deal(
+            {"is_clean_title": True, "is_operable": True, "damage_type": None},
+            calc,
+            market,
+            listing_notes="",
+        )
+        assert res_empty["repair_breakdown"] is None
+
+        # Explicit damage_type WITHOUT photo/notes -> NEVER labeled "ხილული"
+        res_zone_only = analyze_deal(
+            {"is_clean_title": False, "is_operable": True, "damage_type": "front_end"},
+            calc,
+            market,
+            listing_notes="",
+        )
+        bd = res_zone_only["repair_breakdown"]
+        assert bd is not None
+        assert all("ხილულ" not in item["note"] for item in bd["items"])
+
+    def test_gemini_prompt_and_normalizer_forbid_fake_visible_damage(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        from backend.ai.advisor import _build_gemini_prompt, _normalize_gemini_response
+
+        prompt = _build_gemini_prompt(
+            car_data={"make": "Toyota", "model": "Camry"},
+            calculation_result={},
+            market_comparison={},
+            listing_notes="",
+            image_count=0,
+        )
+        assert "არ გამოიგონო" in prompt
+        assert "ხილული" in prompt
+
+        # When neither photos nor notes exist, Gemini returning repair_breakdown without fallback is suppressed
+        raw_fake = json.dumps(
+            {
+                "risk_level": "medium",
+                "headline": "ზოგადი შეფასება",
+                "pros": ["ა", "ბ"],
+                "risks": ["გ", "დ"],
+                "checklist": ["1", "2", "3"],
+                "photo_notes": None,
+                "repair_breakdown": {
+                    "items": [{"part": "წინა ბამპერი", "min_usd": 300, "max_usd": 500, "note": "ხილული"}],
+                    "estimated_total_min_usd": 300,
+                    "estimated_total_max_usd": 500,
+                    "hidden_risks": [],
+                },
+            },
+            ensure_ascii=False,
+        )
+        norm = _normalize_gemini_response(raw_fake, has_images=False, fallback_breakdown=None, has_notes=False)
+        assert norm["repair_breakdown"] is None
+
     def test_gemini_multimodal_with_images(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setenv("GEMINI_API_KEY", "test-key-123")
         captured_parts: list = []

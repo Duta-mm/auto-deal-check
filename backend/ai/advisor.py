@@ -169,6 +169,24 @@ _ZONE_REPAIR_ITEMS: dict[str, tuple[list[tuple[str, int, int, str]], list[str]]]
 }
 
 
+def _has_real_damage_evidence(
+    car_data: dict[str, Any],
+    listing_notes: str,
+    has_images: bool,
+) -> bool:
+    """Return True only when user provided photos, listing notes, or an explicit damage zone."""
+    if has_images:
+        return True
+    if str(listing_notes or "").strip():
+        return True
+    dt = str(car_data.get("damage_type") or "").strip().lower()
+    if dt in _ZONE_REPAIR_ITEMS:
+        return True
+    if bool(car_data.get("airbags_deployed")):
+        return True
+    return False
+
+
 def _detect_damage_zone(car_data: dict[str, Any], listing_notes: str) -> str:
     notes = (listing_notes or "").lower()
     if any(k in notes for k in ("water", "flood", "წყალ", "დატბორ")):
@@ -189,33 +207,41 @@ def _detect_damage_zone(car_data: dict[str, Any], listing_notes: str) -> str:
         return dt
     if dt == "none":
         return "none"
-    return "front_end"
+    return "unknown"
 
 
 def _build_rule_based_repair_breakdown(
     car_data: dict[str, Any],
     calculation_result: dict[str, Any],
     listing_notes: str,
+    *,
+    has_images: bool = False,
 ) -> dict[str, Any] | None:
+    if not _has_real_damage_evidence(car_data, listing_notes, has_images):
+        return None
     zone = _detect_damage_zone(car_data, listing_notes)
     repair_mid = float(((calculation_result.get("repair") or {}).get("mid") or {}).get("usd") or 0.0)
-    if zone == "none" and repair_mid <= 0:
+    if zone in {"none", "unknown"} and repair_mid <= 0:
         return None
+    if zone == "unknown":
+        zone = "front_end"
 
     # Reuse realistic brand multiplier if calculator already computed it
     rb = (calculation_result.get("repair") or {}).get("breakdown") or {}
     mult = float(rb.get("brand_multiplier") or 1.0)
     mult = max(0.85, min(mult, 2.2))
 
+    can_mark_visible = bool(has_images or str(listing_notes or "").strip())
     raw_items, hidden_risks = _ZONE_REPAIR_ITEMS.get(zone, _ZONE_REPAIR_ITEMS["front_end"])
     items: list[dict[str, Any]] = []
     for part, mn, mx, note in raw_items:
+        safe_note = note if can_mark_visible else ("სავარაუდო" if "ხილულ" in note else note)
         items.append(
             {
                 "part": part,
                 "min_usd": int(round((mn * mult) / 10.0) * 10),
                 "max_usd": int(round((mx * mult) / 10.0) * 10),
-                "note": note,
+                "note": safe_note,
             }
         )
 
@@ -252,7 +278,7 @@ def _build_rule_based_repair_breakdown(
     }
 
 
-def _normalize_repair_breakdown(raw: Any) -> dict[str, Any] | None:
+def _normalize_repair_breakdown(raw: Any, *, allow_visible: bool = True) -> dict[str, Any] | None:
     if not isinstance(raw, dict):
         return None
     raw_items = raw.get("items")
@@ -272,6 +298,8 @@ def _normalize_repair_breakdown(raw: Any) -> dict[str, Any] | None:
         except (TypeError, ValueError):
             continue
         note = str(entry.get("note") or "სავარაუდო").strip()[:60]
+        if not allow_visible and "ხილულ" in note:
+            note = "სავარაუდო"
         items.append({"part": part[:120], "min_usd": mn, "max_usd": mx, "note": note})
 
     if not items:
@@ -568,7 +596,12 @@ def _build_rule_based_analysis(
             "(შენიშვნა: ფოტო-შეფასება ყოველთვის წინასწარია.)"
         )
 
-    repair_breakdown = _build_rule_based_repair_breakdown(car_data, calculation_result, listing_notes)
+    repair_breakdown = _build_rule_based_repair_breakdown(
+        car_data,
+        calculation_result,
+        listing_notes,
+        has_images=bool(normalized_images),
+    )
 
     return {
         "source": "rule_based",
@@ -630,7 +663,8 @@ def _build_gemini_prompt(
         '"repair_breakdown":{"items":[{"part":"კონკრეტული დეტალი/სამუშაო თბილისში (მაგ. წინა ბამპერი + შეღებვა)","min_usd":250,"max_usd":450,"note":"ხილული ან სავარაუდო"}],'
         '"estimated_total_min_usd":1100,"estimated_total_max_usd":1950,'
         '"hidden_risks":["1-3 შესაძლო დამალული დაზიანება, რაც ფოტოზე/აღწერაში არ ჩანს"]}}\n'
-        "repair_breakdown.items-ში აუცილებლად ჩამოთვალე 3–6 კონკრეტული დეტალი/სამუშაო თბილისის რეალური ფასებით (USD). "
+        "repair_breakdown.items-ში ჩამოთვალე 3–6 კონკრეტული დეტალი/სამუშაო თბილისის რეალური ფასებით (USD) მხოლოდ მაშინ, როცა მოწოდებულია ფოტო (attached_photos > 0) ან დაზიანების აღწერა (listing_notes). "
+        "სტატუსი „ხილული“ გამოიყენე მხოლოდ მაშინ, როცა რეალური ფოტო ან დაზიანების აღწერა/ველებია მოწოდებული; თუ ფოტოც და აღწერაც ცარიელია, არავითარ შემთხვევაში არ გამოიგონო „ხილული წინა ბამპერი/ფარები“ და დააბრუნე repair_breakdown: null (გააკეთე მხოლოდ მოდელის ზოგადი ფინანსური შეფასება). "
         "თუ ფოტოები ატვირთულია ან listing_notes-ში დაზიანება წერია, repair_breakdown ააგე ზუსტად მაგ დაზიანებაზე (ზოგადი 'მსუბუქი/საშუალო' ფრაზების ნაცვლად). "
         "გაითვალისწინე: 2026 წელს 6 წელზე ძველ მანქანაზე (არა-EV) მოქმედებს 3× აქციზი; "
         "მარჯვენა/გადატანილ საჭეზე 3× (EV-ზე 3,000 ₾); რემონტი ცალკე ბლოკია. "
@@ -645,6 +679,7 @@ def _normalize_gemini_response(
     raw_text: str,
     has_images: bool,
     fallback_breakdown: dict[str, Any] | None = None,
+    has_notes: bool = False,
 ) -> dict[str, Any]:
     cleaned = raw_text.strip()
     if cleaned.startswith("```"):
@@ -673,7 +708,12 @@ def _normalize_gemini_response(
             note = f"{note} (შენიშვნა: შეფასება წინასწარია.)"
         photo_notes = note
 
-    repair_breakdown = _normalize_repair_breakdown(parsed.get("repair_breakdown")) or fallback_breakdown
+    allow_visible = bool(has_images or has_notes)
+    repair_breakdown = (
+        _normalize_repair_breakdown(parsed.get("repair_breakdown"), allow_visible=allow_visible)
+        if (allow_visible or fallback_breakdown is not None)
+        else None
+    ) or fallback_breakdown
 
     return {
         "source": "gemini",
@@ -821,6 +861,7 @@ def _call_gemini_api(
     prompt: str,
     normalized_images: list[dict[str, str]],
     fallback_breakdown: dict[str, Any] | None = None,
+    has_notes: bool = False,
     client: httpx.Client | None = None,
     timeout: float = GEMINI_TIMEOUT_SECONDS,
 ) -> dict[str, Any]:
@@ -854,6 +895,7 @@ def _call_gemini_api(
         raw_text,
         has_images=bool(normalized_images),
         fallback_breakdown=fallback_breakdown,
+        has_notes=has_notes,
     )
 
 
@@ -900,13 +942,19 @@ def analyze_deal(
             image_count=len(normalized_images),
         )
         try:
-            fallback_bd = _build_rule_based_repair_breakdown(car_data, calculation_result, listing_notes)
+            fallback_bd = _build_rule_based_repair_breakdown(
+                car_data,
+                calculation_result,
+                listing_notes,
+                has_images=bool(normalized_images),
+            )
             result = _call_gemini_api(
                 api_key=api_key,
                 model=model,
                 prompt=prompt,
                 normalized_images=normalized_images,
                 fallback_breakdown=fallback_bd,
+                has_notes=bool(str(listing_notes or "").strip()),
                 client=client,
                 timeout=timeout,
             )
